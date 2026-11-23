@@ -54,6 +54,8 @@ export type PageSection = {
   id: string;
   title: string | null;
   introHtml: string;
+  /** the section's `::: passage`, as HTML; carried only by a `view: rapid` quiz (the normal page does not show a passage) */
+  passageHtml?: string;
   questions: PageQuestion[];
   pick?: number;
   time?: number;
@@ -133,6 +135,8 @@ export type PageQuiz = {
   descriptionHtml: string | null;
   /** `feedback: instant` (absent for the default, `end`): each auto-graded question has a Check button */
   feedback?: "instant";
+  /** `view: rapid` (absent for the normal page): one question at a time, moving on when each is answered */
+  view?: "rapid";
   /** seconds; absent when the quiz is untimed */
   timeLimit?: number;
   /** percent of the auto-graded points; absent when the quiz has no goal (shown on the start screen) */

@@ -10,7 +10,9 @@ import { MaterialsButton, MaterialsPanel } from "./Materials";
 import { currentOf, sideForm } from "./map";
 import { type Api, QuestionCard } from "./questions/Card";
 import { Html, messagesFor, type PageMessages } from "./questions/shared";
+import { RapidView } from "./RapidView";
 import { ResultsCard } from "./ResultsCard";
+import { focusQuestion, isRapid } from "./rapid";
 import { dayOf } from "./replay";
 import { limitOf, missedIds, num } from "./results";
 import { Sidebar, SidebarButton } from "./Sidebar";
@@ -133,7 +135,7 @@ function Rules({ t, state, autosave }: { t: PageMessages; state: QuizState; auto
           id: "feedback",
           icon: "speech",
           title: t.ruleFeedbackInstant,
-          body: t.ruleFeedbackInstantBody,
+          body: page.view === "rapid" ? t.ruleRapidInstantBody : t.ruleFeedbackInstantBody,
         }
       : {
           id: "feedback",
@@ -142,6 +144,9 @@ function Rules({ t, state, autosave }: { t: PageMessages; state: QuizState; auto
           body: t.ruleFeedbackEndBody,
         },
   ];
+  if (page.view === "rapid") {
+    cells.push({ id: "view", icon: "list", title: t.ruleRapidTitle, body: t.ruleRapidBody });
+  }
   if (page.timeLimit !== undefined) {
     cells.push({
       id: "timeout",
@@ -397,7 +402,7 @@ function StartBar({ t, state, store }: { t: PageMessages; state: QuizState; stor
 }
 
 /** Focus mode's button: fullscreen through the browser, labelled and pressed as the page really is. */
-function FocusButton({ t, store }: { t: PageMessages; store: Store }) {
+function FocusButton({ t, store, rapid }: { t: PageMessages; store: Store; rapid: boolean }) {
   const { available, fullscreen } = store.screen;
   if (!available.value) return null;
   const phone = store.screen.phone.value;
@@ -410,7 +415,11 @@ function FocusButton({ t, store }: { t: PageMessages; store: Store }) {
       aria-pressed={fullscreen.value}
       aria-label={phone ? label : undefined}
       title={phone ? label : undefined}
-      onClick={() => store.fullscreen()}
+      onClick={() => {
+        store.fullscreen();
+        // the rapid view's Enter commits: it must not find the focus left on this button, where it would press it again
+        if (rapid) focusQuestion();
+      }}
     >
       <svg
         width="18"
@@ -471,6 +480,7 @@ function Dock({
         current: state.current.value,
         fullscreenClock: screen.fullscreen.value ? screen.clock.value : null,
         replay: state.replay.value !== null,
+        rapid: isRapid(state.page, state.attempt.value.phase),
       })
     : [];
   return (
@@ -494,7 +504,7 @@ function Dock({
           )}
           <div class="fm-topbar-actions">
             <SidebarButton t={t} state={state} store={store} />
-            <FocusButton t={t} store={store} />
+            <FocusButton t={t} store={store} rapid={isRapid(state.page, state.attempt.value.phase)} />
             {phone ? null : <TextSize t={t} store={store} />}
             {store.look.locked && !phone ? null : <AppearanceButton t={t} store={store} />}
             {answering ? (
@@ -611,13 +621,18 @@ function QuizView({
   const phone = store.screen.phone.value;
   // the grader's frame (G103) has no sidebar: the form's own is the only one
   const grader = state.replay.value?.grader === true;
-  const sidebarOpen = state.sidebar.value && !grader;
+  const materials = page.materials !== undefined && page.materials.length > 0;
+  // the rapid view while answering: the sidebar holds the materials, and a quiz without any has no sidebar
+  const rapid = isRapid(page, attempt.phase) && !grader;
+  const sidebarOpen = state.sidebar.value && !grader && !(rapid && !materials);
   const form = sideForm(page, attempt.phase, phone);
   const wide =
-    !phone && started && sidebarOpen && (form === "stacked" || (form === "tabs" && state.side.value === "materials"));
+    !phone &&
+    started &&
+    sidebarOpen &&
+    (form === "stacked" || form === "materials" || (form === "tabs" && state.side.value === "materials"));
   // on a phone an open sidebar takes the screen: what is under it is not there (the start screen's Materials pop-up is a modal dialog)
   const covered = phone && started && sidebarOpen;
-  const materials = page.materials !== undefined && page.materials.length > 0;
   let number = 0;
   const missed = graded ? new Set(missedIds(graded)) : new Set<string>();
   const flaggedIds = new Set(attempt.state.flagged.filter((id) => attempt.plan.questions.includes(id)));
@@ -714,41 +729,45 @@ function QuizView({
               ) : null}
             </>
           ) : null}
-          <div class="fm-questions" hidden={!started}>
-            {groupsOf(state).map(({ section, questions }) => (
-              <section
-                class="fm-section"
-                key={section.id}
-                hidden={!questions.some((q) => shown(q.id))}
-                id={section.title !== null ? `${page.id}/${section.id}` : undefined}
-              >
-                {section.title !== null ? (
-                  <h2>
-                    {section.title}
-                    {section.time !== undefined ? (
-                      <span class="fm-section-time"> · {t.suggestedTime(minutes(t, section.time))}</span>
-                    ) : null}
-                  </h2>
-                ) : null}
-                {section.introHtml !== "" ? <Html html={section.introHtml} class="fm-intro" /> : null}
-                {questions.map((question) => {
-                  number += 1;
-                  return (
-                    <QuestionCard
-                      key={question.id}
-                      state={state}
-                      api={api}
-                      question={question}
-                      number={number}
-                      current={question.id === currentId}
-                      hidden={!shown(question.id)}
-                      changed={store.changed.has(question.id)}
-                    />
-                  );
-                })}
-              </section>
-            ))}
-          </div>
+          {rapid ? (
+            <RapidView state={state} api={api} store={store} />
+          ) : (
+            <div class="fm-questions" hidden={!started}>
+              {groupsOf(state).map(({ section, questions }) => (
+                <section
+                  class="fm-section"
+                  key={section.id}
+                  hidden={!questions.some((q) => shown(q.id))}
+                  id={section.title !== null ? `${page.id}/${section.id}` : undefined}
+                >
+                  {section.title !== null ? (
+                    <h2>
+                      {section.title}
+                      {section.time !== undefined ? (
+                        <span class="fm-section-time"> · {t.suggestedTime(minutes(t, section.time))}</span>
+                      ) : null}
+                    </h2>
+                  ) : null}
+                  {section.introHtml !== "" ? <Html html={section.introHtml} class="fm-intro" /> : null}
+                  {questions.map((question) => {
+                    number += 1;
+                    return (
+                      <QuestionCard
+                        key={question.id}
+                        state={state}
+                        api={api}
+                        question={question}
+                        number={number}
+                        current={question.id === currentId}
+                        hidden={!shown(question.id)}
+                        changed={store.changed.has(question.id)}
+                      />
+                    );
+                  })}
+                </section>
+              ))}
+            </div>
+          )}
         </div>
         {/* the page's foot, after the last question; Focus mode shows nothing but the quiz: no button, no tab stop */}
         {last && !store.screen.fullscreen.value ? <LicencesButton t={t} /> : null}

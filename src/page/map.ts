@@ -74,10 +74,16 @@ export const hasMaterials = (page: PageQuiz): boolean => (page.materials?.length
 /**
  * How the sidebar is laid out: `stacked` (the map over the sheets, 40%) while answering and `tabs` (Questions and
  * Materials) after Submit, for a quiz with materials; `plain` (the map alone) otherwise. On a phone a quiz with materials
- * has the tabs in both phases.
+ * has the tabs in both phases. In the rapid view while answering there is no map to show (no going back): the sidebar
+ * holds the materials alone, `materials`, and is absent when the quiz has none.
  */
-export function sideForm(page: PageQuiz, phase: Attempt["phase"], phone = false): "plain" | "stacked" | "tabs" {
+export function sideForm(
+  page: PageQuiz,
+  phase: Attempt["phase"],
+  phone = false,
+): "plain" | "stacked" | "tabs" | "materials" {
   if (!hasMaterials(page)) return "plain";
+  if (page.view === "rapid" && phase === "answering") return "materials";
   if (phone) return "tabs"; // too narrow to split: Questions and Materials are tabs in both phases
   return phase === "submitted" ? "tabs" : "stacked";
 }

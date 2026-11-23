@@ -1,4 +1,4 @@
-import type { FunctionComponent } from "preact";
+import type { ComponentChildren, FunctionComponent } from "preact";
 import { useState } from "preact/hooks";
 import type { Answer } from "../../core/attempt";
 import type { PageQuestion } from "../data";
@@ -58,6 +58,7 @@ export function QuestionCard({
   current = false,
   hidden = false,
   changed = false,
+  rapid,
 }: {
   state: QuizState;
   api: Api;
@@ -69,6 +70,11 @@ export function QuestionCard({
   hidden?: boolean;
   /** `library take --missed`: the question's text differs from the version it was missed on */
   changed?: boolean;
+  /**
+   * The rapid view (`view: rapid`): the card is the one question on screen. It says "Question 4 of 20", has no flag
+   * and no Check button (the view's Next commits), numbers its choices, and holds the view's buttons as its foot.
+   */
+  rapid?: { total: number; foot: ComponentChildren };
 }) {
   const quiz = state.page;
   const t = messagesFor(quiz);
@@ -87,6 +93,7 @@ export function QuestionCard({
   const answered = attempt.state.answers[question.id] != null;
   // essays, code and questions that carry no score are graded after Submit
   const checkable =
+    rapid === undefined &&
     quiz.feedback === "instant" &&
     attempt.phase === "answering" &&
     !checked &&
@@ -108,6 +115,7 @@ export function QuestionCard({
     sample: key?.samples[question.id],
     grade: submitted ? state.replay.value?.grades?.details.find((d) => d.id === question.id) : undefined,
     set: (answer: Answer | null) => api.dispatch({ type: "answer", question: question.id, answer }),
+    ...(rapid !== undefined ? { rapid: true } : {}),
   };
   const Content = BODIES[question.type] as Body<PageQuestion["type"]>;
   return (
@@ -125,7 +133,9 @@ export function QuestionCard({
     >
       <header class="fm-question-head">
         <span class="fm-question-meta">
-          <span class="fm-question-number">{t.questionLabel(number)}</span>
+          <span class="fm-question-number">
+            {rapid === undefined ? t.questionLabel(number) : t.questionOf(number, rapid.total)}
+          </span>
           {changed ? (
             <span class="fm-changed-mark" data-changed-mark>
               {t.changedMark}
@@ -147,7 +157,7 @@ export function QuestionCard({
           ) : null}
         </span>
         <span class="fm-question-end">
-          {attempt.phase === "answering" ? (
+          {attempt.phase === "answering" && rapid === undefined ? (
             <button
               type="button"
               class="fm-flag"
@@ -207,6 +217,7 @@ export function QuestionCard({
           <Html html={key.explanations[question.id] ?? ""} class="fm-explanation-text" />
         </div>
       ) : null}
+      {rapid?.foot}
     </article>
   );
 }

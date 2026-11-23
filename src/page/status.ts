@@ -23,6 +23,8 @@ export type StatusInput = {
   fullscreenClock: string | null;
   /** the page shows a replay (`quiz replay`): the first segment says so */
   replay?: boolean;
+  /** the rapid view while answering: the phone's line names the question instead of the progress (the board's) */
+  rapid?: boolean;
 };
 
 /** How far an attempt has got: the one count the status line and the Submit dialog both read. */
@@ -190,7 +192,9 @@ export function compactParts(input: StatusInput): { kind: string; text: string }
     if (segment.kind === "time") {
       const left = limit === undefined ? null : limit - input.elapsed;
       parts.push({ kind: "time", text: left !== null && left > 0 ? t.timeLeftCompact(clockText(left)) : segment.text });
-    } else if (segment.kind === "progress" || segment.kind === "submitted") {
+    } else if (segment.kind === "question" && input.rapid === true) {
+      parts.push({ kind: "question", text: segment.text });
+    } else if ((segment.kind === "progress" && input.rapid !== true) || segment.kind === "submitted") {
       parts.push({ kind: segment.kind, text: segment.text });
     } else if (segment.kind === "clock" && input.fullscreenClock !== null) {
       parts.push({ kind: "clock", text: t.focusClockCompact(input.fullscreenClock) });

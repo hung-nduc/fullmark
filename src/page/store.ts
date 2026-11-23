@@ -9,6 +9,8 @@ import { type Choice, isChoice, shownTheme, type ThemeName } from "../core/theme
 import { type KeyBlob, openKey, type PageData, type PageQuiz, type PageReplay } from "./data";
 import { createEvents, type Events } from "./events";
 import { DEFAULT_SIZE, sizeOf, stepSize } from "./look";
+import { currentOf } from "./map";
+import { checkable, firstOpen } from "./rapid";
 import { type Action, newAttempt, reduce } from "./reducer";
 import { replayAttempt } from "./replay";
 import { limitOf, missedIds } from "./results";
@@ -154,6 +156,14 @@ export type Store = {
   submit(quizId: string, now?: Date): void;
   /** Check one answered question (`feedback: instant`): its result shows and its answer locks */
   check(quizId: string, questionId: string): void;
+  /**
+   * The rapid view: Next, or Enter, on the open question. It needs an answer (Enter on an empty one does nothing). Under
+   * `feedback: instant` the first press checks the question; the next, and every press under `end`, moves on. The last
+   * question submits at once, with no dialog: nothing is left to change.
+   */
+  advance(quizId: string): void;
+  /** The rapid view: Skip. The open question is left unanswered and the view moves on, as `advance` does. */
+  skip(quizId: string): void;
   /** Retry missed: a new attempt of this plan's missed questions, with a fresh seed, replacing the saved one */
   retry(quizId: string, seed?: string): void;
   /** the learner is on this question: its section gets the time that follows */
@@ -595,6 +605,21 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
     state.resume.value = resumeOf(page, attempt, started);
   };
 
+  /** The rapid view's open question: the one the store calls current (the plan's first before any). */
+  const openQuestion = (state: QuizState): string | null =>
+    currentOf(state.attempt.value.plan.questions, state.current.value);
+
+  const questionOf = (state: QuizState, id: string) =>
+    state.page.sections.flatMap((s) => s.questions).find((q) => q.id === id);
+
+  /** The view moves on from `id`: to the next question of the plan, or, from the last, to the results. */
+  const moveOn = (state: QuizState, id: string): void => {
+    const plan = state.attempt.value.plan.questions;
+    const next = plan[plan.indexOf(id) + 1];
+    if (next === undefined) finish(state, now(), false);
+    else store.focus(state.page.id, next);
+  };
+
   const store: Store = {
     look,
     events,
@@ -654,6 +679,29 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
       const t = (state.page.uiLang === "vi" ? vi : en).page;
       const number = state.attempt.value.plan.questions.indexOf(questionId) + 1;
       state.said.value = t.checkedSaid(number, t.status[result.status]);
+    },
+    advance(quizId) {
+      const state = need(quizId);
+      const attempt = state.attempt.value;
+      const id = openQuestion(state);
+      if (attempt.phase !== "answering" || state.page.view !== "rapid" || id === null) return;
+      if (attempt.state.answers[id] == null) return;
+      const question = questionOf(state, id);
+      if (question !== undefined && checkable(state.page, question) && !attempt.state.checked.includes(id)) {
+        store.check(quizId, id);
+        return;
+      }
+      moveOn(state, id);
+    },
+    skip(quizId) {
+      const state = need(quizId);
+      const attempt = state.attempt.value;
+      const id = openQuestion(state);
+      if (attempt.phase !== "answering" || state.page.view !== "rapid" || id === null) return;
+      // a checked question is final: it can be moved on from, not skipped
+      if (attempt.state.checked.includes(id)) return;
+      store.dispatch(quizId, { type: "answer", question: id, answer: null });
+      moveOn(state, id);
     },
     retry(quizId, seed) {
       const state = need(quizId);
@@ -778,6 +826,10 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
         return;
       }
       gradeChecks(state);
+      // the rapid view opens on the first question still to be answered (committed ones stay final)
+      if (state.page.view === "rapid") {
+        state.current.value = firstOpen(state.page, resume.attempt, (qid) => questionOf(state, qid));
+      }
       beginRun(state, resume.startMs ?? at, at);
       store.tick(at);
     },

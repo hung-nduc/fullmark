@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from "preact/hooks";
 import { jumpTo } from "./mapdom";
 import type { PageMessages } from "./questions/shared";
+import { focusQuestion } from "./rapid";
 import { limitOf } from "./results";
 import { attemptCounts } from "./status";
 import { clockText, type QuizState, type Store } from "./store";
@@ -17,6 +18,8 @@ export function submitSummary(
   state: Pick<QuizState, "page" | "attempt" | "elapsed">,
 ): { text: string; kind: "answered" | "unanswered" | "flagged" | "clock"; first?: string }[] {
   const attempt = state.attempt.value;
+  // the rapid view has no going back: the lines say what is left, with no "Go to the first"
+  const rapid = state.page.view === "rapid";
   const counts = attemptCounts(attempt);
   const limit = limitOf(state.page, attempt);
   const lines: ReturnType<typeof submitSummary> = [
@@ -24,9 +27,13 @@ export function submitSummary(
   ];
   const unanswered = counts.total - counts.answered;
   if (unanswered > 0 && counts.firstUnanswered !== null) {
-    lines.push({ kind: "unanswered", text: t.submitUnanswered(unanswered), first: counts.firstUnanswered });
+    lines.push({
+      kind: "unanswered",
+      text: t.submitUnanswered(unanswered),
+      ...(rapid ? {} : { first: counts.firstUnanswered }),
+    });
   }
-  if (counts.flagged > 0 && counts.firstFlagged !== null) {
+  if (!rapid && counts.flagged > 0 && counts.firstFlagged !== null) {
     lines.push({ kind: "flagged", text: t.flaggedCount(counts.flagged), first: counts.firstFlagged });
   }
   const elapsed = state.elapsed.value;
@@ -88,8 +95,11 @@ export function SubmitDialog({
       onClose={() => {
         onClose();
         const target = going.current;
-        if (target === null) focusSubmit();
-        else jumpTo(store, id, target, true);
+        // the rapid view's learner is on the question, not on the bar: the focus goes back to it
+        if (target === null) {
+          if (state.page.view === "rapid") focusQuestion();
+          else focusSubmit();
+        } else jumpTo(store, id, target, true);
       }}
     >
       <h2 id={`${id}/submit-title`}>{t.submitTitle}</h2>

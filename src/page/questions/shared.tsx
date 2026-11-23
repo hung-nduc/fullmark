@@ -32,6 +32,8 @@ export type Ctx = {
   sample: string | undefined;
   /** what a grader gave this essay or code answer (a replay with a grades file) */
   grade: PageGradeDetail | undefined;
+  /** the rapid view: a choice's badge is its number (`1` to `9`, the key that picks it), not its letter */
+  rapid?: boolean;
   set(answer: Answer | null): void;
 };
 
@@ -134,6 +136,9 @@ export function Badges({ t, picked, right }: { t: PageMessages; picked: boolean;
 /** The letter badge of a choice row: A, B, ... in the order shown. Its row says the rest, so it is hidden from readers. */
 export const letterOf = (position: number): string =>
   position < 26 ? String.fromCharCode(65 + position) : String(position + 1);
+
+/** The badge of a choice in the rapid view: its number, the key that picks it; the tenth and later have none (the row keeps its room). */
+export const numberOf = (position: number): string => (position < 9 ? String(position + 1) : "");
 
 /** A decimal comma in a box that wants a number, in a quiz written in English (the rule follows `lang`). */
 export const wantsPoint = (quiz: PageQuiz, text: string): boolean => quiz.lang === "en" && text.includes(",");

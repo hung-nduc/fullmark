@@ -39,16 +39,19 @@ export function SidebarButton({ t, state, store }: { t: PageMessages; state: Qui
   const open = state.sidebar.value;
   const materials = hasMaterials(state.page);
   const phone = store.screen.phone.value;
-  const full = materials ? t.sidebarLabelMaterials : t.sidebarLabel;
+  // the rapid view has no map: its sidebar holds the materials alone, and a quiz without any has no sidebar at all
+  const rapid = state.page.view === "rapid" && state.attempt.value.phase === "answering";
+  if (rapid && !materials) return null;
+  const full = rapid ? t.materialsLabel : materials ? t.sidebarLabelMaterials : t.sidebarLabel;
   return (
     <button
       type="button"
       class={phone ? "fm-button fm-icon-button fm-side-button" : "fm-button fm-side-button"}
       data-action="sidebar"
       aria-expanded={open}
-      aria-keyshortcuts={materials ? "Q M" : "Q"}
+      aria-keyshortcuts={rapid ? "M" : materials ? "Q M" : "Q"}
       aria-label={phone ? full : undefined}
-      title={materials ? t.sidebarTitleMaterials : t.sidebarTitle}
+      title={rapid ? t.sidebarTitleRapid : materials ? t.sidebarTitleMaterials : t.sidebarTitle}
       onClick={() => store.sidebar(state.page.id)}
     >
       <Icon name={phone && materials ? "book" : "panel"} size={18} />
@@ -552,10 +555,10 @@ export function Sidebar({ t, state, store }: { t: PageMessages; state: QuizState
           </div>
         ) : (
           <div class="fm-side-head">
-            <h2 class="fm-side-title">{t.sidebarLabel}</h2>
+            <h2 class="fm-side-title">{form === "materials" ? t.materialsLabel : t.sidebarLabel}</h2>
           </div>
         )}
-        {form === "tabs" && tab === "materials" ? (
+        {form === "materials" || (form === "tabs" && tab === "materials") ? (
           <Sheets t={t} state={state} />
         ) : (
           <div class="fm-side-body">
@@ -566,6 +569,17 @@ export function Sidebar({ t, state, store }: { t: PageMessages; state: QuizState
             )}
           </div>
         )}
+      </aside>
+    );
+  }
+  if (form === "materials") {
+    return (
+      <aside class="fm-side" data-form="materials" aria-label={t.sidebarAria}>
+        <div class="fm-side-head">
+          <h2 class="fm-side-title">{t.materialsLabel}</h2>
+          <CloseButton t={t} state={state} store={store} />
+        </div>
+        <Sheets t={t} state={state} />
       </aside>
     );
   }

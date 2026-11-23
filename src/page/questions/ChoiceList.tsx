@@ -1,7 +1,7 @@
 import { readAnswer } from "../../core/attempt/answers";
 import type { PageQuestion } from "../data";
 import { Icon } from "../icons";
-import { Badges, type Ctx, Html, letterOf } from "./shared";
+import { Badges, type Ctx, Html, letterOf, numberOf } from "./shared";
 
 type Props = { q: Extract<PageQuestion, { type: "single" | "multi" }>; c: Ctx; multi: boolean };
 
@@ -48,10 +48,11 @@ export function ChoiceList({ q, c, multi }: Props) {
                 value={i}
                 checked={isPicked}
                 disabled={c.submitted}
+                aria-keyshortcuts={c.rapid && position < 9 ? String(position + 1) : undefined}
                 onChange={() => toggle(i)}
               />
-              <span class="fm-letter" aria-hidden="true">
-                {letterOf(position)}
+              <span class="fm-letter" aria-hidden="true" data-none={c.rapid && position >= 9 ? "true" : undefined}>
+                {c.rapid ? numberOf(position) : letterOf(position)}
               </span>
               <Html html={choice.html} tag="span" class="fm-choice-text" />
               {multi && isPicked && !c.submitted ? (

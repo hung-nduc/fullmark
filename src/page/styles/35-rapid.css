@@ -1,0 +1,127 @@
+/* The rapid view (docs/mockup: the Rapid, RapidInstant and RapidPhone boards): one question, centred in the column and near the top. */
+@layer components {
+  .fm-rapid {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: clamp(8px, 6vh, 56px);
+  }
+
+  .fm-rapid-section {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .fm-rapid-part {
+    font-size: 0.8em;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .fm-rapid .fm-intro {
+    font-size: 0.95em;
+    color: var(--muted);
+  }
+
+  .fm-rapid .fm-intro > :first-child,
+  .fm-rapid .fm-passage > :first-child {
+    margin-top: 0;
+  }
+
+  .fm-rapid .fm-intro > :last-child,
+  .fm-rapid .fm-passage > :last-child {
+    margin-bottom: 0;
+  }
+
+  /* a long passage scrolls in its own box, and the question stays on the screen */
+  .fm-rapid-passage {
+    max-height: 40vh;
+    padding: 12px 16px;
+    overflow: auto;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+
+  .fm-rapid .fm-question {
+    margin: 0;
+    padding: 24px 28px;
+  }
+
+  .fm-rapid .fm-prompt {
+    margin-block: 8px 16px;
+    font-size: 1.15em;
+    font-weight: 600;
+  }
+
+  /* a tenth choice and later have no number: the row keeps the badge's room */
+  .fm-letter[data-none] {
+    visibility: hidden;
+  }
+
+  .fm-rapid-foot {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 20px;
+  }
+
+  /* Skip is plain, and has no key: it is never pressed by accident */
+  .fm-rapid-skip {
+    min-height: 44px;
+    padding: 0 12px;
+    font: inherit;
+    font-weight: 600;
+    color: var(--muted);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+    background: none;
+    border: 0;
+  }
+
+  .fm-rapid-next {
+    min-height: 48px;
+    padding: 0 20px;
+  }
+
+  .fm-rapid-next:disabled {
+    cursor: default;
+    opacity: 0.45;
+  }
+
+  .fm-kbd {
+    padding: 1px 6px;
+    font-size: 0.72em;
+    font-weight: 600;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    opacity: 0.8;
+  }
+
+  .fm-rapid-keys {
+    margin: 0;
+    font-size: 0.85em;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  /* a phone has no Enter key to show, and the card gives the screen its room */
+  @media (max-width: 759px) {
+    .fm-kbd {
+      display: none;
+    }
+
+    .fm-rapid {
+      margin-top: 8px;
+    }
+
+    .fm-rapid .fm-question {
+      padding: 16px;
+    }
+  }
+}

@@ -27,10 +27,11 @@ export function TrueFalse({ c }: { q: Extract<PageQuestion, { type: "truefalse" 
                 name={c.name}
                 checked={isPicked}
                 disabled={c.submitted}
+                aria-keyshortcuts={c.rapid ? (value ? "1" : "2") : undefined}
                 onChange={() => c.set({ value })}
               />
               <span class="fm-letter" aria-hidden="true">
-                {value ? t.trueLetter : t.falseLetter}
+                {c.rapid ? (value ? "1" : "2") : value ? t.trueLetter : t.falseLetter}
               </span>
               <span class="fm-choice-text">{value ? t.trueLabel : t.falseLabel}</span>
               {c.submitted ? <Badges t={t} picked={isPicked} right={isRight} /> : null}

@@ -54,6 +54,20 @@ export function keyHandler(store: Store): (event: KeyLike) => void {
       const state = store.quizzes.get(quiz);
       if (state === undefined) return;
       const open = state.sidebar.value;
+      // the rapid view's sidebar holds the materials alone: `M` opens and closes it, and there is no map for `Q`
+      if (state.page.view === "rapid" && state.attempt.value.phase === "answering" && event.key !== "Escape") {
+        if (!isM || !hasMaterials(state.page)) return;
+        event.preventDefault();
+        if (open) {
+          const inside = focusInSidebar();
+          store.sidebar(quiz, false);
+          if (inside) focusSidebarButton();
+        } else {
+          store.sidebar(quiz, true);
+          setTimeout(focusChip, 0);
+        }
+        return;
+      }
       if (isM) {
         if (!hasMaterials(state.page)) return;
         event.preventDefault();
