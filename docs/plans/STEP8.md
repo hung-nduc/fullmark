@@ -15,11 +15,11 @@ As in step 7 ([archive/STEP7.md](archive/STEP7.md), Handoff): the planner writes
 | Slice | State | Commits |
 |---|---|---|
 | plan | written (2026-11-23); G1 to G10 decided (G3 reversed, G10 otherwise) and written into the design; the boards Rapid, RapidInstant and RapidPhone drawn on the Design canvas | this file |
-| 8a | built and reviewed (2026-11-24): everything passed but the page-runtime budget (G13); G11 to G14 decided; the fix round (below) is with the agent | `604e4132` to `c8226949` and the review |
+| 8a | built and reviewed; G11 to G14 decided; **fix round halted by the owner (2026-11-23, 20:30)** with its tasks committed (`095149b2` to `6dfa9909`) but **its final `npm run check` not run** and no report written; nothing shipped | `604e4132` to `c8226949` and the review |
 
 ### Next
 
-1. **Now:** 8a's fix round (below), by the same agent; then the planner reviews it and `1.3.0` ships on the owner's yes.
+1. **Halted (2026-11-23):** the owner stopped 1.3.0 to move the work to a Linux server, as a git bundle (`D:/coding-projects/fullmark-dist/fullmark-2026-11-23.bundle`, every branch and tag). **To pick up:** on that branch, `npm ci`, `npm run build`, `npm run check` as one command; the fix round's seven tasks look done from the commits but were not reported or reviewed. Then the planner reviews the fix round and `1.3.0` ships on the owner's yes. Firefox for Playwright: `npx -y playwright@1.64.1 install --with-deps firefox`.
 2. **Waiting on the owner:** pushing `main` and the tags `v1.1.0` to `v1.2.2` (`git -C D:/coding-projects/fullmark push origin main v1.1.0 v1.1.1 v1.2.0 v1.2.1 v1.2.2`); then the planner reads the CI run for fish's completion and Playwright on Linux (step 7, 7b's review).
 3. **Then:** 8a reviewed, `1.3.0` shipped (`main` fast-forwarded, tagged, packed from the worktree, installed).
 
