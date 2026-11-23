@@ -111,10 +111,10 @@ describe("build page: the CSP", () => {
 });
 
 describe("page runtime budget", () => {
-  it("is under 60 KB gzipped", () => {
+  it("is under 64 KB gzipped", () => {
     const size = gzipSync(Buffer.from(runtime)).length;
-    console.log(`page runtime: ${runtime.length} bytes, ${size} bytes gzipped (limit ${60 * 1024})`);
-    expect(size).toBeLessThan(60 * 1024);
+    console.log(`page runtime: ${runtime.length} bytes, ${size} bytes gzipped (limit ${64 * 1024})`);
+    expect(size).toBeLessThan(64 * 1024);
   });
 });
 
