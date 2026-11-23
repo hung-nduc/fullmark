@@ -1,632 +1,797 @@
 {
-  "v": 3,
-  "attachments": {},
-  "boards": {
-    "Dark.dc.html": {
-      "h": 940,
-      "title": "dark + sans (Be Vietnam Pro), free",
-      "w": 1280,
-      "x": 2720,
-      "y": 1760
-    },
-    "Focus.dc.html": {
-      "h": 940,
-      "title": "Focus mode: dark + sans, full screen, sidebar closed, the clock in the status line",
-      "w": 1280,
-      "x": 0,
-      "y": 5240
-    },
-    "GradeBanded.dc.html": {
-      "h": 940,
-      "title": "Legacy, option A: the rubric as tiles, one per criterion (banded, dark). Superseded by the table (G85); kept for the rec",
-      "w": 1280,
-      "x": 2704,
-      "y": 14522
-    },
-    "GradeBlocked.dc.html": {
-      "h": 940,
-      "title": "Finish blocked: a lost mark with no note, a half-graded essay",
-      "w": 1280,
-      "x": 1360,
-      "y": 14522
-    },
-    "GradeDone.dc.html": {
-      "h": 940,
-      "title": "Saved: the grades file and the report written, the server stopped",
-      "w": 1280,
-      "x": 2720,
-      "y": 15620
-    },
-    "GradeFinish.dc.html": {
-      "h": 940,
-      "title": "Finish: two graded, two left pending, the grader asked for a name",
-      "w": 1280,
-      "x": 0,
-      "y": 14522
-    },
-    "GradeHolisticTable.dc.html": {
-      "h": 940,
-      "title": "One score (holistic, paper): Rubric point | Verdict, the score as the table footer row",
-      "w": 1280,
-      "x": 8160,
-      "y": 15620
-    },
-    "Light.dc.html": {
-      "h": 940,
-      "title": "light + system, free",
-      "w": 1280,
-      "x": 1360,
-      "y": 1760
-    },
-    "Main.dc.html": {
-      "h": 1629,
-      "title": "Tokens and fonts",
-      "w": 1464,
-      "x": 0,
-      "y": 0
-    },
-    "Materials.dc.html": {
-      "h": 940,
-      "title": "Sidebar A, tabs: the layout after Submit, where the map needs room for results and the filter",
-      "w": 1280,
-      "x": 0,
-      "y": 9523
-    },
-    "MaterialsFocus.dc.html": {
-      "h": 940,
-      "title": "Focus mode with the sidebar open: dark + sans, stacked",
-      "w": 1280,
-      "x": 1360,
-      "y": 9523
-    },
-    "MaterialsPhone.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "title": "Phone: the sidebar takes the screen, with a way back",
-      "w": 390,
-      "x": 2774,
-      "y": 9523
-    },
-    "MaterialsStacked.dc.html": {
-      "h": 940,
-      "title": "Sidebar B, stacked: the layout while answering; part tabs and one grid over the materials",
-      "w": 1280,
-      "x": 0,
-      "y": 10571
-    },
-    "Oled.dc.html": {
-      "h": 940,
-      "title": "oled + readable (Lexend), free",
-      "w": 1280,
-      "x": 0,
-      "y": 2820
-    },
-    "Paper.dc.html": {
-      "h": 940,
-      "title": "paper + serif (Source Serif 4), locked (exam template)",
-      "w": 1280,
-      "x": 2720,
-      "y": 2820
-    },
-    "PrintKey.dc.html": {
-      "h": 1123,
-      "title": "Printable paper: answer key page (--answers key)",
-      "w": 794,
-      "x": 874,
-      "y": 8280
-    },
-    "PrintMaterials.dc.html": {
-      "h": 1123,
-      "title": "Printable paper: materials page, after the last question and before the key",
-      "w": 794,
-      "x": 1748,
-      "y": 8280
-    },
-    "PrintPaper.dc.html": {
-      "h": 1123,
-      "title": "Printable paper (build --print --answer-sheet): A4 page 1, black ink only",
-      "w": 794,
-      "x": 0,
-      "y": 8280
-    },
-    "Quiz.dc.html": {
-      "h": 940,
-      "is_interactive": true,
-      "title": "Interactive: one sidebar (Questions | Materials), the status line, Focus mode, Appearance",
-      "w": 1280,
-      "x": 0,
-      "y": 1760
-    },
-    "Results.dc.html": {
-      "h": 1560,
-      "is_interactive": true,
-      "title": "Results after Submit, interactive: light, the sidebar in its tabs form (results map | materials), essay waiting (try All",
-      "w": 1280,
-      "x": 0,
-      "y": 6600
-    },
-    "ResultsMissed.dc.html": {
-      "h": 1560,
-      "title": "Results: dark + sans, Missed filter on, sidebar closed (reading width)",
-      "w": 1280,
-      "x": 1360,
-      "y": 6600
-    },
-    "ResultsReplay.dc.html": {
-      "h": 1560,
-      "title": "Replay: paper + serif, banner, the essay graded by the agent in the rubric box (G86), results map open",
-      "w": 1280,
-      "x": 2720,
-      "y": 6600
-    },
-    "Review.dc.html": {
-      "h": 940,
-      "is_interactive": true,
-      "title": "quiz review, interactive: Keep, Fix or Drop on each question, reasons after Fix or Drop; the sidebar as on the Quiz boar",
-      "w": 1280,
-      "x": 0,
-      "y": 12000
-    },
-    "ReviewFinish.dc.html": {
-      "h": 940,
-      "title": "Finish with questions not judged: Go back, or Mark them Keep and finish",
-      "w": 1280,
-      "x": 2720,
-      "y": 12000
-    },
-    "ReviewPhone.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "title": "quiz review on a phone: one card, the bar at the foot",
-      "w": 390,
-      "x": 1360,
-      "y": 13108
-    },
-    "ReviewSince.dc.html": {
-      "h": 940,
-      "title": "quiz review --since: only new or changed questions, the earlier verdict and a diff",
-      "w": 1280,
-      "x": 1360,
-      "y": 12000
-    },
-    "ReviewVi.dc.html": {
-      "h": 940,
-      "title": "quiz review with ui_lang vi: the form's words in Vietnamese, the questions in the quiz's language",
-      "w": 1280,
-      "x": 0,
-      "y": 13060
-    },
-    "RubricC.dc.html": {
-      "h": 3900,
-      "is_interactive": true,
-      "title": "The rubric box, interactive: each rubric type (additive, banded, holistic, code) as the replay reads it (left) and as gr",
-      "w": 1280,
-      "x": 0,
-      "y": 15620
-    },
-    "RubricPhone.dc.html": {
-      "h": 844,
-      "is_interactive": true,
-      "title": "On a phone, grade --web, interactive: the same box, 44 px controls (G79, G89); Tweaks for the form and the rubric type",
-      "w": 390,
-      "x": 1830,
-      "y": 15620
-    },
-    "RubricPhoneReplay.dc.html": {
-      "h": 844,
-      "title": "On a phone, the replay: the rubric box stacked (G89), paper + serif",
-      "w": 390,
-      "x": 1360,
-      "y": 15620
-    },
-    "Start.dc.html": {
-      "h": 1240,
-      "is_interactive": true,
-      "title": "Start screen, interactive: pick what to take",
-      "w": 1280,
-      "x": 0,
-      "y": 3880
-    },
-    "StartFocus.dc.html": {
-      "h": 1240,
-      "title": "Start screen: Focus mode ticked (as with --focus)",
-      "w": 1280,
-      "x": 1360,
-      "y": 5240
-    },
-    "StartOled.dc.html": {
-      "h": 1240,
-      "title": "Start screen: oled + system, free",
-      "w": 1280,
-      "x": 2720,
-      "y": 3880
-    },
-    "StartPaper.dc.html": {
-      "h": 1240,
-      "title": "Start screen: paper + serif, locked, no unfinished attempt",
-      "w": 1280,
-      "x": 1360,
-      "y": 3880
-    },
-    "White.dc.html": {
-      "h": 940,
-      "title": "white + system, locked (IELTS template), no materials: the button is just Questions",
-      "w": 1280,
-      "x": 1360,
-      "y": 2820
-    },
-    "GradeAI.dc.html": {
-      "h": 1500,
-      "w": 1280,
-      "x": 4080,
-      "y": 14522,
-      "is_interactive": true,
-      "title": "G75, interactive: grade --web over Claude's grades, in the rubric box (G86); Tweaks for the rubric type and unchanged or adjusted"
-    },
-    "Brief.dc.html": {
-      "h": 940,
-      "w": 1280,
-      "x": 0,
-      "y": 20080,
-      "is_interactive": true,
-      "title": "quiz brief --web, interactive: the question file's questions, one card each; purpose and scope not pre-chosen; Tweaks for theme, lang, phone, pre-fill and view"
-    },
-    "BriefAgent.dc.html": {
-      "h": 940,
-      "w": 1280,
-      "x": 1360,
-      "y": 20080,
-      "is_interactive": true,
-      "title": "Pre-filled by the agent (answer flags with --web): Suggested on what it filled, the person confirms"
-    },
-    "BriefVague.dc.html": {
-      "h": 940,
-      "w": 1280,
-      "x": 2720,
-      "y": 20080,
-      "is_interactive": true,
-      "title": "A scope under min-words (\"signals\"): asked again, with the example"
-    },
-    "BriefVi.dc.html": {
-      "h": 940,
-      "w": 1280,
-      "x": 4080,
-      "y": 20080,
-      "is_interactive": true,
-      "title": "quiz brief --web --language vi: the form in Vietnamese, from the question file's vi text"
-    },
-    "BriefFinish.dc.html": {
-      "h": 940,
-      "w": 1280,
-      "x": 0,
-      "y": 21140,
-      "is_interactive": true,
-      "title": "Finish: the summary, every answer and who chose it, Edit to go back, then Write the brief"
-    },
-    "BriefBlocked.dc.html": {
-      "h": 940,
-      "w": 1280,
-      "x": 1360,
-      "y": 21140,
-      "is_interactive": true,
-      "title": "Finish blocked: the purpose and the scope not answered, nothing written"
-    },
-    "BriefDone.dc.html": {
-      "h": 940,
-      "w": 1280,
-      "x": 2720,
-      "y": 21140,
-      "is_interactive": true,
-      "title": "Written: brief.yaml and content/, the server stopped"
-    },
-    "BriefDark.dc.html": {
-      "h": 940,
-      "w": 1280,
-      "x": 4080,
-      "y": 21140,
-      "is_interactive": true,
-      "title": "dark + sans, pre-filled by the agent"
-    },
-    "BriefPhone.dc.html": {
-      "h": 844,
-      "w": 390,
-      "x": 0,
-      "y": 22200,
-      "is_interactive": true,
-      "title": "On a phone: one column, Cancel and Finish in the bar at the foot"
-    },
-    "BriefPhoneSide.dc.html": {
-      "h": 844,
-      "w": 390,
-      "x": 470,
-      "y": 22200,
-      "is_interactive": true,
-      "title": "On a phone: the questions list takes the screen, with a way back"
-    },
-    "BriefPhoneFinish.dc.html": {
-      "h": 844,
-      "w": 390,
-      "x": 940,
-      "y": 22200,
-      "is_interactive": true,
-      "title": "On a phone: Finish, the summary"
-    },
-    "MaterialsWide.dc.html": {
-      "x": 0,
-      "y": 23560,
-      "w": 1280,
-      "h": 940,
-      "is_interactive": true,
-      "title": "G126, adopted: Materials on the start screen open a wide pop-up (Close, Esc or a click outside); the start-screen view only"
-    },
-    "MaterialsWideSidebar.dc.html": {
-      "x": 1360,
-      "y": 23560,
-      "w": 1280,
-      "h": 940,
-      "is_interactive": true,
-      "title": "Not adopted (G126): the sidebar while answering stays as it is; no Expand. Kept for the record"
-    },
-    "MaterialsWideExpanded.dc.html": {
-      "x": 2720,
-      "y": 23560,
-      "w": 1280,
-      "h": 940,
-      "is_interactive": true,
-      "title": "Not adopted (G126): no pop-up while answering. Kept for the record"
-    },
-    "MaterialsWidePhone.dc.html": {
-      "x": 4080,
-      "y": 23560,
-      "w": 390,
-      "h": 844,
-      "is_interactive": true,
-      "title": "G126, adopted: on a phone the start screen's pop-up takes the screen"
-    },
-    "LibraryList.dc.html": {
-      "x": 0,
-      "y": 25020,
-      "w": 1280,
-      "h": 1158,
-      "is_interactive": true,
-      "title": "G7, list: one row per quiz, marks in NOTES; --plain, empty, --json (Tweaks: dark, light, plain)"
-    },
-    "LibraryInfo.dc.html": {
-      "x": 1360,
-      "y": 25020,
-      "w": 1280,
-      "h": 1018,
-      "is_interactive": true,
-      "title": "G7, info: inspect's look; versions newest first; --version (Tweaks: dark, light, plain)"
-    },
-    "LibraryStatus.dc.html": {
-      "x": 2720,
-      "y": 25020,
-      "w": 1280,
-      "h": 1258,
-      "is_interactive": true,
-      "title": "G7 and G11, status: facts, then problems and notes in check's format (Tweaks: dark, light, plain)"
-    },
-    "LibrarySetup.dc.html": {
-      "x": 4080,
-      "y": 25020,
-      "w": 1280,
-      "h": 1978,
-      "is_interactive": true,
-      "title": "G15, init and register: one file, several, refused, --update, no library (Tweaks: dark, light, plain)"
-    },
-    "LibraryTake.dc.html": {
-      "x": 5440,
-      "y": 25020,
-      "w": 1280,
-      "h": 1638,
-      "is_interactive": true,
-      "title": "G15, take: filed, resuming, --missed, already open, the lock, --json (Tweaks: dark, light, plain)"
-    },
-    "LibraryGrade.dc.html": {
-      "x": 6800,
-      "y": 25020,
-      "w": 1280,
-      "h": 1338,
-      "is_interactive": true,
-      "title": "G15, grade (plain, --grades, --web), replay, stats (Tweaks: dark, light, plain)"
-    },
-    "LibraryTidy.dc.html": {
-      "x": 8160,
-      "y": 25020,
-      "w": 1280,
-      "h": 1714,
-      "is_interactive": true,
-      "title": "G15, share, template add, rename, rm, path (Tweaks: dark, light, plain)"
-    },
-    "LibraryStyleBordered.dc.html": {
-      "x": 0,
-      "y": 27118,
-      "w": 1280,
-      "h": 1654,
-      "is_interactive": true,
-      "title": "Variant A, for comparison: bordered tables, scores by band, tags and badges; and how it wraps at 80 columns (Tweaks: dark, light, plain)"
-    },
-    "LibraryStyleMiddle.dc.html": {
-      "x": 1360,
-      "y": 27118,
-      "w": 1280,
-      "h": 954,
-      "is_interactive": true,
-      "title": "Variant B, for comparison: no borders, a shaded header, scores by band, tags and badges (Tweaks: dark, light, plain)"
-    },
-    "ShelfTable.dc.html": {
-      "x": 0,
-      "y": 30320,
-      "w": 1280,
-      "h": 940,
-      "is_interactive": true,
-      "title": "Alternative B, a table: the type (Exam under the exam profile, else Practice; instant feedback noted), the question types under each title, questions, points, time limit, pass mark; a count of quizzes and languages (Tweaks: light or dark, en or vi, desktop or phone, five or a long shelf)"
-    },
-    "ShelfTableDark.dc.html": {
-      "x": 1360,
-      "y": 30320,
-      "w": 1280,
-      "h": 940,
-      "title": "Alternative B, dark"
-    },
-    "ShelfTableVi.dc.html": {
-      "x": 2720,
-      "y": 30320,
-      "w": 1280,
-      "h": 940,
-      "title": "Alternative B, --ui-lang vi"
-    },
-    "ShelfTablePhone.dc.html": {
-      "x": 4080,
-      "y": 30320,
-      "w": 390,
-      "h": 844,
-      "title": "Alternative B on a phone: each row becomes a card, the numbers in a row of four"
-    },
-    "ShelfTablePhoneDark.dc.html": {
-      "x": 4550,
-      "y": 30320,
-      "w": 390,
-      "h": 844,
-      "title": "Alternative B on a phone, dark"
-    },
-    "ShelfTableLong.dc.html": {
-      "x": 5020,
-      "y": 30320,
-      "w": 1280,
-      "h": 940,
-      "is_interactive": true,
-      "title": "Alternative B, a long shelf (24 quizzes): the page scrolls and the column headings stay at the top (CSS only, no script). Scroll it"
-    },
-    "ShelfTablePhoneLong.dc.html": {
-      "x": 6380,
-      "y": 30320,
-      "w": 390,
-      "h": 844,
-      "is_interactive": true,
-      "title": "A long shelf on a phone: the cards scroll with the page. Scroll it"
-    }
+ "v": 3,
+ "attachments": {},
+ "boards": {
+  "Brief.dc.html": {
+   "h": 940,
+   "is_interactive": true,
+   "title": "quiz brief --web, interactive: the question file's questions, one card each; purpose and scope not pre-chosen; Tweaks fo",
+   "w": 1280,
+   "x": 0,
+   "y": 20080
   },
-  "createdOnFiles": {
-    "at": "2026-10-28T11:30:00+07:00",
-    "v": 1
+  "BriefAgent.dc.html": {
+   "h": 940,
+   "is_interactive": true,
+   "title": "Pre-filled by the agent (answer flags with --web): Suggested on what it filled, the person confirms",
+   "w": 1280,
+   "x": 1360,
+   "y": 20080
   },
-  "designSystems": [],
-  "launch": {
-    "view": "canvas"
+  "BriefBlocked.dc.html": {
+   "h": 940,
+   "is_interactive": true,
+   "title": "Finish blocked: the purpose and the scope not answered, nothing written",
+   "w": 1280,
+   "x": 1360,
+   "y": 21140
   },
-  "noteOrder": [
-    "formsReview",
-    "formsGrade",
-    "formsBrief",
-    "materialsWide",
-    "cliLibrary"
-  ],
-  "notes": {
-    "formsBrief": {
-      "kind": "title1",
-      "maxW": 5360,
-      "text": "Forms: quiz brief --web",
-      "w": 240,
-      "x": 0,
-      "y": 19800
-    },
-    "formsGrade": {
-      "kind": "title1",
-      "maxW": 5830,
-      "text": "Forms: quiz grade --web",
-      "w": 240,
-      "x": 0,
-      "y": 14260
-    },
-    "formsReview": {
-      "kind": "title1",
-      "maxW": 4470,
-      "text": "Forms: quiz review",
-      "w": 240,
-      "x": 0,
-      "y": 11700
-    },
-    "materialsWide": {
-      "kind": "title1",
-      "maxW": 4470,
-      "text": "Materials: the wide view (G126)",
-      "w": 240,
-      "x": 0,
-      "y": 23300
-    },
-    "cliLibrary": {
-      "kind": "title1",
-      "maxW": 9440,
-      "text": "CLI: quiz library (G7, G15)",
-      "w": 240,
-      "x": 0,
-      "y": 24760
-    }
+  "BriefDark.dc.html": {
+   "h": 940,
+   "is_interactive": true,
+   "title": "dark + sans, pre-filled by the agent",
+   "w": 1280,
+   "x": 4080,
+   "y": 21140
   },
-  "order": [
-    "Main.dc.html",
-    "Quiz.dc.html",
-    "Light.dc.html",
-    "Dark.dc.html",
-    "Oled.dc.html",
-    "White.dc.html",
-    "Paper.dc.html",
-    "Start.dc.html",
-    "StartPaper.dc.html",
-    "StartOled.dc.html",
-    "Focus.dc.html",
-    "StartFocus.dc.html",
-    "Results.dc.html",
-    "ResultsMissed.dc.html",
-    "ResultsReplay.dc.html",
-    "PrintPaper.dc.html",
-    "PrintKey.dc.html",
-    "Materials.dc.html",
-    "MaterialsFocus.dc.html",
-    "MaterialsPhone.dc.html",
-    "PrintMaterials.dc.html",
-    "MaterialsStacked.dc.html",
-    "Review.dc.html",
-    "ReviewSince.dc.html",
-    "ReviewFinish.dc.html",
-    "ReviewPhone.dc.html",
-    "ReviewVi.dc.html",
-    "GradeBanded.dc.html",
-    "GradeHolisticTable.dc.html",
-    "GradeFinish.dc.html",
-    "GradeBlocked.dc.html",
-    "GradeDone.dc.html",
-    "GradeAI.dc.html",
-    "RubricC.dc.html",
-    "RubricPhoneReplay.dc.html",
-    "RubricPhone.dc.html",
-    "Brief.dc.html",
-    "BriefAgent.dc.html",
-    "BriefVague.dc.html",
-    "BriefVi.dc.html",
-    "BriefFinish.dc.html",
-    "BriefBlocked.dc.html",
-    "BriefDone.dc.html",
-    "BriefDark.dc.html",
-    "BriefPhone.dc.html",
-    "BriefPhoneSide.dc.html",
-    "BriefPhoneFinish.dc.html",
-    "MaterialsWide.dc.html",
-    "MaterialsWideSidebar.dc.html",
-    "MaterialsWideExpanded.dc.html",
-    "MaterialsWidePhone.dc.html",
-    "LibraryList.dc.html",
-    "LibraryInfo.dc.html",
-    "LibraryStatus.dc.html",
-    "LibrarySetup.dc.html",
-    "LibraryTake.dc.html",
-    "LibraryGrade.dc.html",
-    "LibraryTidy.dc.html",
-    "LibraryStyleBordered.dc.html",
-    "LibraryStyleMiddle.dc.html"
-  ],
-  "pages": [],
-  "title": "fullmark themes"
+  "BriefDone.dc.html": {
+   "h": 940,
+   "is_interactive": true,
+   "title": "Written: brief.yaml and content/, the server stopped",
+   "w": 1280,
+   "x": 2720,
+   "y": 21140
+  },
+  "BriefFinish.dc.html": {
+   "h": 940,
+   "is_interactive": true,
+   "title": "Finish: the summary, every answer and who chose it, Edit to go back, then Write the brief",
+   "w": 1280,
+   "x": 0,
+   "y": 21140
+  },
+  "BriefPhone.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "On a phone: one column, Cancel and Finish in the bar at the foot",
+   "w": 390,
+   "x": 0,
+   "y": 22200
+  },
+  "BriefPhoneFinish.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "On a phone: Finish, the summary",
+   "w": 390,
+   "x": 940,
+   "y": 22200
+  },
+  "BriefPhoneSide.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "On a phone: the questions list takes the screen, with a way back",
+   "w": 390,
+   "x": 470,
+   "y": 22200
+  },
+  "BriefVague.dc.html": {
+   "h": 940,
+   "is_interactive": true,
+   "title": "A scope under min-words (\"signals\"): asked again, with the example",
+   "w": 1280,
+   "x": 2720,
+   "y": 20080
+  },
+  "BriefVi.dc.html": {
+   "h": 940,
+   "is_interactive": true,
+   "title": "quiz brief --web --language vi: the form in Vietnamese, from the question file's vi text",
+   "w": 1280,
+   "x": 4080,
+   "y": 20080
+  },
+  "Dark.dc.html": {
+   "h": 940,
+   "title": "dark + sans (Be Vietnam Pro), free",
+   "w": 1280,
+   "x": 2720,
+   "y": 1760
+  },
+  "Focus.dc.html": {
+   "h": 940,
+   "title": "Focus mode: dark + sans, full screen, sidebar closed, the clock in the status line",
+   "w": 1280,
+   "x": 0,
+   "y": 5240
+  },
+  "GradeAI.dc.html": {
+   "h": 1500,
+   "is_interactive": true,
+   "title": "G75, interactive: grade --web over Claude's grades, in the rubric box (G86); Tweaks for the rubric type and unchanged or",
+   "w": 1280,
+   "x": 4080,
+   "y": 14522
+  },
+  "GradeBanded.dc.html": {
+   "h": 940,
+   "title": "Legacy, option A: the rubric as tiles, one per criterion (banded, dark). Superseded by the table (G85); kept for the rec",
+   "w": 1280,
+   "x": 2704,
+   "y": 14522
+  },
+  "GradeBlocked.dc.html": {
+   "h": 940,
+   "title": "Finish blocked: a lost mark with no note, a half-graded essay",
+   "w": 1280,
+   "x": 1360,
+   "y": 14522
+  },
+  "GradeDone.dc.html": {
+   "h": 940,
+   "title": "Saved: the grades file and the report written, the server stopped",
+   "w": 1280,
+   "x": 2720,
+   "y": 15620
+  },
+  "GradeFinish.dc.html": {
+   "h": 940,
+   "title": "Finish: two graded, two left pending, the grader asked for a name",
+   "w": 1280,
+   "x": 0,
+   "y": 14522
+  },
+  "GradeHolisticTable.dc.html": {
+   "h": 940,
+   "title": "One score (holistic, paper): Rubric point | Verdict, the score as the table footer row",
+   "w": 1280,
+   "x": 8160,
+   "y": 15620
+  },
+  "LibraryGrade.dc.html": {
+   "h": 1338,
+   "is_interactive": true,
+   "title": "G15, grade (plain, --grades, --web), replay, stats (Tweaks: dark, light, plain)",
+   "w": 1280,
+   "x": 6800,
+   "y": 25020
+  },
+  "LibraryInfo.dc.html": {
+   "h": 1018,
+   "is_interactive": true,
+   "title": "G7, info: inspect's look; versions newest first; --version (Tweaks: dark, light, plain)",
+   "w": 1280,
+   "x": 1360,
+   "y": 25020
+  },
+  "LibraryList.dc.html": {
+   "h": 1158,
+   "is_interactive": true,
+   "title": "G7, list: one row per quiz, marks in NOTES; --plain, empty, --json (Tweaks: dark, light, plain)",
+   "w": 1280,
+   "x": 0,
+   "y": 25020
+  },
+  "LibrarySetup.dc.html": {
+   "h": 1978,
+   "is_interactive": true,
+   "title": "G15, init and register: one file, several, refused, --update, no library (Tweaks: dark, light, plain)",
+   "w": 1280,
+   "x": 4080,
+   "y": 25020
+  },
+  "LibraryStatus.dc.html": {
+   "h": 1258,
+   "is_interactive": true,
+   "title": "G7 and G11, status: facts, then problems and notes in check's format (Tweaks: dark, light, plain)",
+   "w": 1280,
+   "x": 2720,
+   "y": 25020
+  },
+  "LibraryStyleBordered.dc.html": {
+   "h": 1654,
+   "is_interactive": true,
+   "title": "Variant A, for comparison: bordered tables, scores by band, tags and badges; and how it wraps at 80 columns (Tweaks: dar",
+   "w": 1280,
+   "x": 0,
+   "y": 27118
+  },
+  "LibraryStyleMiddle.dc.html": {
+   "h": 954,
+   "is_interactive": true,
+   "title": "Variant B, for comparison: no borders, a shaded header, scores by band, tags and badges (Tweaks: dark, light, plain)",
+   "w": 1280,
+   "x": 1360,
+   "y": 27118
+  },
+  "LibraryTake.dc.html": {
+   "h": 1638,
+   "is_interactive": true,
+   "title": "G15, take: filed, resuming, --missed, already open, the lock, --json (Tweaks: dark, light, plain)",
+   "w": 1280,
+   "x": 5440,
+   "y": 25020
+  },
+  "LibraryTidy.dc.html": {
+   "h": 1714,
+   "is_interactive": true,
+   "title": "G15, share, template add, rename, rm, path (Tweaks: dark, light, plain)",
+   "w": 1280,
+   "x": 8160,
+   "y": 25020
+  },
+  "Light.dc.html": {
+   "h": 940,
+   "title": "light + system, free",
+   "w": 1280,
+   "x": 1360,
+   "y": 1760
+  },
+  "Main.dc.html": {
+   "h": 1629,
+   "title": "Tokens and fonts",
+   "w": 1464,
+   "x": 0,
+   "y": 0
+  },
+  "Materials.dc.html": {
+   "h": 940,
+   "title": "Sidebar A, tabs: the layout after Submit, where the map needs room for results and the filter",
+   "w": 1280,
+   "x": 0,
+   "y": 9523
+  },
+  "MaterialsFocus.dc.html": {
+   "h": 940,
+   "title": "Focus mode with the sidebar open: dark + sans, stacked",
+   "w": 1280,
+   "x": 1360,
+   "y": 9523
+  },
+  "MaterialsPhone.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Phone: the sidebar takes the screen, with a way back",
+   "w": 390,
+   "x": 2774,
+   "y": 9523
+  },
+  "MaterialsStacked.dc.html": {
+   "h": 940,
+   "title": "Sidebar B, stacked: the layout while answering; part tabs and one grid over the materials",
+   "w": 1280,
+   "x": 0,
+   "y": 10571
+  },
+  "MaterialsWide.dc.html": {
+   "h": 940,
+   "is_interactive": true,
+   "title": "G126, adopted: Materials on the start screen open a wide pop-up (Close, Esc or a click outside); the start-screen view o",
+   "w": 1280,
+   "x": 0,
+   "y": 23560
+  },
+  "MaterialsWideExpanded.dc.html": {
+   "h": 940,
+   "is_interactive": true,
+   "title": "Not adopted (G126): no pop-up while answering. Kept for the record",
+   "w": 1280,
+   "x": 2720,
+   "y": 23560
+  },
+  "MaterialsWidePhone.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "G126, adopted: on a phone the start screen's pop-up takes the screen",
+   "w": 390,
+   "x": 4080,
+   "y": 23560
+  },
+  "MaterialsWideSidebar.dc.html": {
+   "h": 940,
+   "is_interactive": true,
+   "title": "Not adopted (G126): the sidebar while answering stays as it is; no Expand. Kept for the record",
+   "w": 1280,
+   "x": 1360,
+   "y": 23560
+  },
+  "Oled.dc.html": {
+   "h": 940,
+   "title": "oled + readable (Lexend), free",
+   "w": 1280,
+   "x": 0,
+   "y": 2820
+  },
+  "Paper.dc.html": {
+   "h": 940,
+   "title": "paper + serif (Source Serif 4), locked (exam template)",
+   "w": 1280,
+   "x": 2720,
+   "y": 2820
+  },
+  "PrintKey.dc.html": {
+   "h": 1123,
+   "title": "Printable paper: answer key page (--answers key)",
+   "w": 794,
+   "x": 874,
+   "y": 8280
+  },
+  "PrintMaterials.dc.html": {
+   "h": 1123,
+   "title": "Printable paper: materials page, after the last question and before the key",
+   "w": 794,
+   "x": 1748,
+   "y": 8280
+  },
+  "PrintPaper.dc.html": {
+   "h": 1123,
+   "title": "Printable paper (build --print --answer-sheet): A4 page 1, black ink only",
+   "w": 794,
+   "x": 0,
+   "y": 8280
+  },
+  "Quiz.dc.html": {
+   "h": 940,
+   "is_interactive": true,
+   "title": "Interactive: one sidebar (Questions | Materials), the status line, Focus mode, Appearance",
+   "w": 1280,
+   "x": 0,
+   "y": 1760
+  },
+  "Rapid.dc.html": {
+   "h": 940,
+   "is_interactive": true,
+   "title": "Rapid view (step 8), interactive: one question at a time, Skip and Next, no going back; the last answer submits at once,",
+   "w": 1280,
+   "x": 0,
+   "y": 31680
+  },
+  "RapidInstant.dc.html": {
+   "h": 940,
+   "is_interactive": true,
+   "title": "feedback: instant, dark + sans: the answer checked, its result and explanation, then Next question",
+   "w": 1280,
+   "x": 1360,
+   "y": 31680
+  },
+  "RapidPhone.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "On a phone: the compact bar, Materials takes the screen as on MaterialsPhone",
+   "w": 390,
+   "x": 2720,
+   "y": 31680
+  },
+  "Results.dc.html": {
+   "h": 1560,
+   "is_interactive": true,
+   "title": "Results after Submit, interactive: light, the sidebar in its tabs form (results map | materials), essay waiting (try All",
+   "w": 1280,
+   "x": 0,
+   "y": 6600
+  },
+  "ResultsMissed.dc.html": {
+   "h": 1560,
+   "title": "Results: dark + sans, Missed filter on, sidebar closed (reading width)",
+   "w": 1280,
+   "x": 1360,
+   "y": 6600
+  },
+  "ResultsReplay.dc.html": {
+   "h": 1560,
+   "title": "Replay: paper + serif, banner, the essay graded by the agent in the rubric box (G86), results map open",
+   "w": 1280,
+   "x": 2720,
+   "y": 6600
+  },
+  "Review.dc.html": {
+   "h": 940,
+   "is_interactive": true,
+   "title": "quiz review, interactive: Keep, Fix or Drop on each question, reasons after Fix or Drop; the sidebar as on the Quiz boar",
+   "w": 1280,
+   "x": 0,
+   "y": 12000
+  },
+  "ReviewFinish.dc.html": {
+   "h": 940,
+   "title": "Finish with questions not judged: Go back, or Mark them Keep and finish",
+   "w": 1280,
+   "x": 2720,
+   "y": 12000
+  },
+  "ReviewPhone.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "quiz review on a phone: one card, the bar at the foot",
+   "w": 390,
+   "x": 1360,
+   "y": 13108
+  },
+  "ReviewSince.dc.html": {
+   "h": 940,
+   "title": "quiz review --since: only new or changed questions, the earlier verdict and a diff",
+   "w": 1280,
+   "x": 1360,
+   "y": 12000
+  },
+  "ReviewVi.dc.html": {
+   "h": 940,
+   "title": "quiz review with ui_lang vi: the form's words in Vietnamese, the questions in the quiz's language",
+   "w": 1280,
+   "x": 0,
+   "y": 13060
+  },
+  "RubricC.dc.html": {
+   "h": 3900,
+   "is_interactive": true,
+   "title": "The rubric box, interactive: each rubric type (additive, banded, holistic, code) as the replay reads it (left) and as gr",
+   "w": 1280,
+   "x": 0,
+   "y": 15620
+  },
+  "RubricPhone.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "On a phone, grade --web, interactive: the same box, 44 px controls (G79, G89); Tweaks for the form and the rubric type",
+   "w": 390,
+   "x": 1830,
+   "y": 15620
+  },
+  "RubricPhoneReplay.dc.html": {
+   "h": 844,
+   "title": "On a phone, the replay: the rubric box stacked (G89), paper + serif",
+   "w": 390,
+   "x": 1360,
+   "y": 15620
+  },
+  "ShelfIndex.dc.html": {
+   "h": 940,
+   "is_interactive": true,
+   "title": "Alternative A, cards (G9 as decided): a static page, no script; one card per quiz sorted by title, its EN/VI badge, ques",
+   "w": 1280,
+   "x": 0,
+   "y": 29260
+  },
+  "ShelfIndexDark.dc.html": {
+   "h": 940,
+   "title": "Dark, as prefers-color-scheme gives it",
+   "w": 1280,
+   "x": 1360,
+   "y": 29260
+  },
+  "ShelfIndexPhone.dc.html": {
+   "h": 844,
+   "title": "On a phone: the 8 px gutter, the cards keep their padding, the facts wrap",
+   "w": 390,
+   "x": 4080,
+   "y": 29260
+  },
+  "ShelfIndexPhoneDark.dc.html": {
+   "h": 844,
+   "title": "On a phone, dark",
+   "w": 390,
+   "x": 4550,
+   "y": 29260
+  },
+  "ShelfIndexVi.dc.html": {
+   "h": 940,
+   "title": "--ui-lang vi: the page's own words in Vietnamese; each quiz's title in its own language",
+   "w": 1280,
+   "x": 2720,
+   "y": 29260
+  },
+  "ShelfTable.dc.html": {
+   "h": 940,
+   "is_interactive": true,
+   "title": "Alternative B, a table: the type (Exam under the exam profile, else Practice; instant feedback noted), the question type",
+   "w": 1280,
+   "x": 0,
+   "y": 30320
+  },
+  "ShelfTableDark.dc.html": {
+   "h": 940,
+   "title": "Alternative B, dark",
+   "w": 1280,
+   "x": 1360,
+   "y": 30320
+  },
+  "ShelfTableLong.dc.html": {
+   "h": 940,
+   "is_interactive": true,
+   "title": "Alternative B, a long shelf (24 quizzes): the page scrolls and the column headings stay at the top (CSS only, no script)",
+   "w": 1280,
+   "x": 5020,
+   "y": 30320
+  },
+  "ShelfTablePhone.dc.html": {
+   "h": 844,
+   "title": "Alternative B on a phone: each row becomes a card, the numbers in a row of four",
+   "w": 390,
+   "x": 4080,
+   "y": 30320
+  },
+  "ShelfTablePhoneDark.dc.html": {
+   "h": 844,
+   "title": "Alternative B on a phone, dark",
+   "w": 390,
+   "x": 4550,
+   "y": 30320
+  },
+  "ShelfTablePhoneLong.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "A long shelf on a phone: the cards scroll with the page. Scroll it",
+   "w": 390,
+   "x": 6380,
+   "y": 30320
+  },
+  "ShelfTableVi.dc.html": {
+   "h": 940,
+   "title": "Alternative B, --ui-lang vi",
+   "w": 1280,
+   "x": 2720,
+   "y": 30320
+  },
+  "Start.dc.html": {
+   "h": 1240,
+   "is_interactive": true,
+   "title": "Start screen, interactive: pick what to take",
+   "w": 1280,
+   "x": 0,
+   "y": 3880
+  },
+  "StartFocus.dc.html": {
+   "h": 1240,
+   "title": "Start screen: Focus mode ticked (as with --focus)",
+   "w": 1280,
+   "x": 1360,
+   "y": 5240
+  },
+  "StartOled.dc.html": {
+   "h": 1240,
+   "title": "Start screen: oled + system, free",
+   "w": 1280,
+   "x": 2720,
+   "y": 3880
+  },
+  "StartPaper.dc.html": {
+   "h": 1240,
+   "title": "Start screen: paper + serif, locked, no unfinished attempt",
+   "w": 1280,
+   "x": 1360,
+   "y": 3880
+  },
+  "White.dc.html": {
+   "h": 940,
+   "title": "white + system, locked (IELTS template), no materials: the button is just Questions",
+   "w": 1280,
+   "x": 1360,
+   "y": 2820
+  },
+  "Bundle.dc.html": {
+   "x": 0,
+   "y": 33140,
+   "w": 1280,
+   "h": 940,
+   "is_interactive": true,
+   "title": "Bundle (step 9), interactive, A + B: the course list is home; in a paper the title opens the switcher. Tweaks: option, mode, moment, phone"
+  },
+  "BundleExam.dc.html": {
+   "x": 1360,
+   "y": 33140,
+   "w": 1280,
+   "h": 940,
+   "is_interactive": true,
+   "title": "A + B, exam, dark: inside a paper, the switcher open; one clock for the sitting, Submit all"
+  },
+  "BundlePhone.dc.html": {
+   "x": 2720,
+   "y": 33140,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true,
+   "title": "A + B on a phone, level: the course list, two papers locked"
+  },
+  "BundlePhoneSwitch.dc.html": {
+   "x": 3190,
+   "y": 33140,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true,
+   "title": "A + B on a phone, exam: the switcher as a bottom sheet"
+  },
+  "BundleA.dc.html": {
+   "x": 0,
+   "y": 34200,
+   "w": 1280,
+   "h": 940,
+   "is_interactive": true,
+   "title": "Option A alone: a Course button and no switcher; paper to paper goes through the list"
+  },
+  "BundleB.dc.html": {
+   "x": 1360,
+   "y": 34200,
+   "w": 1280,
+   "h": 940,
+   "is_interactive": true,
+   "title": "Option B alone: the switcher and no home screen; nowhere for progress, locks or the overall score"
+  },
+  "BundleC.dc.html": {
+   "x": 2720,
+   "y": 34200,
+   "w": 1280,
+   "h": 940,
+   "is_interactive": true,
+   "title": "Option C, the proposal's left bar, exam: a third column beside the map and materials sidebar"
+  }
+ },
+ "createdOnFiles": {
+  "at": "2026-10-28T11:30:00+07:00",
+  "v": 1
+ },
+ "designSystems": [],
+ "launch": {
+  "view": "canvas"
+ },
+ "noteOrder": [
+  "formsReview",
+  "formsGrade",
+  "formsBrief",
+  "materialsWide",
+  "cliLibrary",
+  "shelfIndex",
+  "rapidView",
+  "bundleView"
+ ],
+ "notes": {
+  "cliLibrary": {
+   "kind": "title1",
+   "maxW": 8000,
+   "text": "CLI: quiz library (G7, G15)",
+   "w": 240,
+   "x": 0,
+   "y": 24760
+  },
+  "formsBrief": {
+   "kind": "title1",
+   "maxW": 5360,
+   "text": "Forms: quiz brief --web",
+   "w": 240,
+   "x": 0,
+   "y": 19800
+  },
+  "formsGrade": {
+   "kind": "title1",
+   "maxW": 5830,
+   "text": "Forms: quiz grade --web",
+   "w": 240,
+   "x": 0,
+   "y": 14260
+  },
+  "formsReview": {
+   "kind": "title1",
+   "maxW": 4470,
+   "text": "Forms: quiz review",
+   "w": 240,
+   "x": 0,
+   "y": 11700
+  },
+  "materialsWide": {
+   "kind": "title1",
+   "maxW": 4470,
+   "text": "Materials: the wide view (G126)",
+   "w": 240,
+   "x": 0,
+   "y": 23300
+  },
+  "rapidView": {
+   "kind": "title1",
+   "maxW": 3110,
+   "text": "Rapid view: view: rapid (step 8, 1.3)",
+   "w": 240,
+   "x": 0,
+   "y": 31400
+  },
+  "shelfIndex": {
+   "kind": "title1",
+   "maxW": 6770,
+   "text": "Shelf: the index page (step 5, G9)",
+   "w": 240,
+   "x": 0,
+   "y": 29012
+  },
+  "bundleView": {
+   "x": 0,
+   "y": 32860,
+   "text": "Bundle: moving between papers (step 9, G8)",
+   "kind": "title1",
+   "maxW": 4000,
+   "w": 240
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Quiz.dc.html",
+  "Light.dc.html",
+  "Dark.dc.html",
+  "Oled.dc.html",
+  "White.dc.html",
+  "Paper.dc.html",
+  "Start.dc.html",
+  "StartPaper.dc.html",
+  "StartOled.dc.html",
+  "Focus.dc.html",
+  "StartFocus.dc.html",
+  "Results.dc.html",
+  "ResultsMissed.dc.html",
+  "ResultsReplay.dc.html",
+  "PrintPaper.dc.html",
+  "PrintKey.dc.html",
+  "Materials.dc.html",
+  "MaterialsFocus.dc.html",
+  "MaterialsPhone.dc.html",
+  "PrintMaterials.dc.html",
+  "MaterialsStacked.dc.html",
+  "Review.dc.html",
+  "ReviewSince.dc.html",
+  "ReviewFinish.dc.html",
+  "ReviewPhone.dc.html",
+  "ReviewVi.dc.html",
+  "GradeBanded.dc.html",
+  "GradeHolisticTable.dc.html",
+  "GradeFinish.dc.html",
+  "GradeBlocked.dc.html",
+  "GradeDone.dc.html",
+  "GradeAI.dc.html",
+  "RubricC.dc.html",
+  "RubricPhoneReplay.dc.html",
+  "RubricPhone.dc.html",
+  "Brief.dc.html",
+  "BriefAgent.dc.html",
+  "BriefVague.dc.html",
+  "BriefVi.dc.html",
+  "BriefFinish.dc.html",
+  "BriefBlocked.dc.html",
+  "BriefDone.dc.html",
+  "BriefDark.dc.html",
+  "BriefPhone.dc.html",
+  "BriefPhoneSide.dc.html",
+  "BriefPhoneFinish.dc.html",
+  "MaterialsWide.dc.html",
+  "MaterialsWideSidebar.dc.html",
+  "MaterialsWideExpanded.dc.html",
+  "MaterialsWidePhone.dc.html",
+  "LibraryList.dc.html",
+  "LibraryInfo.dc.html",
+  "LibraryStatus.dc.html",
+  "LibrarySetup.dc.html",
+  "LibraryTake.dc.html",
+  "LibraryGrade.dc.html",
+  "LibraryTidy.dc.html",
+  "LibraryStyleBordered.dc.html",
+  "LibraryStyleMiddle.dc.html",
+  "ShelfIndex.dc.html",
+  "ShelfIndexDark.dc.html",
+  "ShelfIndexVi.dc.html",
+  "ShelfIndexPhone.dc.html",
+  "ShelfIndexPhoneDark.dc.html",
+  "ShelfTable.dc.html",
+  "ShelfTableDark.dc.html",
+  "ShelfTableVi.dc.html",
+  "ShelfTablePhone.dc.html",
+  "ShelfTablePhoneDark.dc.html",
+  "ShelfTableLong.dc.html",
+  "ShelfTablePhoneLong.dc.html",
+  "Rapid.dc.html",
+  "RapidInstant.dc.html",
+  "RapidPhone.dc.html",
+  "Bundle.dc.html",
+  "BundleExam.dc.html",
+  "BundlePhone.dc.html",
+  "BundlePhoneSwitch.dc.html",
+  "BundleA.dc.html",
+  "BundleB.dc.html",
+  "BundleC.dc.html"
+ ],
+ "pages": [],
+ "title": "fullmark themes"
 }

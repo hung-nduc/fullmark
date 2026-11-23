@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Bundle: moving between papers</title>
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,600;0,700;1,400&amp;family=Lexend:wght@400;600;700&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&amp;display=swap" />
+        <style>
+          body { margin: 0; }
+          a { color: #46608a; }
+          a:hover { color: #2a2b31; }
+        </style>
+      </helmet>
+      <div style="{{rootStyle}}">
+        <sc-if value="{{showLeft}}" hint-placeholder-val="{{ false }}">
+          <sc-if value="{{drawer}}" hint-placeholder-val="{{ false }}">
+            <button aria-label="Close the papers" onClick="{{closePop}}" style="{{scrimStyle}}"></button>
+          </sc-if>
+          <aside aria-label="Papers" style="{{leftStyle}}">
+            <div style="padding: 16px 18px 12px; border-bottom: 1px solid {{t.line}}; display: flex; flex-direction: column; gap: 8px">
+              <b>Diagnostic Technology, course 1</b>
+              <span style="{{chipStyle}}">{{modeChip}}</span>
+            </div>
+            <div style="flex: 1; overflow: auto; padding: 8px; display: flex; flex-direction: column; gap: 2px">
+              <sc-for list="{{swRows}}" as="r" hint-placeholder-count="4">
+                <button onClick="{{r.go}}" disabled="{{r.locked}}" aria-current="{{r.current}}" style="{{r.leftRowStyle}}">
+                  <span style="display: flex; justify-content: space-between; gap: 8px"><b>{{r.title}}</b><span style="font-variant-numeric: tabular-nums">{{r.mark}}</span></span>
+                  <span style="font-size: 0.84em; color: {{t.muted}}">{{r.sub}}</span>
+                </button>
+              </sc-for>
+            </div>
+            <div style="padding: 14px 18px; border-top: 1px solid {{t.line}}; display: flex; flex-direction: column; gap: 10px">
+              <sc-if value="{{sittingLive}}" hint-placeholder-val="{{ false }}">
+                <span style="{{labelStyle}}">Sitting</span>
+                <span><b style="font-size: 1.4em; font-variant-numeric: tabular-nums">1:02:14</b> left</span>
+                <button style="{{primaryBtn}}">Submit all</button>
+              </sc-if>
+              <sc-if value="{{notSittingLive}}" hint-placeholder-val="{{ true }}">
+                <span>{{leftFoot}}</span>
+              </sc-if>
+            </div>
+          </aside>
+        </sc-if>
+
+        <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+          <sc-if value="{{showList}}" hint-placeholder-val="{{ true }}">
+            <div style="flex: 1; overflow: auto">
+              <div style="{{courseStyle}}">
+                <div style="display: flex; flex-direction: column; gap: 4px">
+                  <span style="{{labelStyle}}">Course</span>
+                  <h1 style="margin: 0; font-size: {{h1Size}}; line-height: 1.2">Diagnostic Technology, course 1</h1>
+                </div>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: {{t.muted}}">
+                  <span style="{{chipStyle}}">{{modeChip}}</span>
+                  <span>{{modeText}}</span>
+                </div>
+                <div style="{{summaryStyle}}">
+                  <div style="display: flex; flex-direction: column; gap: 2px">
+                    <span style="{{labelStyle}}">{{sum.l1}}</span>
+                    <span style="font-size: 2em; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums">{{sum.big}}</span>
+                    <span style="font-size: 0.88em; color: {{t.muted}}">{{sum.sub}}</span>
+                  </div>
+                  <div style="flex: 1; min-width: 160px; display: flex; flex-direction: column; gap: 2px">
+                    <span style="{{labelStyle}}">{{sum.l2}}</span>
+                    <span>{{sum.text}}</span>
+                  </div>
+                  <sc-if value="{{sum.submitAll}}" hint-placeholder-val="{{ false }}">
+                    <button style="{{primaryBtn}}">Submit all</button>
+                  </sc-if>
+                  <sc-if value="{{sum.download}}" hint-placeholder-val="{{ false }}">
+                    <button style="{{btn}}">Download results</button>
+                  </sc-if>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 10px">
+                  <sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+                    <button onClick="{{r.go}}" disabled="{{r.locked}}" style="{{r.rowStyle}}">
+                      <span style="{{r.numStyle}}">{{r.num}}</span>
+                      <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+                        <b style="{{r.titleStyle}}">{{r.title}}</b>
+                        <span style="font-size: 0.86em; color: {{t.muted}}">{{r.meta}}</span>
+                        <sc-if value="{{r.locked}}" hint-placeholder-val="{{ false }}">
+                          <span style="font-size: 0.86em; color: {{t.muted}}">{{r.why}}</span>
+                        </sc-if>
+                        <sc-if value="{{phone}}" hint-placeholder-val="{{ false }}">
+                          <span style="font-size: 0.86em">{{r.state}}</span>
+                        </sc-if>
+                      </span>
+                      <sc-if value="{{wide}}" hint-placeholder-val="{{ true }}">
+                        <span style="display: flex; flex-direction: column; align-items: flex-end; gap: 5px; font-size: 0.88em; font-variant-numeric: tabular-nums">
+                          <span>{{r.state}}</span>
+                          <span style="{{barTrack}}"><span style="{{r.barStyle}}"></span></span>
+                        </span>
+                      </sc-if>
+                      <sc-if value="{{r.done}}" hint-placeholder-val="{{ false }}">
+                        <span style="font-weight: 700; font-size: 1.15em; min-width: 52px; text-align: right; font-variant-numeric: tabular-nums">{{r.score}}</span>
+                      </sc-if>
+                      <sc-if value="{{r.showAction}}" hint-placeholder-val="{{ true }}">
+                        <span style="{{smallBtn}}">{{r.action}}</span>
+                      </sc-if>
+                    </button>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{showPaper}}" hint-placeholder-val="{{ false }}">
+            <header style="{{dockStyle}}">
+              <div style="display: flex; align-items: center; gap: 10px">
+                <sc-if value="{{drawerBtn}}" hint-placeholder-val="{{ false }}">
+                  <button onClick="{{togglePop}}" aria-expanded="{{popOpen}}" style="{{smallBtnReal}}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                    Papers
+                  </button>
+                </sc-if>
+                <sc-if value="{{courseBtn}}" hint-placeholder-val="{{ true }}">
+                  <button onClick="{{toList}}" aria-label="Back to the course list" style="{{courseBtnStyle}}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+                    Course
+                  </button>
+                </sc-if>
+                <sc-if value="{{switcher}}" hint-placeholder-val="{{ true }}">
+                  <button onClick="{{togglePop}}" aria-haspopup="dialog" aria-expanded="{{popOpen}}" style="{{switchStyle}}">
+                    <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{paper.title}}</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+                  </button>
+                </sc-if>
+                <sc-if value="{{plainTitle}}" hint-placeholder-val="{{ false }}">
+                  <span style="font-weight: 700; font-size: 1.1em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{paper.title}}</span>
+                </sc-if>
+                <span style="flex: 1"></span>
+                <sc-if value="{{wide}}" hint-placeholder-val="{{ true }}">
+                  <button style="{{btn}}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg>
+                    Focus mode
+                  </button>
+                  <div style="{{sizeGroup}}"><span style="{{sizeCell}}">A−</span><span style="{{sizeMid}}">1×</span><span style="{{sizeCell}}">A+</span></div>
+                  <button aria-label="Appearance" style="{{iconBtn}}">
+                    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.5" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="M9 1.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"></path></svg>
+                  </button>
+                </sc-if>
+                <sc-if value="{{paperOpen}}" hint-placeholder-val="{{ true }}">
+                  <button style="{{submitStyle}}">{{submitLabel}}</button>
+                </sc-if>
+              </div>
+              <sc-if value="{{paperOpen}}" hint-placeholder-val="{{ true }}">
+                <sc-if value="{{wide}}" hint-placeholder-val="{{ true }}">
+                  <div style="display: flex; flex-wrap: wrap; font-size: 0.88em; color: {{t.muted}}">
+                    <sc-for list="{{segs}}" as="g" hint-placeholder-count="3">
+                      <span style="{{g.style}}">{{g.pre}}<b style="color: {{t.text}}; font-variant-numeric: tabular-nums">{{g.b}}</b>{{g.post}}</span>
+                    </sc-for>
+                    <span style="display: flex; align-items: center; gap: 8px; padding-left: 14px; border-left: 1px solid {{t.line}}">{{answeredText}}<span style="{{barTrack}}"><span style="{{answeredBar}}"></span></span><b style="color: {{t.text}}">{{answeredPct}}</b></span>
+                  </div>
+                </sc-if>
+                <sc-if value="{{phone}}" hint-placeholder-val="{{ false }}">
+                  <span style="font-size: 0.82em; color: {{t.muted}}; font-variant-numeric: tabular-nums">{{phoneLine}}</span>
+                </sc-if>
+              </sc-if>
+            </header>
+            <div style="flex: 1; overflow: auto">
+              <div style="{{contentStyle}}">
+                <sc-if value="{{body.question}}" hint-placeholder-val="{{ true }}">
+                  <div style="{{cardStyle}}">
+                    <div style="color: {{t.accent}}; font-weight: 700">{{body.qhead}} <span style="color: {{t.muted}}; font-weight: 400; font-size: 0.88em">· 1 point · Choose one</span></div>
+                    <p style="margin: 0; font-weight: 600; font-size: 1.1em">{{paper.prompt}}</p>
+                    <sc-for list="{{choices}}" as="c" hint-placeholder-count="4">
+                      <label style="{{c.style}}"><input type="radio" name="pick" checked="{{c.on}}" style="width: 18px; height: 18px; margin: 0; accent-color: {{t.accent}}" />{{c.text}}</label>
+                    </sc-for>
+                    <div style="display: flex; justify-content: space-between; align-items: center">
+                      <button style="{{btn}}">Flag</button>
+                      <span style="font-size: 0.88em; color: {{t.muted}}">The rest of the paper follows below</span>
+                    </div>
+                  </div>
+                </sc-if>
+                <sc-if value="{{body.start}}" hint-placeholder-val="{{ false }}">
+                  <div style="{{cardStyle}}">
+                    <span style="{{labelStyle}}">{{body.paperOf}}</span>
+                    <p style="margin: 0; font-weight: 700; font-size: 1.4em">{{paper.title}}</p>
+                    <span style="color: {{t.muted}}">{{body.startMeta}}</span>
+                    <div style="display: flex; justify-content: flex-end"><button onClick="{{startPaper}}" style="{{primaryBtn}}">Start</button></div>
+                  </div>
+                </sc-if>
+                <sc-if value="{{body.results}}" hint-placeholder-val="{{ false }}">
+                  <div style="{{summaryStyle}}">
+                    <div style="display: flex; flex-direction: column; gap: 4px">
+                      <span style="{{labelStyle}}">Your score</span>
+                      <span style="font-size: 2.4em; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1">{{body.pct}}</span>
+                      <span>{{body.points}}</span>
+                      <span style="color: {{t.muted}}; font-size: 0.88em">The paper's own results page and review follow, as on a single quiz.</span>
+                    </div>
+                  </div>
+                </sc-if>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+
+        <sc-if value="{{showPop}}" hint-placeholder-val="{{ false }}">
+          <sc-if value="{{phone}}" hint-placeholder-val="{{ false }}">
+            <button aria-label="Close the papers" onClick="{{closePop}}" style="{{scrimStyle}}"></button>
+          </sc-if>
+          <div role="dialog" aria-label="Papers" style="{{popStyle}}">
+            <sc-if value="{{phone}}" hint-placeholder-val="{{ false }}">
+              <span style="width: 40px; height: 4px; border-radius: 2px; background: {{t.lineStrong}}; margin: 2px auto 8px"></span>
+            </sc-if>
+            <sc-if value="{{popCourse}}" hint-placeholder-val="{{ true }}">
+              <button onClick="{{toList}}" style="{{popRowStyle}}">
+                <span style="display: flex; justify-content: space-between"><b>Course list</b></span>
+                <span style="font-size: 0.85em; color: {{t.muted}}">{{popCourseSub}}</span>
+              </button>
+              <span style="height: 1px; background: {{t.line}}; margin: 4px 6px"></span>
+            </sc-if>
+            <span style="{{labelStyle}}; padding: 6px 12px 2px">Diagnostic Technology, course 1</span>
+            <sc-for list="{{swRows}}" as="r" hint-placeholder-count="4">
+              <button onClick="{{r.go}}" disabled="{{r.locked}}" aria-current="{{r.current}}" style="{{r.popRowStyle}}">
+                <span style="display: flex; justify-content: space-between; gap: 8px"><b>{{r.title}}</b><span style="font-variant-numeric: tabular-nums">{{r.mark}}</span></span>
+                <span style="font-size: 0.85em; color: {{t.muted}}">{{r.sub}}</span>
+              </button>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+    </x-dc>
+    <script type="text/x-dc" data-dc-script data-props='{"option":{"editor":"enum","options":["A","B","C","AB"],"default":"AB"},"mode":{"editor":"enum","options":["free","level","exam"],"default":"free"},"moment":{"editor":"enum","options":["mid","end"],"default":"mid"},"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"font":{"editor":"enum","options":["system","sans","serif","readable"],"default":"system"},"phone":{"editor":"enum","options":["no","yes"],"default":"no"},"screen":{"editor":"enum","options":["list","paper"],"default":"list"},"switcherOpen":{"editor":"enum","options":["no","yes"],"default":"no"},"$preview":{"width":1280,"height":940}}'>
+      class Component extends DCLogic {
+        renderVals() {
+          var self = this;
+          var s = this.state || {};
+          var T = {
+            light: { bg: "#eceae5", surface: "#f4f3ef", card: "#fcfcfa", sunken: "#e4e2dc", line: "#d6d4cd", lineStrong: "#8c8b83", text: "#2a2b31", muted: "#55554f", accent: "#46608a", onAccent: "#fcfcfa", ok: "#3d6946", shadow: "0 1px 2px rgba(40,38,30,0.06), 0 2px 8px rgba(40,38,30,0.04)", okWash: "#e3ebe2", infoWash: "#e2e8f0", scrim: "rgba(20,20,24,0.4)", pop: "0 8px 28px rgba(0,0,0,0.18)" },
+            dark: { bg: "#1b1d22", surface: "#262a31", card: "#2c3038", sunken: "#15171b", line: "#464c57", lineStrong: "#7b8394", text: "#d9dce2", muted: "#a9afba", accent: "#8fa8d4", onAccent: "#15171b", ok: "#92b99a", shadow: "0 1px 3px rgba(0,0,0,0.35)", okWash: "#2a3a30", infoWash: "#243042", scrim: "rgba(0,0,0,0.55)", pop: "0 8px 28px rgba(0,0,0,0.5)" }
+          };
+          var F = {
+            system: "'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', sans-serif",
+            sans: "'Be Vietnam Pro', 'Segoe UI', sans-serif",
+            serif: "'Source Serif 4', Georgia, serif",
+            readable: "'Lexend', 'Segoe UI', sans-serif"
+          };
+          var t = T[this.props.theme] || T.light;
+          var font = F[this.props.font] || F.system;
+          var option = this.props.option || "AB";
+          var mode = this.props.mode || "free";
+          var moment = this.props.moment || "mid";
+          var phone = this.props.phone === "yes";
+          var view = s.view || (option === "B" || option === "C" ? "paper" : this.props.screen || "list");
+          if (option === "B" || option === "C") view = "paper";
+          var paperId = s.paper || "xr";
+          var pop = s.pop !== undefined ? s.pop : this.props.switcherOpen === "yes";
+          var started = s.started || {};
+
+          var PAPERS = [
+            { id: "us", title: "Ultrasound basics", q: 20, pts: 20, min: 25, prompt: "Which property of tissue sets the echo at a boundary?", choices: ["Acoustic impedance", "Proton density", "Attenuation of X-rays", "Half-life"], pick: 0 },
+            { id: "xr", title: "X-ray and CT", q: 15, pts: 18, min: 20, prompt: "What mainly sets the contrast of a plain X-ray image?", choices: ["Acoustic impedance", "The attenuation coefficient", "T1 relaxation time", "Count rate"], pick: 1 },
+            { id: "mr", title: "MRI physics", q: 12, pts: 14, min: 20, prompt: "Which tissue is bright on a T1-weighted image?", choices: ["Fat", "Cerebrospinal fluid", "Cortical bone", "Air"], pick: -1 },
+            { id: "nm", title: "Nuclear imaging", q: 10, pts: 10, min: 15, prompt: "Which isotope is used most in SPECT?", choices: ["Technetium-99m", "Fluorine-18", "Iodine-131", "Carbon-11"], pick: -1 }
+          ];
+          var STATES = {
+            free: {
+              mid: { us: { st: "done", ans: 20, earned: 17 }, xr: { st: "open", ans: 6, left: "12:40" }, mr: { st: "new" }, nm: { st: "new" } },
+              end: { us: { st: "done", ans: 20, earned: 17 }, xr: { st: "done", ans: 15, earned: 13 }, mr: { st: "done", ans: 12, earned: 9 }, nm: { st: "done", ans: 10, earned: 9 } }
+            },
+            level: {
+              mid: { us: { st: "done", ans: 20, earned: 17 }, xr: { st: "open", ans: 6, left: "12:40" }, mr: { st: "lock", why: "Unlocks at 80% on X-ray and CT" }, nm: { st: "lock", why: "Unlocks at 80% on MRI physics" } },
+              end: { us: { st: "done", ans: 20, earned: 17 }, xr: { st: "done", ans: 15, earned: 15 }, mr: { st: "done", ans: 12, earned: 12 }, nm: { st: "done", ans: 10, earned: 9 } }
+            },
+            exam: {
+              mid: { us: { st: "open", ans: 18 }, xr: { st: "open", ans: 9 }, mr: { st: "open", ans: 0 }, nm: { st: "open", ans: 0 } },
+              end: { us: { st: "done", ans: 20, earned: 17 }, xr: { st: "done", ans: 15, earned: 13 }, mr: { st: "done", ans: 12, earned: 10 }, nm: { st: "done", ans: 10, earned: 9 } }
+            }
+          };
+          var states = STATES[mode][moment];
+          var pct = function (e, p) { return Math.round((100 * e) / p) + "%"; };
+          var stateText = function (p, st) {
+            if (st.st === "lock") return "Locked";
+            if (st.st === "done") return "Submitted · " + pct(st.earned, p.pts);
+            if (st.st === "new" && !started[p.id]) return "Not started";
+            return (st.ans || 0) + " of " + p.q + " answered" + (st.left ? " · " + st.left + " left" : "");
+          };
+          var go = function (id) { return function () { self.setState({ view: "paper", paper: id, pop: false }); }; };
+
+          var earned = 0, pts = 0, done = 0, ans = 0, qs = 0;
+          PAPERS.forEach(function (p) { var st = states[p.id]; qs += p.q; ans += st.ans || 0; if (st.st === "done") { earned += st.earned; pts += p.pts; done += 1; } });
+
+          var btnBase = "font: inherit; border-radius: 8px; min-height: 44px; padding: 0 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; cursor: pointer; box-sizing: border-box; ";
+          var btn = btnBase + "border: 2px solid " + t.lineStrong + "; background: " + t.card + "; color: " + t.text;
+          var primaryBtn = btnBase + "border: 2px solid " + t.accent + "; background: " + t.accent + "; color: " + t.onAccent;
+          var labelStyle = "font-size: 0.72em; font-weight: 700; color: " + t.muted + "; text-transform: uppercase; letter-spacing: 0.08em";
+
+          var rows = PAPERS.map(function (p, i) {
+            var st = states[p.id], locked = st.st === "lock", isDone = st.st === "done";
+            var fill = isDone ? 100 : Math.round((100 * (st.ans || 0)) / p.q);
+            var action = locked || isDone ? "" : st.st === "new" ? "Start" : mode === "exam" ? "Open" : "Continue";
+            return {
+              title: p.title, locked: locked, done: isDone, why: st.why || "", state: stateText(p, st),
+              meta: p.q + " questions · " + p.pts + " points" + (mode === "exam" ? "" : " · " + p.min + " min"),
+              num: isDone ? "✓" : String(i + 1), score: isDone ? st.earned + "/" + p.pts : "",
+              action: action, showAction: action !== "",
+              go: go(p.id),
+              rowStyle: "font: inherit; color: " + t.text + "; text-align: left; width: 100%; display: flex; align-items: center; gap: 16px; padding: " + (phone ? "12px 14px" : "14px 18px") + "; border-radius: 12px; border: 1px solid " + t.line + "; background: " + (locked ? t.surface : t.card) + "; cursor: " + (locked ? "default" : "pointer") + "; box-sizing: border-box",
+              numStyle: "flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 0.85em; box-sizing: border-box; " + (isDone ? "background: " + t.ok + "; color: " + t.card + "; border: 2px solid " + t.ok : "border: 2px " + (locked ? "dashed " + t.lineStrong + "; color: " + t.muted : "solid " + t.lineStrong)),
+              titleStyle: locked ? "color: " + t.muted : "",
+              barStyle: "display: block; height: 100%; width: " + fill + "%; background: " + (isDone ? t.ok : t.accent)
+            };
+          });
+
+          var swRows = PAPERS.map(function (p) {
+            var st = states[p.id], current = view === "paper" && paperId === p.id, locked = st.st === "lock";
+            var common = "font: inherit; color: " + t.text + "; width: 100%; text-align: left; border: 0; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; box-sizing: border-box; cursor: " + (locked ? "default" : "pointer") + "; opacity: " + (locked ? "0.6" : "1") + "; ";
+            return {
+              title: p.title, locked: locked, current: current ? "true" : "false",
+              mark: st.st === "done" ? st.earned + "/" + p.pts : locked ? "Locked" : "",
+              sub: locked ? st.why : stateText(p, st), go: go(p.id),
+              popRowStyle: common + "background: " + (current ? t.infoWash : "transparent"),
+              leftRowStyle: common + "background: " + (current ? t.card : "transparent") + "; box-shadow: " + (current ? "inset 3px 0 0 " + t.accent : "none")
+            };
+          });
+
+          var sum;
+          if (mode === "exam" && moment === "mid") sum = { l1: "Sitting clock", big: "1:02:14", sub: "left of 1:30:00", l2: "Answered", text: ans + " of " + qs + " questions, across 4 papers", submitAll: true, download: false };
+          else if (mode === "exam") sum = { l1: "Overall", big: pct(earned, pts), sub: earned + " of " + pts + " points", l2: "Papers", text: "Each paper opens its own results and review.", submitAll: false, download: true };
+          else if (moment === "end") sum = { l1: "Course", big: "4 of 4", sub: "papers submitted", l2: "Points so far", text: earned + " of " + pts + ", " + pct(earned, pts), submitAll: false, download: false };
+          else sum = { l1: "Course", big: done + " of 4", sub: "papers submitted", l2: mode === "level" ? "Unlocked" : "In progress", text: mode === "level" ? "2 of 4 papers · the next at 80%" : "X-ray and CT, 12:40 left on its clock", submitAll: false, download: false };
+
+          var paper = PAPERS.filter(function (p) { return p.id === paperId; })[0];
+          var pst = states[paper.id];
+          var pans = pst.ans || 0;
+          var qnum = Math.min(pans + 1, paper.q);
+          var segStyle = function (first) { return first ? "padding-right: 14px" : "padding: 0 14px; border-left: 1px solid " + t.line; };
+          var segs = [];
+          if (mode === "exam") { segs.push({ pre: "Sitting ", b: "1:02:14", post: " left" }); segs.push({ pre: "Paper ", b: String(PAPERS.indexOf(paper) + 1), post: " of 4" }); }
+          else if (pst.left) segs.push({ pre: "Time left ", b: pst.left, post: "" });
+          segs.push({ pre: "Question ", b: String(qnum), post: " of " + paper.q });
+          segs = segs.map(function (g, i) { g.style = segStyle(i === 0); return g; });
+          var fillP = Math.round((100 * pans) / paper.q);
+
+          var paperOpen = pst.st !== "done";
+          var isNew = pst.st === "new" && !started[paper.id];
+          var body = {
+            question: paperOpen && !isNew, start: isNew, results: !paperOpen,
+            qhead: "Question " + qnum + " of " + paper.q,
+            paperOf: "Paper " + (PAPERS.indexOf(paper) + 1) + " of 4",
+            startMeta: paper.q + " questions · " + paper.pts + " points · " + paper.min + " min, on its own clock",
+            pct: pst.st === "done" ? pct(pst.earned, paper.pts) : "",
+            points: pst.st === "done" ? pst.earned + " of " + paper.pts + " points" : ""
+          };
+          var choices = paper.choices.map(function (c, i) {
+            var on = i === paper.pick;
+            return { text: c, on: on, style: "display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 8px; background: " + t.surface + "; border: " + (on ? "2px solid " + t.accent : "1px solid " + t.line) };
+          });
+
+          var W = phone ? 390 : 1280, H = phone ? 844 : 940;
+          var showLeft = option === "C" && (!phone || pop);
+          var drawer = option === "C" && phone;
+          var showPop = pop && (option === "B" || option === "AB");
+          var MODE = { free: ["Any order", "Each paper has its own clock and its own Submit"], level: ["In turn", "80% on a paper unlocks the next"], exam: ["Exam sitting", "One clock for all four papers, 1:30:00 · one Submit ends the sitting"] };
+
+          return {
+            t: t, phone: phone, wide: !phone,
+            rootStyle: "position: relative; width: " + W + "px; height: " + H + "px; overflow: hidden; display: flex; background: " + t.bg + "; color: " + t.text + "; font-family: " + font + "; font-size: 15px; line-height: 1.45",
+            showLeft: showLeft, drawer: drawer,
+            leftStyle: "display: flex; flex-direction: column; background: " + t.surface + "; border-right: 1px solid " + t.line + "; box-sizing: border-box; " + (drawer ? "position: absolute; top: 0; bottom: 0; left: 0; width: 300px; z-index: 7; box-shadow: " + t.pop : "width: 272px; flex: none"),
+            scrimStyle: "position: absolute; inset: 0; z-index: 6; border: 0; padding: 0; background: " + t.scrim + "; cursor: pointer",
+            chipStyle: "display: inline-flex; align-self: flex-start; padding: 3px 10px; border-radius: 999px; background: " + t.infoWash + "; font-size: 0.85em; font-weight: 600; white-space: nowrap",
+            modeChip: MODE[mode][0], modeText: MODE[mode][1],
+            sittingLive: mode === "exam" && moment === "mid", notSittingLive: !(mode === "exam" && moment === "mid"),
+            leftFoot: moment === "end" ? earned + " of " + pts + " points, " + pct(earned, pts) + (mode === "exam" ? " overall" : "") : done + " of 4 papers submitted",
+            showList: view === "list" && option !== "B" && option !== "C",
+            showPaper: !(view === "list" && option !== "B" && option !== "C"),
+            courseStyle: "max-width: 880px; margin: 0 auto; padding: " + (phone ? "20px 14px 28px" : "36px 28px 40px") + "; display: flex; flex-direction: column; gap: 18px",
+            h1Size: phone ? "1.3em" : "1.6em",
+            labelStyle: labelStyle,
+            summaryStyle: "display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; background: " + t.card + "; border: 2px solid " + t.lineStrong + "; border-radius: 12px; padding: 16px 20px",
+            sum: sum, rows: rows, swRows: swRows,
+            barTrack: "display: inline-block; width: 72px; height: 6px; border-radius: 3px; overflow: hidden; background: " + t.sunken,
+            smallBtn: "display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 8px; border: 2px solid " + t.lineStrong + "; background: " + t.card + "; font-weight: 700; font-size: 0.9em; white-space: nowrap",
+            smallBtnReal: btnBase + "min-height: 36px; padding: 0 10px; font-size: 0.9em; border: 2px solid " + t.lineStrong + "; background: " + t.card + "; color: " + t.text,
+            btn: btn, primaryBtn: primaryBtn,
+            iconBtn: btn + "; width: 44px; justify-content: center; padding: 0",
+            submitStyle: primaryBtn + (phone ? "; min-height: 38px; padding: 0 12px" : ""),
+            submitLabel: mode === "exam" ? "Submit all" : "Submit",
+            sizeGroup: "display: inline-flex; border: 2px solid " + t.lineStrong + "; border-radius: 8px; overflow: hidden",
+            sizeCell: "min-height: 40px; display: grid; place-items: center; padding: 0 12px; font-weight: 700",
+            sizeMid: "min-height: 40px; display: grid; place-items: center; padding: 0 12px; font-weight: 700; border-left: 1px solid " + t.line + "; border-right: 1px solid " + t.line,
+            dockStyle: "display: flex; flex-direction: column; gap: 6px; background: " + t.card + "; border-bottom: 1px solid " + t.line + "; padding: " + (phone ? "10px 14px 8px" : "12px 28px 10px"),
+            courseBtn: option === "A" || option === "AB",
+            courseBtnStyle: "font: inherit; color: " + t.accent + "; background: none; border: 0; min-height: 44px; padding: 0 4px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; cursor: pointer",
+            switcher: option === "B" || option === "AB",
+            plainTitle: option === "A" || option === "C",
+            drawerBtn: drawer,
+            switchStyle: "font: inherit; color: " + t.text + "; font-weight: 700; font-size: 1.05em; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; max-width: " + (phone ? "200px" : "420px") + "; padding: 0 10px; border-radius: 8px; border: 2px solid " + t.line + "; background: " + t.surface + "; cursor: pointer",
+            popOpen: pop ? "true" : "false",
+            paper: paper, paperOpen: paperOpen, segs: segs,
+            answeredText: pans + " of " + paper.q + " answered", answeredPct: fillP + "%",
+            answeredBar: "display: block; height: 100%; width: " + fillP + "%; background: " + t.accent,
+            phoneLine: (mode === "exam" ? "1:02:14 left · Paper " + (PAPERS.indexOf(paper) + 1) + " of 4" : (pst.left ? pst.left + " left · " : "") + "Question " + qnum + " of " + paper.q),
+            contentStyle: "max-width: 820px; margin: 0 auto; padding: " + (phone ? "20px 14px 28px" : "40px 28px") + "; display: flex; flex-direction: column; gap: 14px",
+            cardStyle: "display: flex; flex-direction: column; gap: 14px; background: " + t.card + "; border: 1px solid " + t.line + "; border-radius: 12px; padding: " + (phone ? "16px" : "24px 28px") + "; box-shadow: " + t.shadow,
+            body: body, choices: choices,
+            showPop: showPop, popCourse: option === "AB",
+            popCourseSub: mode === "exam" ? "Progress, the sitting's clock and Submit all" : mode === "level" ? "Progress and what unlocks next" : "Progress and every paper's score",
+            popStyle: "position: absolute; z-index: 7; display: flex; flex-direction: column; gap: 2px; background: " + t.card + "; box-sizing: border-box; " + (phone ? "left: 0; right: 0; bottom: 0; padding: 10px 10px 18px; border-radius: 16px 16px 0 0" : "top: 64px; left: " + (option === "AB" ? "118px" : "24px") + "; width: 380px; padding: 8px; border: 2px solid " + t.lineStrong + "; border-radius: 12px; box-shadow: " + t.pop),
+            popRowStyle: "font: inherit; color: " + t.text + "; width: 100%; text-align: left; border: 0; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; background: transparent; cursor: pointer",
+            togglePop: function () { self.setState({ pop: !pop }); },
+            closePop: function () { self.setState({ pop: false }); },
+            toList: function () { self.setState({ view: "list", pop: false }); },
+            startPaper: function () { var n = {}; for (var k in started) n[k] = started[k]; n[paper.id] = true; self.setState({ started: n }); }
+          };
+        }
+      }
+    </script>
+  </body>
+</html>

@@ -14,14 +14,14 @@ As in step 8 ([archive/STEP8.md](archive/STEP8.md), Handoff): the planner writes
 
 | Slice | State | Commits |
 |---|---|---|
-| plan | rewritten (2026-11-23) after the owner's direction: **a bundle must do what separate files cannot** (unlocking, one shared clock, one sitting), and everything ships as **1.4.0**. G1 to G16 open, each with a recommendation | this file |
-| G8 mockup | drawn (2026-11-23): three ways to move between papers, for the owner to choose | `docs/mockup/bundle/` |
+| plan | rewritten (2026-11-23) after the owner's direction: **a bundle must do what separate files cannot** (unlocking, one shared clock, one sitting), and everything ships as **1.4.0**. G1 to G17 open, each with a recommendation; the sample course moved into 9a | this file |
+| G8 boards | drawn (2026-11-23) on the Design canvas, row "Bundle: moving between papers": the three ways and the recommended mix, for the owner to choose | `docs/mockup/boards/Bundle*.dc.html` |
 | 9a | briefed on the recommendations; waits on G1 to G3, G10 to G16 | |
 | 9b, 9c, 9d | outlined; briefed in turn after each review | |
 
 ### Next
 
-1. **Waiting on the owner:** G8, the way to move between papers ([the mockup](../mockup/bundle/README.md)). Then the other gaps.
+1. **Waiting on the owner:** G8, the way to move between papers (the Bundle boards on the [Design canvas](https://claude.ai/artifact/HPX2k7wM7ENHVQLc3zzjL5), copied in [docs/mockup/boards/](../mockup/README.md)). Then the other gaps.
 2. **Then:** the decisions go into the design (COMMANDS.md, `quiz bundle build` and `check`, and `quiz grade` reading a sitting file; TECHNICAL_DESIGN.md, section 5, the `bundle.*` rules, section 7, the seams, section 8, the bundle page; QUIZ_SYNTAX.md, `BUNDLE.yaml`; the proposal marked "accepted for 1.4"). 9a's brief is revised to match and handed over.
 3. **Still waiting on the owner (from step 8):** pushing `main` and the tags `v1.1.0` to `v1.3.0` to GitHub; then the planner reads the CI run for fish's completion and Playwright on Linux.
 
@@ -60,7 +60,7 @@ Step 8's rules hold ([archive/STEP8.md](archive/STEP8.md), "Rules for every slic
 
 ## Gaps
 
-Open. Each one has a recommendation; the owner decides. New gaps are added from G17.
+Open. Each one has a recommendation; the owner decides. New gaps are added from G18.
 
 **The modes and the file**
 
@@ -108,7 +108,7 @@ Open. Each one has a recommendation; the owner decides. New gaps are added from 
 
 **Moving between papers**
 
-- **G8. How the learner moves between papers.** The page already has a docked top bar and the right-hand sidebar (the map, the materials). Three ways, and the recommended mix, are drawn in [the mockup](../mockup/bundle/README.md) (<https://claude.ai/artifact/VpL9g3AjVnVBzsv95pyEAe>), each in the three modes, wide and on a phone:
+- **G8. How the learner moves between papers.** The page already has a docked top bar and the right-hand sidebar (the map, the materials). Three ways, and the recommended mix, are drawn as the Bundle boards on the Design canvas (row "Bundle: moving between papers"; [docs/mockup/README.md](../mockup/README.md)), each in the three modes, wide and on a phone:
   - **A**, a course list: the page opens on a list of the papers, and a **Course** button in the top bar goes back to it.
   - **B**, a paper switcher in the top bar: a pop-up naming the papers, with each one's state.
   - **C**, the proposal's permanent left bar.
@@ -151,12 +151,13 @@ Open. Each one has a recommendation; the owner decides. New gaps are added from 
   - **9a** (the core and the commands) and **9d** (the sitting file, `quiz grade`, the guide and the release) go to **Sonnet**: they are bounded, format- and golden-heavy work that a precise brief covers.
   - **9b** (the page, `free` and `level`) and **9c** (the `exam` sitting) go to **Opus**: they change the page store across papers, where the misses would be.
   - Splitting further (9c into the clock and the Submit) would only add review rounds, since the two share one piece of state.
+- **G17. A template for a bundle.** `quiz new` starts a quiz from a template; nothing starts a bundle. **Recommendation:** not in 1.4. The sample course (`examples/course/`, built in 9a) and the guide's "Bundles" part show the file, which is a few lines. A `quiz new course` template waits until a teacher asks for one.
 
 ## Slices
 
 | Slice | Content | Model (G16) | Needs |
 |---|---|---|---|
-| **9a** | The core and the commands: `BUNDLE.yaml`, the `bundle.*` rules (all three modes), `quiz bundle check`, `quiz bundle build` writing the papers into one page (one after another, as the seam renders them), the `bundle` field, the storage keys, the size and the budget | Sonnet | G1 to G3, G10 (the field), G11 to G16 |
+| **9a** | The core and the commands: `BUNDLE.yaml`, the `bundle.*` rules (all three modes), `quiz bundle check`, `quiz bundle build` writing the papers into one page (one after another, as the seam renders them), the `bundle` field, the storage keys, the size and the budget; the sample course, `examples/course/`, with a bundle per mode | Sonnet | G1 to G3, G10 (the field), G11 to G16 |
 | **9b** | The page: moving between papers as G8 decides, the course's list, `free` and `level` with its unlocking, the clocks of G4 | Opus | 9a reviewed, G4, G8, G9, the boards |
 | **9c** | `exam`: the sitting's clock, one Submit, the overall score, resume after a reload | Opus | 9b reviewed, G5 to G7 |
 | **9d** | The sitting file and `quiz grade` reading it; the guide, the skill, `examples/course/`; screenshots; version `1.4.0`; ship | Sonnet | 9c reviewed, G10 |
@@ -187,12 +188,17 @@ Open. Each one has a recommendation; the owner decides. New gaps are added from 
    - Unit: the schema, the rules and the hash; the storage prefix; the `bundle` field in an export, ignored by `quiz grade` (the same score with and without it), `replay` and `library import`.
    - Playwright, both browsers: a three-paper `free` bundle (two normal papers and one `view: rapid`, G13) built and opened. Each paper is taken and exported, and `quiz grade` on each file gives the page's score. The same quiz built alone and inside the bundle keeps two saved attempts apart. axe passes.
    - The budget (G12): a bundle of ten 30-question papers is held to the 300-question budget's 1000 ms, run alone and before the rest, as the budget runs now.
-5. **The design, as decided.**
+5. **The sample course,** written first, since every later slice tests on it.
+   - `examples/course/`: three short papers on one subject, 6 to 8 questions each, of kind `exam` and with no `time_limit` of their own, so that the same papers pass in every mode. Between them they hold a passage, maths, an image and one `view: rapid` paper (G13).
+   - Three bundles over them: `free.yaml`, `level.yaml` (`unlock: 80%`) and `exam.yaml` (`time_limit: 30m`).
+   - `npm run samples` builds the three pages beside the other samples, for the owner to try by hand.
+   - `test/fixtures/bundle/invalid/`: one bundle per `bundle.*` rule and per refused key, used by task 2's goldens.
+6. **The design, as decided.**
    - COMMANDS.md gains `quiz bundle check` and `quiz bundle build`.
    - TECHNICAL_DESIGN.md: section 5 gains the `bundle.*` rules; section 7 says seams 4 and 5 are open (G11, G12).
    - QUIZ_SYNTAX.md gains `BUNDLE.yaml`.
    - The proposal's status becomes "accepted for 1.4", its modes as G1 says, and its open questions on size, timers and export are closed as decided.
-6. **Goldens.** `npm run golden:update`; list every changed golden and explain it. Expected: new `bundle` goldens, `rules` (the new rows) and `top` (the new command group); no `build` golden changes.
+7. **Goldens.** `npm run golden:update`; list every changed golden and explain it. Expected: new `bundle` goldens, `rules` (the new rows) and `top` (the new command group); no `build` golden changes.
 
 ### Done when
 
@@ -201,7 +207,7 @@ Open. Each one has a recommendation; the owner decides. New gaps are added from 
 
 ### Report
 
-What was done per task, anything done differently and why, the changed goldens, the counts and times, the budgets, the commits, and any new gap (from G17) with a recommendation.
+What was done per task, anything done differently and why, the changed goldens, the counts and times, the budgets, the commits, and any new gap (from G18) with a recommendation.
 
 ## Slices 9b to 9d (outline)
 
@@ -220,8 +226,7 @@ Each is briefed after the review of the one before it.
   - A rapid paper inside a sitting (G13).
 - **9d, the sitting file and the release (Sonnet).**
   - The sitting export, and `quiz grade` reading it (G10), with goldens; `replay` and `library` refusing it.
-  - A "Bundles" part in `guide/GUIDE.md`, with examples that pass `bundle check`.
+  - A "Bundles" part in `guide/GUIDE.md`, with examples that pass `bundle check`, pointing at `examples/course/`.
   - A line in `skill/SKILL.md` on when an agent offers a bundle: a course sent as one file, a mock exam from several papers.
-  - `examples/course/`, three papers and one `BUNDLE.yaml` per mode.
   - Screenshots in `docs/screens/9/` matching the boards.
   - Version `1.4.0` in every place 1.3.0 has it; then ship on the owner's yes (`main` fast-forwarded, tag `v1.4.0`, packed and installed).
