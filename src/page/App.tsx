@@ -1,4 +1,4 @@
-import type { ComponentChildren } from "preact";
+import { type ComponentChildren, Fragment } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { en, vi } from "../core/i18n";
 import { AppearanceButton, AppearanceMenu, TextSize } from "./Appearance";
@@ -494,10 +494,12 @@ function Dock({
               <h1 class="fm-sr">{state.page.title}</h1>
               <span class="fm-phone-line" data-compact>
                 {line.map((part, i) => (
-                  <span key={part.kind}>
+                  <Fragment key={part.kind}>
                     {i > 0 ? " · " : null}
-                    <Emphasis kind={part.kind === "progress" ? "question" : part.kind} text={part.text} />
-                  </span>
+                    <span class="fm-phone-seg">
+                      <Emphasis kind={part.kind === "progress" ? "question" : part.kind} text={part.text} />
+                    </span>
+                  </Fragment>
                 ))}
               </span>
             </>

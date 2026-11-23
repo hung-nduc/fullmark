@@ -695,6 +695,11 @@
       color: var(--muted);
     }
 
+    /* a segment ("Question 1 of 7") never breaks inside: the line wraps between segments */
+    .fm-phone-seg {
+      white-space: nowrap;
+    }
+
     .fm-phone-line b {
       color: var(--text);
     }

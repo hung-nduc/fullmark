@@ -249,7 +249,7 @@ test("sections: the part, its intro and its passage show above each question", a
   await on(page, "time-shift");
   await expect(page.locator(".fm-rapid-part")).toHaveText("Part 1: Fourier transform");
   await expect(page.locator(".fm-rapid .fm-intro")).toContainText("a question you cannot answer can be left blank");
-  await expect(page.locator(".fm-rapid-passage")).toHaveCount(0);
+  await expect(page.locator(".fm-passage-box")).toHaveCount(0);
   for (const step of RIGHT.slice(0, 3)) {
     await on(page, step.id);
     await answer(page, step, "keys");
@@ -257,7 +257,7 @@ test("sections: the part, its intro and its passage show above each question", a
   }
   await on(page, "period");
   await expect(page.locator(".fm-rapid-part")).toHaveText("Part 2: Basics");
-  await expect(page.locator(".fm-rapid-passage")).toContainText("repeats every");
+  await expect(page.locator(".fm-passage-box")).toContainText("repeats every");
   // the status line names the question and the part's time
   await expect(page.locator("[data-seg=question]")).toContainText("Question 4 of 7");
   await expect(page.locator("[data-seg=part]")).toContainText("Part 2 of 2");
@@ -414,4 +414,70 @@ test("a normal quiz has none of it", async ({ page }) => {
   await expect(page.locator(".fm-rapid")).toHaveCount(0);
   expect(await page.locator("article.fm-question").count()).toBeGreaterThan(1);
   expect(QUESTIONS.length).toBe(7);
+});
+
+/** A mixed play: a right answer, a wrong one, a skip, a pick left uncommitted at Submit; every answer as the page scores it. */
+for (const feedback of ["end", "instant"] as const) {
+  test(`feedback ${feedback}: a mixed play scores the same on the page and in quiz grade`, async ({ page }) => {
+    const instant = feedback === "instant";
+    const { dir, url } = instant ? buildWith(SOURCE, "quiz.md", ["feedback: instant"]) : buildIn(SOURCE, "quiz.md");
+    await page.goto(url);
+    await startByKeys(page);
+    const step = async (id: string, how: "right" | "wrong" | "skip"): Promise<void> => {
+      await on(page, id);
+      if (how === "skip") return void (await skip(page).click());
+      const spec = RIGHT.find((s) => s.id === id) as (typeof RIGHT)[number];
+      if (how === "right") await answer(page, spec, "keys");
+      else if (spec.pick !== undefined) await page.keyboard.press(spec.pick[0] === 0 ? "2" : "1");
+      else await page.keyboard.type("wrong");
+      await page.keyboard.press("Enter");
+      if (instant) await page.keyboard.press("Enter");
+    };
+    await step("time-shift", "right");
+    await step("lti", "wrong");
+    await step("diff-cont", "skip");
+    await step("period", "right");
+    await step("conv-product", "wrong");
+    await step("unit", "right");
+    // the last question: a pick never committed, then Submit in the bar (it asks first)
+    await on(page, "periodic-pick");
+    await page.keyboard.press("2");
+    await submitAttempt(page);
+    await expect(page.locator(".fm-quiz")).toHaveAttribute("data-phase", "submitted");
+    const shownScore = await expectGradeMatches(page, dir, "quiz.md");
+    // the uncommitted pick is still the learner's answer: it is scored
+    expect(shownScore.find((r) => r.id === "periodic-pick")?.earned).toBe(1);
+    expect(shownScore.find((r) => r.id === "diff-cont")?.status).not.toBe("correct");
+  });
+}
+
+test("a skip survives a reload, and a pick not committed is not counted as answered", async ({ page }) => {
+  await page.goto(buildIn(SOURCE, "quiz.md").url);
+  await startByKeys(page);
+  await on(page, "time-shift");
+  await page.keyboard.press("2");
+  await expect(page.locator("[data-seg=progress]")).toContainText("0 of 7");
+  await page.keyboard.press("Enter");
+  await on(page, "lti");
+  await skip(page).click();
+  await on(page, "diff-cont");
+  await expect(page.locator("[data-seg=progress]")).toContainText("1 of 7");
+  await page.reload();
+  await page.locator("[data-action=continue]").click();
+  // the skipped question is not asked again: Continue opens on the third
+  await on(page, "diff-cont");
+});
+
+test("on a phone the status line wraps between its segments, never inside one", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(buildIn(SOURCE, "quiz.md").url);
+  await page.locator("[data-action=start]").click();
+  const segs = page.locator(".fm-phone-seg");
+  await expect(segs.first()).toBeVisible();
+  const lines = await segs.evaluateAll((els) =>
+    els.map((el) => [el.textContent, el.getBoundingClientRect().height / Number.parseFloat(getComputedStyle(el).lineHeight)]),
+  );
+  expect(lines.length).toBeGreaterThan(1);
+  for (const [text, n] of lines) expect(Number(n), String(text)).toBeLessThan(1.5);
+  await expect(page.locator(".fm-phone-line")).toContainText("Question 1 of 7");
 });
