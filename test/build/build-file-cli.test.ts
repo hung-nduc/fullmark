@@ -309,7 +309,8 @@ describe("a build file rebuilds a course byte-identically, and each page equals 
     const dir = mkdtempSync(join(tmpdir(), "fullmark-buildfile-"));
     trees.push({ done: () => rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }) });
     const names = readdirSync(join(root, "examples"), { withFileTypes: true })
-      .filter((e) => e.isDirectory() && e.name !== "site")
+      // `course` holds bundles over several papers, with no quiz.md: test/bundle/ builds it
+      .filter((e) => e.isDirectory() && e.name !== "site" && e.name !== "course")
       .map((e) => e.name);
     for (const n of names) cpSync(join(root, "examples", n), join(dir, n), { recursive: true });
     mkdirSync(join(dir, ".git"));
