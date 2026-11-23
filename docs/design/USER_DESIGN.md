@@ -206,7 +206,7 @@ These are written up in `proposals/`. They are ideas, not promises, and nothing 
 
 | Proposal | What it would add | Seam in v1 |
 |---|---|---|
-| [multi-quiz-bundle.md](proposals/multi-quiz-bundle.md) | `quiz bundle`: several quizzes of one kind and look in one HTML file, for sharing a course as one file | build takes a list; page state keyed by quiz |
+| [multi-quiz-bundle.md](proposals/multi-quiz-bundle.md) | `quiz bundle`: several quizzes of one kind and look in one HTML file, for sharing a course as one file: chosen for 1.4 as a shared file only (step 9) | build takes a list; page state keyed by quiz |
 | [app-window.md](proposals/app-window.md) | Knowing when the quiz window closes (`--exit-on-close`), a Chromium app window (`--open app`), and `--open-with COMMAND` for your own app shell | the one-shot server; a served page built apart from a shared one |
 | [background-serve.md](proposals/background-serve.md) | `--background` for the one-shot server, mostly for PowerShell | the `listening` JSON line |
 | [shelves.md](proposals/shelves.md) | The `quiz library shelf ...` commands: several shelves (public, one per class) | adopted in v1: shelf membership is a list of entries, and only the shelf named `public` has commands |

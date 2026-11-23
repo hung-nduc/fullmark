@@ -2,7 +2,7 @@
 
 > **Archived (2026-11-23).** Step 8 is closed. Its Goal holds: `view: rapid` plays one question at a time in both browsers, from the keyboard alone and by pointer, under `feedback: end` and `instant`; its export grades to the page's score with `quiz grade`; a normal page differs from 1.2.2's only as the fix round says (the version, the runtime and style, a section's passage now shown, maths-only choices named); and `1.3.0` is installed (the Handoff, item 1). Beyond the Goal the fix round fixed two bugs from 1.0.0 on normal pages: a section's `::: passage` never rendered (G12), and a choice or matching row that is only maths had no accessible name (G14). Step 7's G4 (the styled guide output) stays open until that output is built; it is carried into the next step's plan.
 >
-> **After step 8:** 1.4 is not chosen yet. The owner pushes `main` and the tags `v1.1.0` to `v1.3.0` to GitHub; the next CI run reads fish's completion and Playwright on Linux.
+> **After step 8:** step 9, several quizzes in one file (1.4), in [../STEP9.md](../STEP9.md). The owner pushes `main` and the tags `v1.1.0` to `v1.3.0` to GitHub; the next CI run reads fish's completion and Playwright on Linux.
 
 ## Handoff (2026-11-23): start here
 

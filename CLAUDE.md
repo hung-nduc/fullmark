@@ -4,7 +4,7 @@ fullmark 1.0 is a TypeScript rewrite: Markdown quizzes in, one offline HTML page
 
 ## Start here
 
-1. Read the **Handoff** at the top of the current step's plan. No step is open now: step 8 (1.3.0) is closed, and its archived plan, [docs/plans/archive/STEP8.md](docs/plans/archive/STEP8.md), says what waits for the owner. 1.4 is not chosen yet; the next step's plan will be `docs/plans/STEP9.md`.
+1. Read the **Handoff** at the top of the current step's plan, [docs/plans/STEP9.md](docs/plans/STEP9.md). It says what is done, what waits for the owner and what comes next, and a session needs nothing else to pick up.
 2. The design docs in `docs/design/` say what 1.0 is; the plans say how it is built. Where they disagree, the design docs win. [docs/README.md](docs/README.md) maps them.
 
 ## How the work runs
