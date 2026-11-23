@@ -15,13 +15,13 @@ As in step 7 ([archive/STEP7.md](archive/STEP7.md), Handoff): the planner writes
 | Slice | State | Commits |
 |---|---|---|
 | plan | written (2026-11-23); G1 to G10 decided (G3 reversed, G10 otherwise) and written into the design; the boards Rapid, RapidInstant and RapidPhone drawn on the Design canvas | this file |
-| 8a | built and reviewed; G11 to G14 decided; fix round built (`095149b2` to `6dfa9909`), checked on Linux (2026-11-23: `npm run check` passes as one command) and reviewed; **waiting on the owner's yes to ship `1.3.0`** | `604e4132` to `6dfa9909` and the reviews |
+| 8a | built, fix round built, checked on Linux and reviewed; **shipped as `1.3.0` (2026-11-23)**: `main` fast-forwarded, tag `v1.3.0`, installed | `604e4132` to `6dfa9909` and the reviews |
 
 ### Next
 
-1. **Picked up on Linux (2026-11-23):** the work is now in `/home/ibmelab/fullmark`, cloned from the bundle (`origin` is the bundle file); the branch is `claude/fullmark-1-0-migration-b09951`, and `origin/main` (`703dda2d`, 1.2.2) is its ancestor, so `main` fast-forwards to it. The fix round passed the full check and was reviewed (below, "Fix round review"). **Waiting on the owner:** the yes to ship `1.3.0`.
-2. **Waiting on the owner:** pushing `main` and the tags `v1.1.0` to `v1.2.2` (`git -C D:/coding-projects/fullmark push origin main v1.1.0 v1.1.1 v1.2.0 v1.2.1 v1.2.2`); then the planner reads the CI run for fish's completion and Playwright on Linux (step 7, 7b's review).
-3. **On the owner's yes:** `1.3.0` shipped (`main` fast-forwarded to this branch, tagged `v1.3.0`, packed from a checkout with `dist/` built, installed). Pushing stays with the owner.
+1. **Done (2026-11-23): `1.3.0` shipped** on the owner's yes, on the Linux server (`/home/ibmelab/fullmark`, cloned from the bundle, `origin` the bundle file). Local `main` was made from `origin/main` (`703dda2d`, 1.2.2) and fast-forwarded to the reviewed branch; tag `v1.3.0` (annotated, as the earlier ones) on `66986c1d`. Packed after a fresh `npm run build` to `~/fullmark-dist/fullmark-1.3.0.tgz` (896 kB, 135 files) and installed with `npm install -g --prefix ~/.local` (the global prefix `/usr/local` needs root; `~/.local/bin` is on the PATH). Smoke test: `quiz --version` gives `fullmark 1.3.0`; `examples/rapid` checks clean and builds; `quiz rules` lists `view.type`; `quiz guide` has "The rapid view".
+2. **Waiting on the owner:** pushing `main` and the tags `v1.1.0` to `v1.3.0` to GitHub (this server has no GitHub remote or credentials; `origin` is the bundle); then the planner reads the CI run for fish's completion and Playwright on Linux (step 7, 7b's review).
+3. **Then:** step 8's Goal is met; the planner closes step 8 (archives this plan) or briefs its next slice, as the owner says.
 
 ## Goal
 
