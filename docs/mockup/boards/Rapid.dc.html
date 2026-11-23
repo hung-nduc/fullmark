@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Rapid view</title>
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet>
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,600;0,700;1,400&amp;family=Lexend:wght@400;600;700&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&amp;display=swap"
+        />
+        <style>
+          body {
+            margin: 0;
+          }
+          a {
+            color: #46608a;
+          }
+          a:hover {
+            color: #2a2b31;
+          }
+        </style>
+      </helmet>
+      <div style="{{rootStyle}}">
+        <header
+          style="display: flex; flex-direction: column; background: {{t.card}}; border-bottom: 1px solid {{t.line}}"
+        >
+          <div style="{{barRow}}">
+            <div style="min-width: 0; display: flex; flex-direction: column">
+              <span
+                style="
+                  font-weight: 700;
+                  font-size: 1.1em;
+                  white-space: nowrap;
+                  overflow: hidden;
+                  text-overflow: ellipsis;
+                "
+                >Signals: quick drill</span
+              >
+              <sc-if value="{{phone}}" hint-placeholder-val="{{ false }}">
+                <span
+                  style="font-size: 0.8em; color: {{t.muted}}; font-variant-numeric: tabular-nums"
+                  >{{phoneLine}}</span
+                >
+              </sc-if>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center; flex-shrink: 0">
+              <button
+                onClick="{{toggleMaterials}}"
+                aria-expanded="{{matExpanded}}"
+                title="Materials (M)"
+                aria-label="Materials"
+                style="{{hdrBtn}}"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"></path>
+                  <path d="M4 21V5M9 7h6"></path>
+                </svg>
+                <sc-if value="{{wide}}" hint-placeholder-val="{{ true }}">Materials</sc-if>
+              </button>
+              <sc-if value="{{wide}}" hint-placeholder-val="{{ true }}">
+                <button
+                  onClick="{{toggleFocus}}"
+                  aria-pressed="{{focusPressed}}"
+                  aria-keyshortcuts="F"
+                  title="Full screen (F)"
+                  style="{{hdrBtn}}"
+                >
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path>
+                  </svg>
+                  {{focusLabel}}
+                </button>
+                <div
+                  style="display: flex; flex-shrink: 0; box-sizing: border-box; height: 44px; border: 2px solid {{t.lineStrong}}; border-radius: 8px; overflow: hidden"
+                >
+                  <button aria-label="Smaller text" style="{{ghostBtn}}">A−</button>
+                  <button aria-label="Larger text" style="{{ghostBtnLeft}}">A+</button>
+                </div>
+                <button aria-label="Appearance" title="Appearance" style="{{hdrBtnIcon}}">
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"></path>
+                  </svg>
+                </button>
+              </sc-if>
+              <button
+                onClick="{{submitEarly}}"
+                title="Submit now; asks first"
+                style="{{submitBtn}}"
+              >
+                Submit
+              </button>
+            </div>
+          </div>
+          <sc-if value="{{wide}}" hint-placeholder-val="{{ true }}">
+            <div
+              style="display: flex; align-items: center; padding: 0 28px 10px; font-size: 0.85em; color: {{t.muted}}; font-variant-numeric: tabular-nums; white-space: nowrap"
+            >
+              <span style="{{seg}}"><b style="color: {{t.text}}">07:42</b> left</span>
+              <span style="{{segSep}}">{{partLine}}</span>
+              <span style="{{segSep}}"
+                >Question <b style="color: {{t.text}}">{{qNum}}</b> of 4</span
+              >
+              <span style="{{segSep}}; display: inline-flex; align-items: center; gap: 8px"
+                >{{answeredLine}}
+                <span
+                  role="progressbar"
+                  aria-label="Answered"
+                  aria-valuemin="0"
+                  aria-valuemax="4"
+                  aria-valuenow="{{answered}}"
+                  style="width: 72px; height: 6px; border-radius: 3px; background: {{t.sunken}}; border: 1px solid {{t.line}}; overflow: hidden"
+                  ><span style="{{barFill}}"></span></span
+              ></span>
+              <sc-if value="{{focus}}" hint-placeholder-val="{{ false }}">
+                <span style="{{segSep}}"
+                  >Clock <b style="color: {{t.text}}">14:05</b> · Esc leaves full screen</span
+                >
+              </sc-if>
+            </div>
+          </sc-if>
+        </header>
+
+        <div style="flex: 1; display: flex; min-height: 0">
+          <sc-if value="{{showQuestion}}" hint-placeholder-val="{{ true }}">
+            <main style="{{mainStyle}}">
+              <div style="{{column}}">
+                <sc-if value="{{playing}}" hint-placeholder-val="{{ true }}">
+                  <div style="display: flex; flex-direction: column; gap: 4px">
+                    <span
+                      style="font-size: 0.8em; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: {{t.muted}}"
+                      >{{q.part}}</span
+                    >
+                    <span style="font-size: 0.95em; color: {{t.muted}}">{{q.intro}}</span>
+                  </div>
+
+                  <section aria-live="polite" style="{{cardStyle}}">
+                    <div
+                      style="display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 0.8em; color: {{t.muted}}"
+                    >
+                      <span
+                        >Question {{qNum}} of 4 · 1 point ·
+                        <span style="color: {{t.hint}}">{{q.tag}}</span></span
+                      >
+                      <sc-if value="{{showResult}}" hint-placeholder-val="{{ false }}">
+                        <span style="{{resultPill}}">{{resultText}}</span>
+                      </sc-if>
+                    </div>
+                    <p style="margin: 8px 0 16px; font-size: 1.15em; font-weight: 600">
+                      {{q.prompt}}
+                    </p>
+
+                    <sc-if value="{{isChoice}}" hint-placeholder-val="{{ true }}">
+                      <div
+                        role="group"
+                        aria-label="Choices"
+                        style="display: flex; flex-direction: column; gap: 8px"
+                      >
+                        <sc-for list="{{choices}}" as="c" hint-placeholder-count="4">
+                          <button
+                            onClick="{{c.pick}}"
+                            aria-pressed="{{c.pressed}}"
+                            aria-keyshortcuts="{{c.key}}"
+                            style="{{c.style}}"
+                          >
+                            <span style="{{c.badge}}">{{c.key}}</span>
+                            <span style="flex: 1; text-align: left">{{c.text}}</span>
+                            <span style="{{c.markStyle}}">{{c.mark}}</span>
+                          </button>
+                        </sc-for>
+                      </div>
+                    </sc-if>
+
+                    <sc-if value="{{isNumeric}}" hint-placeholder-val="{{ false }}">
+                      <label
+                        for="rapid-num"
+                        style="
+                          display: block;
+                          font-size: 0.9em;
+                          font-weight: 600;
+                          margin-bottom: 6px;
+                        "
+                        >Your answer</label
+                      >
+                      <input
+                        id="rapid-num"
+                        inputmode="decimal"
+                        value="{{num}}"
+                        onInput="{{setNum}}"
+                        readonly="{{locked}}"
+                        style="{{numInput}}"
+                      />
+                    </sc-if>
+
+                    <sc-if value="{{showResult}}" hint-placeholder-val="{{ false }}">
+                      <div
+                        style="margin-top: 16px; background: {{t.infoWash}}; border: 2px solid {{t.info}}; border-radius: 10px; padding: 14px 18px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px"
+                      >
+                        <span
+                          style="font-size: 0.85em; font-weight: 700; letter-spacing: 0.04em; background: {{t.info}}; color: {{t.card}}; border-radius: 999px; padding: 2px 12px"
+                          >Explanation</span
+                        >
+                        <span>{{q.explain}}</span>
+                      </div>
+                    </sc-if>
+
+                    <div
+                      style="
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        gap: 12px;
+                        margin-top: 20px;
+                      "
+                    >
+                      <button onClick="{{skip}}" disabled="{{locked}}" style="{{skipBtn}}">
+                        Skip
+                      </button>
+                      <button
+                        onClick="{{next}}"
+                        disabled="{{nextDisabled}}"
+                        aria-keyshortcuts="Enter"
+                        style="{{nextBtn}}"
+                      >
+                        {{nextLabel}}
+                        <span style="{{kbd}}">Enter</span>
+                      </button>
+                    </div>
+                  </section>
+
+                  <sc-if value="{{wide}}" hint-placeholder-val="{{ true }}">
+                    <p style="margin: 0; text-align: center; font-size: 0.85em; color: {{t.muted}}">
+                      {{keyHint}}
+                    </p>
+                  </sc-if>
+                </sc-if>
+
+                <sc-if value="{{done}}" hint-placeholder-val="{{ false }}">
+                  <section style="{{cardStyle}}">
+                    <div style="font-size: 2.6em; font-weight: 700; line-height: 1.1">
+                      {{scorePct}}
+                    </div>
+                    <div style="color: {{t.muted}}; margin: 6px 0 16px">
+                      Points {{scorePts}} · Time used 02:18 / 10:00
+                    </div>
+                    <p style="margin: 0 0 16px; font-size: 0.9em; color: {{t.muted}}">
+                      The last answer submitted at once: nothing was left to change. From here it is
+                      the normal results page (results card, review, Retry missed, Download
+                      results), not drawn again here.
+                    </p>
+                    <button onClick="{{restart}}" style="{{nextBtn}}">Play the board again</button>
+                  </section>
+                </sc-if>
+              </div>
+            </main>
+          </sc-if>
+
+          <sc-if value="{{sideShown}}" hint-placeholder-val="{{ false }}">
+            <aside aria-label="Materials" style="{{sideStyle}}">
+              <div
+                style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 18px; border-bottom: 1px solid {{t.line}}"
+              >
+                <span style="font-weight: 700">Materials</span>
+                <button
+                  onClick="{{toggleMaterials}}"
+                  aria-label="Close materials"
+                  style="{{closeBtn}}"
+                >
+                  ✕
+                </button>
+              </div>
+              <div
+                style="
+                  padding: 16px 18px;
+                  display: flex;
+                  flex-direction: column;
+                  gap: 10px;
+                  overflow-y: auto;
+                "
+              >
+                <h2 style="margin: 0; font-size: 1.05em">Fourier transform properties</h2>
+                <table style="{{mTable}}">
+                  <thead>
+                    <tr>
+                      <th style="{{mTh}}">Property</th>
+                      <th style="{{mTh}}">x(t)</th>
+                      <th style="{{mTh}}">X(ω)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td style="{{mTd}}">Linearity</td>
+                      <td style="{{mTd}}">a·x + b·y</td>
+                      <td style="{{mTd}}">a·X + b·Y</td>
+                    </tr>
+                    <tr>
+                      <td style="{{mTd}}">Time shift</td>
+                      <td style="{{mTd}}">x(t − t₀)</td>
+                      <td style="{{mTd}}">e^(−jωt₀)·X(ω)</td>
+                    </tr>
+                    <tr>
+                      <td style="{{mTd}}">Convolution</td>
+                      <td style="{{mTd}}">x ∗ y</td>
+                      <td style="{{mTd}}">X·Y</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <p style="margin: 0; font-size: 0.85em; color: {{t.muted}}">
+                  No question map and no flags in this view: there is no going back. The sidebar
+                  holds the materials only, and is absent when the quiz has none.
+                </p>
+              </div>
+            </aside>
+          </sc-if>
+        </div>
+
+        <sc-if value="{{askShown}}" hint-placeholder-val="{{ false }}">
+          <div
+            style="
+              position: absolute;
+              inset: 0;
+              background: rgba(20, 20, 24, 0.45);
+              display: flex;
+              align-items: center;
+              justify-content: center;
+            "
+          >
+            <div role="dialog" aria-label="Submit your answers?" style="{{dialogStyle}}">
+              <div style="font-weight: 700; font-size: 1.15em">Submit your answers?</div>
+              <div style="color: {{t.muted}}">You can't change them after this.</div>
+              <div
+                style="background: {{t.bg}}; border: 1px solid {{t.line}}; border-radius: 8px; padding: 10px 14px; font-size: 0.92em"
+              >
+                {{answeredLine}} · <span style="color: {{t.bad}}">{{leftLine}}</span>
+              </div>
+              <div style="display: flex; justify-content: flex-end; gap: 8px">
+                <button onClick="{{cancelAsk}}" style="{{hdrBtn}}">Keep answering</button>
+                <button onClick="{{finish}}" style="{{submitBtn}}">Submit</button>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </x-dc>
+    <script
+      type="text/x-dc"
+      data-dc-script
+      data-props='{"theme":{"editor":"enum","options":["light","dark","oled","white","paper"],"default":"light"},"font":{"editor":"enum","options":["system","sans","serif","readable"],"default":"system"},"feedback":{"editor":"enum","options":["end","instant"],"default":"end"},"focus":{"editor":"enum","options":["no","yes"],"default":"no"},"phone":{"editor":"enum","options":["no","yes"],"default":"no"},"start":{"editor":"enum","options":["fresh","picked","checked"],"default":"fresh"},"$preview":{"width":1280,"height":940}}'
+    >
+      class Component extends DCLogic {
+        renderVals() {
+          var self = this;
+          var s = this.state || {};
+          var T = {
+            light: { bg: "#eceae5", surface: "#f4f3ef", card: "#fcfcfa", sunken: "#e4e2dc", line: "#d6d4cd", lineStrong: "#8c8b83", text: "#2a2b31", muted: "#55554f", accent: "#46608a", onAccent: "#fcfcfa", ok: "#3d6946", bad: "#963f3e", info: "#365b84", hint: "#3b6884", shadow: "0 1px 2px rgba(40,38,30,0.06), 0 2px 8px rgba(40,38,30,0.04)", okWash: "#e3ebe2", badWash: "#f2e3e1", infoWash: "#e2e8f0" },
+            dark: { bg: "#1b1d22", surface: "#262a31", card: "#2c3038", sunken: "#15171b", line: "#464c57", lineStrong: "#7b8394", text: "#d9dce2", muted: "#a9afba", accent: "#8fa8d4", onAccent: "#15171b", ok: "#92b99a", bad: "#d08a88", info: "#8fb0d6", hint: "#8dbad6", shadow: "0 1px 3px rgba(0,0,0,0.35)", okWash: "#2a3a30", badWash: "#3d2b2d", infoWash: "#243042" },
+            oled: { bg: "#000000", surface: "#0e0e10", card: "#0f0f11", sunken: "#18181b", line: "#303238", lineStrong: "#73767e", text: "#e0e0e0", muted: "#a3a5aa", accent: "#9fb2d4", onAccent: "#000000", ok: "#9cc2a5", bad: "#d9a09d", info: "#a0b8d6", hint: "#9fc0d4", shadow: "none", okWash: "#121c15", badWash: "#201414", infoWash: "#111a26" },
+            white: { bg: "#ffffff", surface: "#ffffff", card: "#ffffff", sunken: "#f2f2f2", line: "#c9c9c9", lineStrong: "#767676", text: "#1a1a1a", muted: "#575757", accent: "#1f4f8f", onAccent: "#ffffff", ok: "#2f6f3a", bad: "#b02a26", info: "#1f5f9e", hint: "#24678c", shadow: "none", okWash: "#eef5ef", badWash: "#fbeeed", infoWash: "#eaf1fa" },
+            paper: { bg: "#f6f1e7", surface: "#efe8da", card: "#fbf8f1", sunken: "#ebe3d3", line: "#dcd2bf", lineStrong: "#8b806c", text: "#37302a", muted: "#665b4e", accent: "#4c6b65", onAccent: "#fbf8f1", ok: "#426a44", bad: "#97463b", info: "#426283", hint: "#3e687c", shadow: "0 1px 2px rgba(70,55,30,0.07)", okWash: "#e6ebdc", badWash: "#f1e1d8", infoWash: "#e4e6e4" }
+          };
+          var F = {
+            system: "'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', sans-serif",
+            sans: "'Be Vietnam Pro', 'Segoe UI', sans-serif",
+            serif: "'Source Serif 4', Georgia, serif",
+            readable: "'Lexend', 'Segoe UI', sans-serif"
+          };
+          var themeName = this.props.theme || "light";
+          var t = T[themeName] || T.light;
+          var edged = themeName === "oled" || themeName === "white";
+          var phone = (this.props.phone || "no") === "yes";
+          var wide = !phone;
+          var instant = (this.props.feedback || "end") === "instant";
+          var focus = s.focus !== undefined ? s.focus : (this.props.focus || "no") === "yes";
+
+          var Q = [
+            { kind: "single", part: "Part 1 of 2 · Fourier transform", intro: "The properties table is in Materials.", tag: "#fourier", prompt: "x(t − t₀) has the transform e^(−jωt₀)·X(ω). Which property is that?", choices: ["Linearity", "Time shift", "Scaling", "Convolution"], right: [1], explain: "Shifting in time multiplies the transform by a phase factor: the time-shift property." },
+            { kind: "multi", part: "Part 1 of 2 · Fourier transform", intro: "The properties table is in Materials.", tag: "#lti", prompt: "Which of these systems are linear and time-invariant? Pick every one that is.", choices: ["y(t) = x(t) ∗ h(t)", "y(t) = x(2t)", "y(t) = dx/dt", "y(t) = x(t)²"], right: [0, 2], explain: "Convolution and differentiation are LTI. x(2t) is linear but not time-invariant; x(t)² is not linear." },
+            { kind: "truefalse", part: "Part 2 of 2 · Basics", intro: "Answer from memory.", tag: "#calculus", prompt: "Every differentiable function is continuous.", choices: ["True", "False"], right: [0], explain: "Differentiability at a point implies continuity there; the converse fails (|x| at 0)." },
+            { kind: "numeric", part: "Part 2 of 2 · Basics", intro: "Answer from memory.", tag: "#periodic", prompt: "What is the fundamental period, in seconds, of x(t) = sin(5πt)?", value: 0.4, explain: "T = 2π / ω = 2π / 5π = 0.4 s." }
+          ];
+
+          var preset = this.props.start || "fresh";
+          var i = s.i !== undefined ? s.i : 0;
+          var picks = s.picks || (preset === "fresh" ? {} : { 0: [1] });
+          var nums = s.nums || {};
+          var checked = s.checked || (preset === "checked" ? { 0: true } : {});
+          var results = s.results || {};
+          var done = !!s.done;
+          var q = Q[Math.min(i, Q.length - 1)];
+          var picked = picks[i] || [];
+          var num = nums[i] || "";
+          var isChoice = q.kind !== "numeric";
+          var hasAnswer = isChoice ? picked.length > 0 : num.trim() !== "";
+          var isChecked = !!checked[i];
+          var last = i === Q.length - 1;
+
+          var correctOf = function (k) {
+            var qq = Q[k];
+            if (qq.kind === "numeric") return Math.abs(parseFloat((nums[k] || "").replace(",", ".")) - qq.value) < 1e-9;
+            var p = (picks[k] || []).slice().sort().join(",");
+            return p === qq.right.slice().sort().join(",");
+          };
+          var answeredCount = Object.keys(results).filter(function (k) { return results[k] !== "skipped"; }).length;
+
+          var go = function (patch) {
+            var nextI = i + 1;
+            var st = Object.assign({}, patch);
+            if (nextI >= Q.length) st.done = true; else st.i = nextI;
+            self.setState(st);
+          };
+          var record = function (val) { var r = Object.assign({}, results); r[i] = val; return r; };
+
+          var choices = isChoice ? q.choices.map(function (text, k) {
+            var on = picked.indexOf(k) >= 0;
+            var isRight = q.right.indexOf(k) >= 0;
+            var showRight = isChecked && isRight;
+            var showWrong = isChecked && on && !isRight;
+            var border = showRight ? t.ok : showWrong ? t.bad : on ? t.accent : t.line;
+            var bg = showRight ? t.okWash : showWrong ? t.badWash : on ? t.surface : t.card;
+            return {
+              key: String(k + 1),
+              text: text,
+              pressed: on ? "true" : "false",
+              mark: showRight ? "✓ Correct answer" : showWrong ? "✕ Your answer" : on && q.kind === "multi" ? "✓" : "",
+              markStyle: "font-size: 0.85em; font-weight: 700; color: " + (showRight ? t.ok : showWrong ? t.bad : t.accent),
+              style: "font: inherit; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 6px 14px; border-radius: 8px; cursor: " + (isChecked ? "default" : "pointer") + "; color: " + t.text + "; font-weight: " + (on ? 700 : 500) + "; border: " + (on || showRight ? 2 : 1) + "px solid " + border + "; background: " + bg,
+              badge: "width: 28px; height: 28px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 6px; font-weight: 700; font-size: 0.85em; font-variant-numeric: tabular-nums; border: 1px solid " + (on ? t.accent : t.lineStrong) + "; color: " + (on ? t.onAccent : t.text) + "; background: " + (on ? t.accent : t.card),
+              pick: function () {
+                if (isChecked) return;
+                var p = Object.assign({}, picks);
+                if (q.kind === "multi") {
+                  var cur = (p[i] || []).slice();
+                  var at = cur.indexOf(k);
+                  if (at >= 0) cur.splice(at, 1); else cur.push(k);
+                  p[i] = cur;
+                } else p[i] = [k];
+                self.setState({ picks: p });
+              }
+            };
+          }) : [];
+
+          var right = isChecked && correctOf(i);
+          var nextLabel = isChecked ? (last ? "Finish" : "Next question") : instant ? "Check" : last ? "Finish" : "Next";
+          var score = Object.keys(results).filter(function (k) { return results[k] === "right"; }).length;
+
+          return {
+            t: t,
+            phone: phone,
+            wide: wide,
+            focus: focus,
+            focusPressed: focus ? "true" : "false",
+            focusLabel: focus ? "Exit focus" : "Focus mode",
+            playing: !done,
+            done: done,
+            q: q,
+            qNum: String(Math.min(i, Q.length - 1) + 1),
+            isChoice: isChoice,
+            isNumeric: !isChoice,
+            choices: choices,
+            num: num,
+            locked: isChecked,
+            setNum: function (e) { var n = Object.assign({}, nums); n[i] = e.target.value; self.setState({ nums: n }); },
+            showResult: isChecked,
+            resultText: right ? "✓ Correct · 1 / 1" : "✕ Incorrect · 0 / 1",
+            resultPill: "display: inline-flex; align-items: center; gap: 6px; font-weight: 700; padding: 2px 10px; border-radius: 999px; border: 1px solid " + (right ? t.ok : t.bad) + "; color: " + (right ? t.ok : t.bad) + "; background: " + (right ? t.okWash : t.badWash),
+            nextLabel: nextLabel,
+            nextDisabled: !hasAnswer && !isChecked,
+            next: function () {
+              if (isChecked) { go({}); return; }
+              if (!hasAnswer) return;
+              var val = correctOf(i) ? "right" : "wrong";
+              if (instant) { var c = Object.assign({}, checked); c[i] = true; self.setState({ checked: c, results: record(val) }); return; }
+              go({ results: record(val) });
+            },
+            skip: function () { go({ results: record("skipped") }); },
+            keyHint: q.kind === "numeric" ? "Type the answer, then Enter. Skip leaves it unanswered." : "1–" + q.choices.length + " pick" + (q.kind === "multi" ? " and unpick" : "") + " · Enter " + (instant && !isChecked ? "checks" : "moves on") + " · a number alone never commits",
+            partLine: q.part,
+            answered: String(answeredCount),
+            answeredLine: answeredCount + " of 4 answered",
+            leftLine: (Q.length - i) + " not answered",
+            phoneLine: "07:42 left · Question " + (i + 1) + " of 4",
+            barFill: "display: block; height: 100%; background: " + t.accent + "; width: " + Math.round((answeredCount / 4) * 100) + "%",
+            scorePct: Math.round((score / 4) * 100) + "%",
+            scorePts: score + " / 4",
+            restart: function () { self.setState({ i: 0, picks: {}, nums: {}, checked: {}, results: {}, done: false, ask: false }); },
+            askShown: !!s.ask,
+            submitEarly: function () { if (!done) self.setState({ ask: true }); },
+            cancelAsk: function () { self.setState({ ask: false }); },
+            finish: function () { self.setState({ ask: false, done: true }); },
+            toggleFocus: function () { self.setState({ focus: !focus }); },
+            toggleMaterials: function () { self.setState({ mat: !s.mat }); },
+            matExpanded: s.mat ? "true" : "false",
+            sideShown: !!s.mat,
+            showQuestion: !(phone && s.mat),
+            rootStyle: "position: relative; width: " + (phone ? 390 : 1280) + "px; height: " + (phone ? 844 : 940) + "px; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; background: " + t.bg + "; color: " + t.text + "; font-family: " + F[this.props.font || "system"] + "; font-size: " + (phone ? 16 : 17) + "px; line-height: 1.6",
+            barRow: "display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: " + (phone ? "10px 16px" : "12px 28px 8px"),
+            mainStyle: "flex: 1; min-width: 0; overflow-y: auto; display: flex; justify-content: center; padding: " + (phone ? "16px" : "56px 28px 28px"),
+            column: "width: 100%; max-width: 760px; display: flex; flex-direction: column; gap: 16px",
+            cardStyle: "background: " + t.card + "; border: 1px solid " + (edged ? t.lineStrong : t.line) + "; border-radius: " + (themeName === "white" ? 4 : 12) + "px; padding: " + (phone ? "16px" : "24px 28px") + "; box-shadow: " + t.shadow,
+            numInput: "font: inherit; width: " + (phone ? "100%" : "260px") + "; min-height: 48px; box-sizing: border-box; padding: 0 12px; border-radius: 8px; border: 2px solid " + t.lineStrong + "; background: " + t.sunken + "; color: " + t.text + "; font-variant-numeric: tabular-nums",
+            hdrBtn: "font: inherit; font-size: 1em; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-shrink: 0; box-sizing: border-box; height: 44px; min-width: 44px; justify-content: center; white-space: nowrap; padding: 0 " + (phone ? 10 : 14) + "px; border-radius: 8px; cursor: pointer; border: 2px solid " + (s.mat ? t.accent : t.lineStrong) + "; background: " + (s.mat ? t.surface : t.card) + "; color: " + t.text,
+            hdrBtnIcon: "font: inherit; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-sizing: border-box; width: 44px; height: 44px; border-radius: 8px; cursor: pointer; border: 2px solid " + t.lineStrong + "; background: " + t.card + "; color: " + t.text,
+            ghostBtn: "font: inherit; font-size: 1em; font-weight: 700; min-width: 44px; height: 100%; border: none; background: " + t.card + "; color: " + t.text + "; cursor: pointer",
+            ghostBtnLeft: "font: inherit; font-size: 1em; font-weight: 700; min-width: 44px; height: 100%; border: none; border-left: 2px solid " + t.lineStrong + "; background: " + t.card + "; color: " + t.text + "; cursor: pointer",
+            submitBtn: "font: inherit; font-weight: 700; flex-shrink: 0; box-sizing: border-box; height: 44px; white-space: nowrap; padding: 0 " + (phone ? 14 : 22) + "px; border-radius: 8px; border: 2px solid " + t.accent + "; background: " + t.accent + "; color: " + t.onAccent + "; cursor: pointer",
+            nextBtn: "font: inherit; font-weight: 700; display: inline-flex; align-items: center; gap: 10px; box-sizing: border-box; min-height: 48px; padding: 0 20px; border-radius: 8px; cursor: pointer; border: 2px solid " + t.accent + "; background: " + t.accent + "; color: " + t.onAccent + "; opacity: " + (!hasAnswer && !isChecked ? 0.45 : 1),
+            skipBtn: "font: inherit; font-weight: 600; min-height: 44px; padding: 0 12px; border: none; background: none; cursor: pointer; color: " + t.muted + "; text-decoration: underline; text-underline-offset: 3px; visibility: " + (isChecked ? "hidden" : "visible"),
+            kbd: "font-size: 0.72em; font-weight: 600; padding: 1px 6px; border-radius: 4px; border: 1px solid " + t.onAccent + "; opacity: 0.8",
+            seg: "padding-right: 14px",
+            segSep: "padding: 0 14px; border-left: 1px solid " + t.line,
+            sideStyle: (phone ? "flex: 1; " : "width: 38%; border-left: 1px solid " + t.line + "; ") + "display: flex; flex-direction: column; min-height: 0; background: " + t.card,
+            closeBtn: "font: inherit; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 8px; cursor: pointer; border: 1px solid " + t.lineStrong + "; background: " + t.card + "; color: " + t.text,
+            mTable: "width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: 0.88em; border-top: 1px solid " + t.lineStrong + "; border-left: 1px solid " + t.line,
+            mTh: "text-align: left; font-weight: 700; padding: 6px 8px; background: " + t.surface + "; border-right: 1px solid " + t.line + "; border-bottom: 1px solid " + t.lineStrong,
+            mTd: "padding: 6px 8px; vertical-align: top; border-right: 1px solid " + t.line + "; border-bottom: 1px solid " + t.line,
+            dialogStyle: "width: 440px; max-width: calc(100% - 32px); box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: 22px 24px; border-radius: 12px; background: " + t.card + "; border: 1px solid " + t.line + "; color: " + t.text + "; box-shadow: 0 8px 30px rgba(0,0,0,0.25)"
+          };
+        }
+      }
+    </script>
+  </body>
+</html>
