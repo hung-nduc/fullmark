@@ -54,6 +54,10 @@ The p-value is the probability of data at least this extreme if the null hypothe
 
 Show your working on paper. Only the final answer is graded.
 
+::: passage
+A teacher records the marks of five students on a short test, out of 10: 4, 8, 6, 5 and 7.
+:::
+
 ## What is the mean of 4, 8, 6, 5 and 7? {type=numeric id=mean tags=descriptive}
 
 ```answer

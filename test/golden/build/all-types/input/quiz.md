@@ -5,6 +5,10 @@ id: all-types
 
 # Everything
 
+::: passage
+The questions below are about colours, numbers and words.
+:::
+
 ## Pick the colour of the sky. {type=single id=s1}
 
 - [ ] Green

@@ -385,7 +385,7 @@ export const en = {
       `${count === 1 ? "1" : `1–${count}`} ${multi ? "pick and unpick" : "pick"} · Enter ${enter} · a number alone never commits`,
     rapidKeysText: "Type the answer, then Enter. Skip leaves it unanswered.",
     rapidKeysChecked: "Enter moves on.",
-    rapidPassage: "Passage",
+    passage: "Passage",
     rapidSaid: (n: number, total: number, text: string) => `Question ${n} of ${total}: ${text}`,
     sidebarTitleRapid: "The materials (M)",
     timedOutNote: "Time ran out, so your answers were submitted.",

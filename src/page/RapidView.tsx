@@ -2,14 +2,9 @@ import { useEffect, useLayoutEffect } from "preact/hooks";
 import type { PageQuestion } from "./data";
 import { currentOf } from "./map";
 import { type Api, QuestionCard } from "./questions/Card";
-import { Html, messagesFor, type PageMessages } from "./questions/shared";
+import { Html, messagesFor, type PageMessages, Passage } from "./questions/shared";
 import { checkable, firstControl, numberTarget, plainText, rapidKey } from "./rapid";
 import type { QuizState, Store } from "./store";
-
-/** A passage that scrolls in its box takes the keyboard's Tab, so it can be read without a pointer (as a sheet's panel). */
-const reachable = (el: HTMLElement | null): void => {
-  if (el !== null) el.tabIndex = 0;
-};
 
 /**
  * The rapid view (`view: rapid`; TECHNICAL_DESIGN.md, section 8, "Rapid view"; the boards Rapid, RapidInstant and
@@ -115,11 +110,7 @@ export function RapidView({ state, api, store }: { state: QuizState; api: Api; s
         <div class="fm-rapid-section">
           {owner.title !== null ? <span class="fm-rapid-part">{owner.title}</span> : null}
           {owner.introHtml !== "" ? <Html html={owner.introHtml} class="fm-intro" /> : null}
-          {owner.passageHtml !== undefined ? (
-            <section class="fm-rapid-passage" aria-label={t.rapidPassage} ref={reachable}>
-              <Html html={owner.passageHtml} class="fm-passage" />
-            </section>
-          ) : null}
+          {owner.passageHtml !== undefined ? <Passage html={owner.passageHtml} label={t.passage} /> : null}
         </div>
       ) : null}
       <QuestionCard

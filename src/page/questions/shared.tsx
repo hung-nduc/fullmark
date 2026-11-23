@@ -52,6 +52,24 @@ export function shownEntries<T>(c: Ctx, id: string, entries: readonly T[]): { so
   return order.map((source) => ({ source, entry: entries[dataOrder.indexOf(source)] as T }));
 }
 
+/**
+ * A section's `::: passage` (QUIZ_SYNTAX.md, section 3), above its questions on every view, in one box. A passage that
+ * scrolls in its box takes the keyboard's Tab, so it can be read without a pointer (as a sheet's panel).
+ */
+export function Passage({ html, label }: { html: string; label: string }) {
+  return (
+    <section
+      class="fm-passage-box"
+      aria-label={label}
+      ref={(el) => {
+        if (el !== null) el.tabIndex = 0;
+      }}
+    >
+      <Html html={html} class="fm-passage" />
+    </section>
+  );
+}
+
 export function Html({
   html,
   tag = "div",

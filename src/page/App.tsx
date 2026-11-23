@@ -9,7 +9,7 @@ import { LicencesButton } from "./Licences";
 import { MaterialsButton, MaterialsPanel } from "./Materials";
 import { currentOf, sideForm } from "./map";
 import { type Api, QuestionCard } from "./questions/Card";
-import { Html, messagesFor, type PageMessages } from "./questions/shared";
+import { Html, messagesFor, type PageMessages, Passage } from "./questions/shared";
 import { RapidView } from "./RapidView";
 import { ResultsCard } from "./ResultsCard";
 import { focusQuestion, isRapid } from "./rapid";
@@ -751,6 +751,7 @@ function QuizView({
                     </h2>
                   ) : null}
                   {section.introHtml !== "" ? <Html html={section.introHtml} class="fm-intro" /> : null}
+                  {section.passageHtml !== undefined ? <Passage html={section.passageHtml} label={t.passage} /> : null}
                   {questions.map((question) => {
                     number += 1;
                     return (

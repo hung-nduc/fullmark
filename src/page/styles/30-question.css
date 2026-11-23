@@ -622,4 +622,27 @@
       margin-left: 0;
     }
   }
+
+  /* a section's passage, above its questions on every view; a long one scrolls in its own box */
+  .fm-passage-box {
+    max-height: 40vh;
+    margin: 12px 0;
+    padding: 12px 16px;
+    overflow: auto;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+
+  .fm-passage > :first-child {
+    margin-top: 0;
+  }
+
+  .fm-passage > :last-child {
+    margin-bottom: 0;
+  }
+
+  .fm-rapid .fm-passage-box {
+    margin: 0;
+  }
 }

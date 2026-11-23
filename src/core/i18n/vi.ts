@@ -392,7 +392,7 @@ export const vi = {
       `${count === 1 ? "1" : `1–${count}`} ${multi ? "chọn hoặc bỏ chọn" : "chọn"} · Enter ${enter === "checks" ? "kiểm tra" : "sang câu kế"} · phím số không tự chốt đáp án`,
     rapidKeysText: "Gõ câu trả lời rồi nhấn Enter. Bỏ qua để trống câu này.",
     rapidKeysChecked: "Nhấn Enter để sang câu kế.",
-    rapidPassage: "Đoạn văn",
+    passage: "Đoạn văn",
     rapidSaid: (n: number, total: number, text: string) => `Câu ${n} trên ${total}: ${text}`,
     sidebarTitleRapid: "Tài liệu (M)",
     timedOutNote: "Đã hết giờ nên bài của bạn được nộp.",

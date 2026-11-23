@@ -159,6 +159,10 @@ const ENTITIES: [string, string][] = [
 export const plain = (html: string): string =>
   ENTITIES.reduce((text, [entity, char]) => text.replaceAll(entity, char), html.replace(/<[^>]*>/g, "")).trim();
 
+/** The text is maths and nothing else (`$x^2$`, `$$ … $$`): the page gives it an accessible name of its own. */
+const mathsOnly = (text: string): boolean =>
+  text.includes("$") && text.replace(/\$\$[\s\S]*?\$\$|\$[^$]*\$/g, "").trim() === "";
+
 /**
  * An item of `ordering` or `matching`. Its label (an `aria-label`, an `<option>`) cannot hold HTML, so it is made from
  * the source with the maths left as TeX between `$` signs, not from KaTeX's text.
@@ -214,7 +218,11 @@ function pageQuestion(
       return {
         ...base,
         type: q.type,
-        choices: q.choices.map((c) => ({ html: unwrap(md.block(c.text)), input: c.input })),
+        choices: q.choices.map((c) => ({
+          html: unwrap(md.block(c.text)),
+          input: c.input,
+          ...(mathsOnly(c.text) ? { label: plain(unwrap(labels.block(c.text))) } : {}),
+        })),
       };
     case "truefalse":
     case "short":
@@ -262,6 +270,9 @@ function pageQuestion(
         ...base,
         type: "matching",
         lefts: q.pairs.map((p) => unwrap(md.block(p.left))),
+        ...(q.pairs.some((p) => mathsOnly(p.left))
+          ? { leftLabels: q.pairs.map((p) => (mathsOnly(p.left) ? plain(unwrap(labels.block(p.left))) : "")) }
+          : {}),
         rights: inShownOrder(rights, order, q.id).map((r) => item(md, labels, r)),
       };
     }
@@ -307,9 +318,7 @@ export function pageQuizOf(
     id: s.id,
     title: s.title,
     introHtml: s.intro.trim() === "" ? "" : md.block(s.intro),
-    ...(quiz.frontMatter.view === "rapid" && s.passages[0] !== undefined
-      ? { passageHtml: md.block(s.passages[0].text) }
-      : {}),
+    ...(s.passages[0] !== undefined ? { passageHtml: md.block(s.passages[0].text) } : {}),
     ...(s.pick !== null ? { pick: s.pick } : {}),
     ...(s.time !== null ? { time: s.time } : {}),
     questions: s.questions.map((q) => {

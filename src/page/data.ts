@@ -14,7 +14,12 @@ export type PageItem = { html: string; label: string };
 /** A criterion of a rubric the page shows before Submit */
 export type PageCriterion = { html: string; points: number | null };
 
-export type PageChoice = { html: string; input: { prompt: string | null } | null };
+export type PageChoice = {
+  html: string;
+  input: { prompt: string | null } | null;
+  /** the choice's accessible name, only when its text is nothing but maths (KaTeX's visual copy has none) */
+  label?: string;
+};
 
 /** What every question carries to the page. The key (accepted values, tolerances, `[x]`) is never in here. */
 type PageBase = {
@@ -42,8 +47,8 @@ export type PageQuestion = PageBase &
     | { type: "scale"; min: number; max: number; labels: { value: number; html: string }[] }
     /** `items` in the order the page shows them (`plan.optionOrder`), never in source order */
     | { type: "ordering"; items: PageItem[] }
-    /** `lefts` in source order; `rights` in the shown order, distractors included */
-    | { type: "matching"; lefts: string[]; rights: PageItem[] }
+    /** `lefts` in source order (`leftLabels`, only when one is nothing but maths: each one's accessible name); `rights` in the shown order, distractors included */
+    | { type: "matching"; lefts: string[]; rights: PageItem[]; leftLabels?: string[] }
     /** `rubric`: its criteria when `show_rubric` is true, else null */
     | { type: "essay"; minWords: number | null; maxWords: number | null; rubric: PageCriterion[] | null }
     | { type: "code"; language: string; starter: string | null; rubric: PageCriterion[] | null }
@@ -54,7 +59,7 @@ export type PageSection = {
   id: string;
   title: string | null;
   introHtml: string;
-  /** the section's `::: passage`, as HTML; carried only by a `view: rapid` quiz (the normal page does not show a passage) */
+  /** the section's `::: passage`, as HTML; shown above the section's questions on every view */
   passageHtml?: string;
   questions: PageQuestion[];
   pick?: number;

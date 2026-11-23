@@ -60,15 +60,16 @@ const answer = (t: T, question: string, a: unknown) =>
   t.store.dispatch(t.id, { type: "answer", question, answer: a } as never);
 
 describe("rapid view: the page's data", () => {
-  it("carries `view` and the passage, and a normal page carries neither", () => {
+  it("carries `view`, and each section's passage on every view (G12)", () => {
     const page = pageQuizOf(build(SOURCE()));
     expect(page.view).toBe("rapid");
     expect(page.sections[0]?.passageHtml).toContain("A passage for part one.");
     expect(page.sections[1]?.passageHtml).toBeUndefined();
     const normal = pageQuizOf(build(SOURCE("")));
     expect(normal).not.toHaveProperty("view");
-    expect(normal.sections[0]).not.toHaveProperty("passageHtml");
+    expect(normal.sections[0]?.passageHtml).toContain("A passage for part one.");
   });
+});
 });
 
 describe("rapidKey", () => {
