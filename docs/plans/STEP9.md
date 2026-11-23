@@ -14,14 +14,14 @@ As in step 8 ([archive/STEP8.md](archive/STEP8.md), Handoff): the planner writes
 
 | Slice | State | Commits |
 |---|---|---|
-| plan | rewritten (2026-11-23) after the owner's direction: **a bundle must do what separate files cannot** (unlocking, one shared clock, one sitting), and everything ships as **1.4.0**. G8 decided; G1 to G7 and G9 to G20 open, each with a recommendation; the sample course moved into 9a | this file |
+| plan | rewritten (2026-11-23) after the owner's direction: **a bundle must do what separate files cannot** (unlocking, one shared clock, one sitting), and everything ships as **1.4.0**. G8 decided; G1 to G7 and G9 to G21 open, each with a recommendation; the sample course moved into 9a | this file |
 | G8 boards | drawn (2026-11-23) on the Design canvas, from the row "Bundle: moving between papers" down; **G8 decided: Home 1, and A + the hybrid map with segmented rings**; edge cases (a large course) drawn for G20 | `docs/mockup/boards/Bundle*.dc.html` |
 | 9a | briefed on the recommendations; waits on G1 to G3, G10 to G16 | |
 | 9b, 9c, 9d | outlined; briefed in turn after each review | |
 
 ### Next
 
-1. **Waiting on the owner:** G1 to G7 and G9 to G20. G8 is decided ([STEP9-GAPS.md](STEP9-GAPS.md)); its boards, and G20's large course, are on the [Design canvas](https://claude.ai/artifact/HPX2k7wM7ENHVQLc3zzjL5) and copied in [docs/mockup/boards/](../mockup/README.md).
+1. **Waiting on the owner:** G1 to G7 and G9 to G21. G8 is decided ([STEP9-GAPS.md](STEP9-GAPS.md)); its boards, and G20's large course, are on the [Design canvas](https://claude.ai/artifact/HPX2k7wM7ENHVQLc3zzjL5) and copied in [docs/mockup/boards/](../mockup/README.md).
 2. **Then:** the decisions go into the design (COMMANDS.md, `quiz bundle build` and `check`, and `quiz grade` reading a sitting file; TECHNICAL_DESIGN.md, section 5, the `bundle.*` rules, section 7, the seams, section 8, the bundle page; QUIZ_SYNTAX.md, `BUNDLE.yaml`; the proposal marked "accepted for 1.4"). 9a's brief is revised to match and handed over.
 3. **Still waiting on the owner (from step 8):** pushing `main` and the tags `v1.1.0` to `v1.3.0` to GitHub; then the planner reads the CI run for fish's completion and Playwright on Linux.
 
@@ -60,7 +60,7 @@ Step 8's rules hold ([archive/STEP8.md](archive/STEP8.md), "Rules for every slic
 
 ## Gaps
 
-Open. Each one has a recommendation; the owner decides. New gaps are added from G21.
+Open. Each one has a recommendation; the owner decides. New gaps are added from G22.
 
 **The modes and the file**
 
@@ -161,6 +161,7 @@ Open. Each one has a recommendation; the owner decides. New gaps are added from 
   - **The map's columns scroll on their own**, each to a fixed height, and open with the current paper and part in view. With the hybrid, the paper list scrolls inside its drop-down and the parts column inside the map.
   - **Long names** are cut with an ellipsis in the map's paper column and in Home 1's rows when they pass the width, with the whole name in the accessible name and a tooltip. The status line never cuts a name: it wraps between segments, as 8a's fix made it.
   - **Home 1 lists every paper**, with no paging or folding.
+- **G21. The segmented ring beyond the map.** G8 segments a paper's ring in the map's paper list and on its button. Home 1's rows also show a ring for an open paper. **Recommendation:** segment it there too, so a paper has one sign everywhere; a paper without parts, a finished one and a locked one look as in the map.
 
 ## Slices
 
@@ -216,7 +217,7 @@ Open. Each one has a recommendation; the owner decides. New gaps are added from 
 
 ### Report
 
-What was done per task, anything done differently and why, the changed goldens, the counts and times, the budgets, the commits, and any new gap (from G21) with a recommendation.
+What was done per task, anything done differently and why, the changed goldens, the counts and times, the budgets, the commits, and any new gap (from G22) with a recommendation.
 
 ## Slices 9b to 9d (outline)
 
