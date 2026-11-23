@@ -18,11 +18,12 @@ As in step 8 ([archive/STEP8.md](archive/STEP8.md), Handoff): the planner writes
 | G8 boards | drawn (2026-11-23) on the Design canvas, from the row "Bundle: moving between papers" down; **G8 decided: Home 1, and A + the hybrid map with segmented rings**; edge cases (a large course) drawn for G20 | `docs/mockup/boards/Bundle*.dc.html` |
 | 9a | built (the first agent cut off; a second finished from its WIP) and **reviewed (2026-11-24)**: `npm run check` passes; rebased onto `main` and fast-forwarded into it (2026-11-24) | `6517a80b`, `a6bdf2f8`, `9bb7431c` (rebased from `3bc96f0b`, `aaebface`, `f64de4d3`) and the review |
 | 9b | built by one Opus agent and **reviewed (2026-11-24)**: `npm run check` passes; brought into `main` (2026-11-24); G29 to G34 decided as recommended | `bd7aa38b`, `d0aaf8d1`, `ff25af07`, `2a85e7bd` (rebased from `67353681`, `2119d61b`, `784f1f0e`, `4b79096e`) and the review |
-| 9c, 9d | outlined; briefed in turn after each review | |
+| 9c | briefed (2026-11-24): `exam`, the finished course, and G30, G32, G33 with 9b's two fixes first; **waiting on the owner's approval**, G35 and G36, and their check of the words (task 7); Opus | |
+| 9d | outlined; briefed after 9c's review | |
 
 ### Next
 
-1. **Next for the planner:** brief 9c (the exam sitting, Opus). Its first tasks: one language catalog per page (G32), the home's fourth tile (G30), the score's colour (G33), and the two fixes from 9b's review (the large list's cut row; `bundle.css` read through the injected `io`). Nothing ships until 9d.
+1. **Waiting on the owner:** approving 9c's brief, deciding G35 and G36 (in the brief) and checking its words (task 7's table). Then one Opus agent builds it in its own worktree from `main`, as 9b was. Nothing ships until 9d.
 3. **Still waiting on the owner (from step 8):** pushing `main` and the tags `v1.1.0` to `v1.3.0` to GitHub; then the planner reads the CI run for fish's completion and Playwright on Linux.
 
 ## Goal
@@ -60,7 +61,7 @@ Step 8's rules hold ([archive/STEP8.md](archive/STEP8.md), "Rules for every slic
 
 ## Gaps
 
-G1 to G21 are decided ([STEP9-GAPS.md](STEP9-GAPS.md)), all as recommended, and written into the design: QUIZ_SYNTAX.md (section 11, `BUNDLE.yaml`; section 8a, the `bundle.*` rules), COMMANDS.md (`quiz bundle build`, `quiz bundle check`; `quiz grade` reading a sitting file; `replay` and the library refusing it), TECHNICAL_DESIGN.md (section 4, a bundle's files and the sitting file; section 7, seams 4 and 5, bundles as built and the bundle budget; section 8, the rows "Bundle home" to "Bundle materials"), USER_DESIGN.md and [proposals/multi-quiz-bundle.md](../design/proposals/multi-quiz-bundle.md). The boards are the Bundle rows on the Design canvas, copied in [docs/mockup/boards/](../mockup/README.md). Step 7's G4 (the styled guide output) stays open until that output is built. G22 onwards are listed below.
+G1 to G21 are decided ([STEP9-GAPS.md](STEP9-GAPS.md)), all as recommended, and written into the design: QUIZ_SYNTAX.md (section 11, `BUNDLE.yaml`; section 8a, the `bundle.*` rules), COMMANDS.md (`quiz bundle build`, `quiz bundle check`; `quiz grade` reading a sitting file; `replay` and the library refusing it), TECHNICAL_DESIGN.md (section 4, a bundle's files and the sitting file; section 7, seams 4 and 5, bundles as built and the bundle budget; section 8, the rows "Bundle home" to "Bundle materials"), USER_DESIGN.md and [proposals/multi-quiz-bundle.md](../design/proposals/multi-quiz-bundle.md). The boards are the Bundle rows on the Design canvas, copied in [docs/mockup/boards/](../mockup/README.md). Step 7's G4 (the styled guide output) stays open until that output is built. G35 and G36 are open, in 9c's brief; new gaps are added there from G37.
 
 G22 to G28 (from 9a's review and the owner's design rounds of 2026-11-24) are decided too, G24 by the owner's own choice and the others as recommended, and written into the design.
 
@@ -210,15 +211,79 @@ Built by one Opus agent in its own worktree (branch `worktree-agent-ac4e23c5d55c
 
 **Verdict:** 9b does what its brief asks and passes the check. The owner decided G29 to G34 as recommended, and 9b came into `main`.
 
-## Slices 9c and 9d (outline)
+## Slice 9c: `exam`, and the finished course
 
-Each is briefed after the review of the one before it.
+**Briefed on 2026-11-24**, from G5 to G7, G13, G18, G22, G23, G27 and G29 to G34 as decided ([STEP9-GAPS.md](STEP9-GAPS.md)), all in the design, and from G35 and G36 below once the owner decides them. Built on **Opus** (G16), in its own worktree on a branch built on `main` (9b is in it). Not shipped on its own.
 
-- **9c, the `exam` sitting (Opus).**
-  - The sitting's clock (G5): Start on the list, the top bar's clock, the timed-out submit of every paper, resume after a reload, Focus mode.
-  - One Submit and its dialog (G6).
-  - The overall card (G7), and under it the finished course's map from Home 3's cards (G18), for every mode.
-  - A rapid paper inside a sitting (G13).
+### Read first
+
+- This plan: Goal, Rules, Gaps, 9a's and 9b's sections and their reviews. [STEP9-GAPS.md](STEP9-GAPS.md) for why.
+- **The design, which wins:** TECHNICAL_DESIGN.md, section 8, the rows "Bundle home" (the finished course, the tiles, the score's colour), "Bundle clocks" (the `exam` half), "The exam sitting", "Moving between papers"; beside them "Results", "Submit dialog", "Focus mode" and the rapid view's rows; section 4, "A bundle's files" (the sitting's lifecycle under `exam`); section 9, "The interface language is locked at build" ("Only the chosen catalog is bundled").
+- **The boards** (Design canvas <https://claude.ai/artifact/HPX2k7wM7ENHVQLc3zzjL5>; sources in `docs/mockup/boards/`): **BundleHomeSplitExam**; **BundleExam** and **BundlePhone** under `mode: exam`; **BundleHome3** for the finished course. All come from **Bundle** (Tweaks `switch: hybrid`, `ringParts: yes`, `home: 1`, `homeDetail: split`, and `mode: exam` with `moment: mid` or `end`). The board's own text for these moments (its `banner`, `card` and `RULES` in the script) is where task 7's words come from. Where a board and the design differ, the design wins and the difference is reported.
+- Code: 9b's `src/page/bundle/` (`Home.tsx`, `PaperList.tsx`, `logic.ts`, `info.ts`), `src/page/store.ts` (the runs, `submit`, the sitting, `go`), `src/page/App.tsx`, the Submit dialog, the results page, `src/page/status.ts`, `src/core/i18n/`, the page's build (`scripts/build-page.mjs` and `src/build/page.ts`), `e2e/bundle.spec.ts`, `e2e/screens-9b.spec.ts`, `e2e/budget.spec.ts`.
+
+### Gaps to decide before the slice starts
+
+- **G35. What the finished course's overall card offers.** The design gives the overall card and Home 3's cards below it, but no action under `free` and `level`; the board draws "Retry <the lowest paper>". **Recommendation:** under `free` and `level` the card has no action of its own (its label "Course", the percentage, Points, "3 of 3 submitted"); under `exam` it has **Take the sitting again** (G23: from the home only), and Download results comes in 9d with the sitting file.
+- **G36. How a paper is taken again from the finished course.** Once every paper is submitted, Papers becomes Home 3's cards, so the split list and its Take again are gone. **Recommendation:** each card's head carries the paper's own actions, **Review** and, under `free` and `level`, **Take again** (which starts the paper at once, beginning a new sitting by G22, and the home returns to the split list); under `exam` only Review, the sitting being taken again from the overall card.
+
+### Tasks
+
+0. **From 9b's review and G29 to G34.**
+   - **One catalog per page (G32), first,** so the rest fits: the page runtime carries only its page's language. The build makes one runtime per language (for example `dist/page.en.js` and `dist/page.vi.js`, each with its catalog alone), and `build`, `share`, `publish`, `serve` and `bundle build` choose the page's. Every page's runtime and CSP hash change once more; nothing else in a single-quiz page may. The budget test measures each runtime against the 64 KB limit, and the report gives both sizes.
+   - **The home's fourth tile (G30):** under `free` "Time in all" (the papers' limits added, a dash when none is timed); under `level` "To unlock" with "80%" or "Submit"; under `exam` "Time limit", the bundle's.
+   - **The score's colour (G33):** the pass colour only when the score reaches the paper's `pass_mark` or, under `level`, the share that opens the next paper; else the text colour.
+   - **The large list's last row:** a row keeps to two lines, its details cut with an ellipsis like its name (9b's `wide-light-large-list.png`).
+   - **`dist/bundle.css`** read through the injected `io`, as the runtime is (`runtimeReaders`), not with the real `readFileSync`.
+1. **The sitting's clock (G5, "Bundle clocks").** Under `exam`, What to take stays information; **Start** on the home starts every paper at once, with the bundle's `time_limit` as one absolute deadline, and opens the first paper. The top bar and the status line show the sitting's clock ("Sitting 42:10 left") whichever paper is open; the home shows it in the running banner and the paper rows say "on the sitting's clock". A reload resumes the sitting with the time used. When the time runs out, every paper is submitted as of the deadline with the timed-out note. Focus mode covers the whole sitting: moving between papers does not leave it. The clock is injected in unit tests.
+2. **One Submit (G6, "The exam sitting").** The papers have no Submit of their own; the top bar's **Submit all** (on every paper, and on the home's running banner) opens the Submit dialog listing each paper with its answered and flagged counts, and the time left, with the single quiz's "Go to the first" (no squares, G18). Until Submit all, every answer can change, on any paper.
+3. **A rapid paper inside a sitting (G13).** It keeps no going back inside itself; the learner may leave it, and returning opens its current question.
+4. **The overall score (G7, G27).** After Submit all, or a timeout, the home shows the overall card: "Overall", the percentage, Points earned over possible, Time used over the limit; pending points as on a single quiz's results card; no overall pass mark. Each paper opens its own results page and review, as on a single quiz.
+5. **The finished course (G18, G35, G36), in every mode.** When every paper of the current sitting is submitted (`free`, `level`) or the sitting has ended (`exam`), the home shows the overall card (G35) above Home 3's cards: one per paper, with its ring, its score and every question as a square of its map, ✓ and ✗ marked, pending marked as on the map; a square opens that paper's review at that question; each card's head carries its actions (G36).
+6. **The sitting's lifecycle under `exam`** (section 4, G22, G23): a sitting is one run, from Start to Submit all or the deadline; after it, Retry missed on a paper is untimed practice and never changes the sitting or the overall card; **Take the sitting again** starts a new sitting from the home, with every paper new. Each paper's export carries its sitting, as in 9b (the sitting file is 9d's).
+7. **The words.** The new text, in both catalogs, as below; reuse an existing string where the meaning is the same (`timeUsedCell`, `timedOutNote`, `flaggedCount`, `answeredOf`, the results card's pending words, `takeAgain`, `review`). The owner checks this table before the slice starts; any change they make replaces it.
+
+   | English | Vietnamese |
+   |---|---|
+   | Submit all | Nộp tất cả |
+   | Submit every paper? (the dialog's title) | Nộp tất cả các đề? |
+   | The sitting is running | Lượt thi đang diễn ra |
+   | 42:10 left of 1:30:00 · 17 of 40 answered across 4 papers | Còn 42:10 trên 1:30:00 · đã trả lời 17 trên 40 câu ở 4 đề |
+   | Sitting 42:10 left (the status line) | Lượt thi còn 42:10 |
+   | on the sitting's clock (a paper's row) | theo đồng hồ lượt thi |
+   | The sitting is over | Lượt thi đã kết thúc |
+   | Every paper is submitted | Đã nộp tất cả các đề |
+   | 45 of 64 points, 70% overall | 45 trên 64 điểm, tổng 70% |
+   | Overall (the card's label) | Tổng điểm |
+   | Course (the card's label under `free` and `level`) | Khóa học |
+   | Take the sitting again | Thi lại |
+   | Time in all (the tile) | Tổng thời gian |
+   | To unlock (the tile) | Điều kiện mở |
+   | One clock: 90 minutes for all 4 papers. Spend them as you like. | Một đồng hồ: 90 phút cho cả 4 đề, dùng tùy bạn. |
+   | One Submit: Submit all ends the sitting. Until then every answer can change. | Nộp một lần: Nộp tất cả sẽ kết thúc lượt thi. Trước đó, mọi câu trả lời đều sửa được. |
+   | When time runs out: every paper is submitted as it is. | Khi hết giờ: mọi đề được nộp như hiện có. |
+   | Feedback after the sitting: answers and explanations appear once the sitting is submitted. (the paper's rule cell) | Phản hồi sau lượt thi: đáp án và lời giải hiện ra khi lượt thi đã được nộp. |
+   | One clock: the sitting's clock runs for every paper. (the paper's rule cell) | Một đồng hồ: đồng hồ lượt thi tính cho mọi đề. |
+
+8. **Tests.**
+   - Unit, with an injected clock and storage: the sitting's deadline across a reload; the timeout submitting every paper as of the deadline; Submit all; the overall score with pending points; Retry missed after the sitting leaving it unchanged; Take the sitting again minting a new sitting; the finished course under each mode; G30's tile and G33's colour.
+   - Playwright, both browsers, on `examples/course/exam.yaml` and the large course, from the keyboard and by pointer: Start, moving between papers on the one clock, a rapid paper left and returned to, the Submit all dialog and Go to the first, a reload mid-sitting, a timeout, the overall card and Home 3's cards with a square opening a review, Take the sitting again; `free` and `level` played to the finished course; a phone at 390 × 844; axe on the running home, the dialog and the finished course, light and dark.
+   - Screenshots in `docs/screens/9c/` matching the boards named above (light and dark; 1280 × 940 and 390 × 844), for the owner to compare.
+9. **Goldens.** `npm run golden:update`; every changed golden listed and explained. Single-quiz pages change only in the runtime script and its CSP hash (task 0's catalog split); compare them with the runtime and the hash set aside, as 9a's and 9b's reviews did. `bundle` goldens change with the page.
+
+### Done when
+
+- `npm run build`, then `npm run check` as one command, nothing else running, passes; each part's counts and times and the budgets reported (each language's runtime under 64 KB gzipped).
+- No golden changes except those listed and explained; a few commits, explicit paths, committed as each task ends; the model's `Co-Authored-By` line; no push, no tag.
+
+### Report
+
+What was done per task; anything done differently and why (where the build differs from the boards, and why); the changed goldens; the counts and times and the budgets; the screenshots' paths; the commits; any new gap from G37 with a recommendation.
+
+## Slice 9d (outline)
+
+Briefed after 9c's review.
+
 - **9d, the sitting file and the release (Sonnet).**
   - The sitting export, and `quiz grade` reading it (G10), with goldens; `replay` and `library` refusing it.
   - A "Bundles" part in `guide/GUIDE.md`, with examples that pass `bundle check`, pointing at `examples/course/`.
