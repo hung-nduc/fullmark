@@ -143,15 +143,17 @@
                           <sc-if value="{{r.d.hasDesc}}" hint-placeholder-val="{{ true }}">
                             <p style="margin: 0; color: {{t.text}}">{{r.d.desc}}</p>
                           </sc-if>
-                          <span style="font-size: 0.9em; color: {{t.muted}}; font-variant-numeric: tabular-nums">{{r.d.facts}}</span>
-                          <div style="display: flex; flex-wrap: wrap; gap: 6px">
-                            <sc-for list="{{r.d.chips}}" as="ch" hint-placeholder-count="2">
-                              <span style="{{ruleChip}}">{{ch.text}}</span>
+                          <div style="{{miniTileGrid}}">
+                            <sc-for list="{{r.d.tiles}}" as="mt" hint-placeholder-count="4">
+                              <div style="{{miniTile}}">
+                                <span style="{{tileLabel}}">{{mt.label}}</span>
+                                <span style="font-size: 1.25em; font-weight: 700; font-variant-numeric: tabular-nums">{{mt.value}}</span>
+                              </div>
                             </sc-for>
                           </div>
                           <sc-if value="{{r.d.hasParts}}" hint-placeholder-val="{{ false }}">
                             <div role="{{r.d.groupRole}}" aria-label="{{r.d.partsLabel}}" style="display: flex; flex-direction: column; gap: 6px">
-                              <span style="{{labelStyle}}">{{r.d.partsLabel}}</span>
+                              <b style="font-size: 1em">{{r.d.partsLabel}}</b>
                               <sc-for list="{{r.d.opts}}" as="op" hint-placeholder-count="3">
                                 <label style="{{op.style}}">
                                   <sc-if value="{{op.radio}}" hint-placeholder-val="{{ false }}">
@@ -166,6 +168,17 @@
                               </sc-for>
                             </div>
                           </sc-if>
+                          <div style="display: flex; flex-direction: column; gap: 6px">
+                            <b style="font-size: 1em">Rules for this paper</b>
+                            <div style="{{miniRules}}">
+                              <sc-for list="{{r.d.rules}}" as="mr" hint-placeholder-count="3">
+                                <div style="{{mr.style}}">
+                                  <b style="color: {{t.accent}}; font-size: 0.95em">{{mr.title}}</b>
+                                  <span style="font-size: 0.9em">{{mr.text}}</span>
+                                </div>
+                              </sc-for>
+                            </div>
+                          </div>
                           <sc-if value="{{r.d.hasNote}}" hint-placeholder-val="{{ false }}">
                             <span style="font-size: 0.9em; color: {{t.muted}}">{{r.d.note}}</span>
                           </sc-if>
@@ -194,15 +207,17 @@
                           <sc-if value="{{sel.hasDesc}}" hint-placeholder-val="{{ true }}">
                             <p style="margin: 0; color: {{t.text}}">{{sel.desc}}</p>
                           </sc-if>
-                          <span style="font-size: 0.9em; color: {{t.muted}}; font-variant-numeric: tabular-nums">{{sel.facts}}</span>
-                          <div style="display: flex; flex-wrap: wrap; gap: 6px">
-                            <sc-for list="{{sel.chips}}" as="ch" hint-placeholder-count="2">
-                              <span style="{{ruleChip}}">{{ch.text}}</span>
+                          <div style="{{miniTileGrid}}">
+                            <sc-for list="{{sel.tiles}}" as="mt" hint-placeholder-count="4">
+                              <div style="{{miniTile}}">
+                                <span style="{{tileLabel}}">{{mt.label}}</span>
+                                <span style="font-size: 1.25em; font-weight: 700; font-variant-numeric: tabular-nums">{{mt.value}}</span>
+                              </div>
                             </sc-for>
                           </div>
                           <sc-if value="{{sel.hasParts}}" hint-placeholder-val="{{ false }}">
                             <div role="{{sel.groupRole}}" aria-label="{{sel.partsLabel}}" style="display: flex; flex-direction: column; gap: 6px">
-                              <span style="{{labelStyle}}">{{sel.partsLabel}}</span>
+                              <b style="font-size: 1em">{{sel.partsLabel}}</b>
                               <sc-for list="{{sel.opts}}" as="op" hint-placeholder-count="3">
                                 <label style="{{op.style}}">
                                   <sc-if value="{{op.radio}}" hint-placeholder-val="{{ false }}">
@@ -217,6 +232,17 @@
                               </sc-for>
                             </div>
                           </sc-if>
+                          <div style="display: flex; flex-direction: column; gap: 6px">
+                            <b style="font-size: 1em">Rules for this paper</b>
+                            <div style="{{miniRules}}">
+                              <sc-for list="{{sel.rules}}" as="mr" hint-placeholder-count="3">
+                                <div style="{{mr.style}}">
+                                  <b style="color: {{t.accent}}; font-size: 0.95em">{{mr.title}}</b>
+                                  <span style="font-size: 0.9em">{{mr.text}}</span>
+                                </div>
+                              </sc-for>
+                            </div>
+                          </div>
                           <sc-if value="{{sel.hasNote}}" hint-placeholder-val="{{ false }}">
                             <span style="font-size: 0.9em; color: {{t.muted}}">{{sel.note}}</span>
                           </sc-if>
@@ -1414,6 +1440,16 @@
               hasNote: false, note: "", hasSecond: false, second: "", hasAction: true, action: "", go: go(p.id)
             };
             if (ps.length <= 1 && radio) d.hasParts = false;
+            d.tiles = [
+              { label: "Questions", value: String(p.q) },
+              { label: "Points", value: String(p.pts) },
+              { label: "Time", value: exam ? "Sitting's" : st.left ? st.left + " left" : p.min + " min" },
+              { label: "Pass mark", value: det.pass ? det.pass + "%" : "None" }
+            ];
+            var rr1 = exam ? ["Feedback after the sitting", "Answers appear once the sitting is submitted."] : det.feedback === "instant" ? ["Feedback after each answer", "Check an answer to see whether it is right, and why."] : ["Feedback at the end", "Answers appear after you submit this paper."];
+            var rr2 = exam ? ["One clock", "The sitting's clock runs for every paper."] : det.view === "rapid" ? ["One question at a time", "Answer and move on; no going back."] : ["When time runs out", "This paper is submitted as it is."];
+            var rr3 = mode === "level" ? ["In turn", "80% here opens the next paper."] : exam ? ["One Submit", "Submit all ends every paper together."] : ["Any order", "Take the other papers whenever you like."];
+            d.rules = [rr1, rr2, rr3].map(function (x, k) { return { title: x[0], text: x[1], style: "display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; " + (k === 0 ? "" : phone ? "border-top: 1px solid " + t.line : "border-left: 1px solid " + t.line) }; });
             if (locked) { d.hasAction = false; d.hasNote = true; d.note = st.why + ". Its parts and rules are here so you can see what comes."; }
             else if (exam && moment === "mid") { d.action = "Open"; d.hasNote = true; d.note = "Every paper started with the sitting; Submit all ends them together."; }
             else if (isDone) { d.action = "Review"; d.hasSecond = !exam; d.second = "Take again"; }
@@ -1440,6 +1476,9 @@
             showSplit: splitOn,
             sel: detailOf(PAPERS[selIndex], selIndex, false),
             papersGrid: splitOn ? "display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; align-items: start" : "display: flex; flex-direction: column",
+            miniTileGrid: "display: grid; grid-template-columns: repeat(" + (phone ? 2 : 4) + ", minmax(0, 1fr)); gap: 10px",
+            miniTile: "display: flex; flex-direction: column; gap: 4px; background: " + t.card + "; border: 1px solid " + t.line + "; border-radius: 10px; padding: 10px 12px; box-shadow: " + t.shadow,
+            miniRules: "display: grid; grid-template-columns: repeat(" + (phone ? 1 : 3) + ", minmax(0, 1fr)); background: " + t.infoWash + "; border: 2px solid " + t.accent + "; border-radius: 12px; overflow: hidden",
             ruleChip: "display: inline-flex; padding: 3px 10px; border-radius: 999px; font-size: 0.85em; font-weight: 600; background: " + t.infoWash + "; color: " + t.text,
             recPill: "display: inline-flex; padding: 1px 8px; border-radius: 999px; font-size: 0.72em; font-weight: 700; background: " + t.accent + "; color: " + t.onAccent
           };

@@ -811,15 +811,15 @@
    "x": 0,
    "y": 42860,
    "w": 1280,
-   "h": 1500,
+   "h": 1760,
    "is_interactive": true,
-   "title": "Home 1, expand (recommended): choosing a paper opens its start-screen details in place: description, facts, rule chips, What to take (the whole paper or one part), Start"
+   "title": "Home 1, expand (recommended): choosing a paper opens a mini start page in place: description, stat tiles, What to take (the whole paper or one part), Rules for this paper, Start"
   },
   "BundleHomeExpandOpen.dc.html": {
    "x": 1360,
    "y": 42860,
    "w": 1280,
-   "h": 1500,
+   "h": 1760,
    "is_interactive": true,
    "title": "Expand, an open paper: its parts with \"you are here\", Continue and Start over"
   },
@@ -827,7 +827,7 @@
    "x": 2720,
    "y": 42860,
    "w": 1280,
-   "h": 1500,
+   "h": 1760,
    "is_interactive": true,
    "title": "Expand under exam: the parts as information only; every paper started with the sitting"
   },
@@ -835,7 +835,7 @@
    "x": 4080,
    "y": 42860,
    "w": 1280,
-   "h": 1500,
+   "h": 1760,
    "is_interactive": true,
    "title": "Expand under level, a locked paper: what opens it, and its parts and rules to see what comes"
   },
@@ -843,7 +843,7 @@
    "x": 5440,
    "y": 42860,
    "w": 1280,
-   "h": 1240,
+   "h": 1400,
    "is_interactive": true,
    "title": "Home 1, split: the papers on the left, the chosen paper's details on the right (wide screens; a phone falls back to expand)"
   },
@@ -851,7 +851,7 @@
    "x": 6800,
    "y": 42860,
    "w": 390,
-   "h": 2300,
+   "h": 2900,
    "is_interactive": true,
    "title": "Expand on a phone"
   },

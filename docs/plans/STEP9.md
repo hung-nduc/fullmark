@@ -16,12 +16,12 @@ As in step 8 ([archive/STEP8.md](archive/STEP8.md), Handoff): the planner writes
 |---|---|---|
 | plan | rewritten (2026-11-23) after the owner's direction: **a bundle must do what separate files cannot** (unlocking, one shared clock, one sitting), and everything ships as **1.4.0**. **G1 to G21 decided** (2026-11-23) and written into the design | this file, [STEP9-GAPS.md](STEP9-GAPS.md) |
 | G8 boards | drawn (2026-11-23) on the Design canvas, from the row "Bundle: moving between papers" down; **G8 decided: Home 1, and A + the hybrid map with segmented rings**; edge cases (a large course) drawn for G20 | `docs/mockup/boards/Bundle*.dc.html` |
-| 9a | **approved by the owner (2026-11-23); in progress**: one implementing agent on Sonnet, in its own worktree on a branch built on `main` | |
+| 9a | approved (2026-11-23) and started on Sonnet; **the agent was cut off when the session ended (2026-11-24)**, before it committed, ran the check or reported. Its work is saved as a WIP commit, `3bc96f0b` on `worktree-agent-a89af465c184f09b2` (96 files: `src/core/bundle/`, the two commands, `examples/course/`, tests, goldens), not reviewed | `3bc96f0b` (WIP) |
 | 9b, 9c, 9d | outlined; briefed in turn after each review | |
 
 ### Next
 
-1. **In progress:** slice 9a, approved by the owner on 2026-11-23, with one implementing agent on Sonnet in its own worktree. When it reports, the planner reviews it (the check, by hand, every golden) and writes the review at the end of 9a's section.
+1. **9a interrupted:** a new Sonnet agent resumes it from the WIP commit `3bc96f0b`, in the same worktree (`.claude/worktrees/agent-a89af465c184f09b2`), finishes the tasks, runs the check and reports; then the planner reviews it. Already seen in the WIP: every `build` golden changed. The brief said none would, but the bundle code in the shared page runtime changes every page's runtime script and its CSP hash, as the rapid view did in 1.3.0; the review checks that nothing else differs.
 2. **Then:** 9a's review; 9b is briefed from G4, G8, G9, G19 to G21 and the BundleHome1 and BundleHybrid boards, for Opus.
 3. **Still waiting on the owner (from step 8):** pushing `main` and the tags `v1.1.0` to `v1.3.0` to GitHub; then the planner reads the CI run for fish's completion and Playwright on Linux.
 
