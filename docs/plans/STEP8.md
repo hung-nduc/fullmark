@@ -15,13 +15,13 @@ As in step 7 ([archive/STEP7.md](archive/STEP7.md), Handoff): the planner writes
 | Slice | State | Commits |
 |---|---|---|
 | plan | written (2026-11-23); G1 to G10 decided (G3 reversed, G10 otherwise) and written into the design; the boards Rapid, RapidInstant and RapidPhone drawn on the Design canvas | this file |
-| 8a | built and reviewed; G11 to G14 decided; **fix round halted by the owner (2026-11-23, 20:30)** with its tasks committed (`095149b2` to `6dfa9909`) but **its final `npm run check` not run** and no report written; nothing shipped | `604e4132` to `c8226949` and the review |
+| 8a | built and reviewed; G11 to G14 decided; fix round built (`095149b2` to `6dfa9909`), checked on Linux (2026-11-23: `npm run check` passes as one command) and reviewed; **waiting on the owner's yes to ship `1.3.0`** | `604e4132` to `6dfa9909` and the reviews |
 
 ### Next
 
-1. **Halted (2026-11-23):** the owner stopped 1.3.0 to move the work to a Linux server, as a git bundle (`D:/coding-projects/fullmark-dist/fullmark-2026-11-23.bundle`, every branch and tag). **To pick up:** on that branch, `npm ci`, `npm run build`, `npm run check` as one command; the fix round's seven tasks look done from the commits but were not reported or reviewed. Then the planner reviews the fix round and `1.3.0` ships on the owner's yes. Firefox for Playwright: `npx -y playwright@1.64.1 install --with-deps firefox`.
+1. **Picked up on Linux (2026-11-23):** the work is now in `/home/ibmelab/fullmark`, cloned from the bundle (`origin` is the bundle file); the branch is `claude/fullmark-1-0-migration-b09951`, and `origin/main` (`703dda2d`, 1.2.2) is its ancestor, so `main` fast-forwards to it. The fix round passed the full check and was reviewed (below, "Fix round review"). **Waiting on the owner:** the yes to ship `1.3.0`.
 2. **Waiting on the owner:** pushing `main` and the tags `v1.1.0` to `v1.2.2` (`git -C D:/coding-projects/fullmark push origin main v1.1.0 v1.1.1 v1.2.0 v1.2.1 v1.2.2`); then the planner reads the CI run for fish's completion and Playwright on Linux (step 7, 7b's review).
-3. **Then:** 8a reviewed, `1.3.0` shipped (`main` fast-forwarded, tagged, packed from the worktree, installed).
+3. **On the owner's yes:** `1.3.0` shipped (`main` fast-forwarded to this branch, tagged `v1.3.0`, packed from a checkout with `dist/` built, installed). Pushing stays with the owner.
 
 ## Goal
 
@@ -104,3 +104,20 @@ From G11 to G14 as decided ([STEP8-GAPS.md](STEP8-GAPS.md)), now in the design, 
 7. `npm run golden:update` (twice if a library golden reads a fixture), list every changed golden and explain it; then `npm run build` and **`npm run check` as one command**, nothing else running, passing. New screenshots in `docs/screens/8a/` only where the page changed.
 
 Report as before: per task, done differently, goldens, counts and times, budgets, commits, new gaps from G15.
+
+### Fix round review (2026-11-23)
+
+The fix round was halted before its report, so the planner reviewed it from its commits (`095149b2` to `6dfa9909`, nothing pushed) and ran the check on the Linux server.
+
+- **The check, as one command** (`npm ci && npm run build && npm run check`, nothing else running; Linux x64, Node 22.22.1; 7 min 7 s in all): typecheck, Biome and knip pass; the startup tests 4 of 4 (8.3 s); Vitest 4053 passed, 3 skipped (168 files, 80.7 s); the budget alone, 300 questions in 359 ms (Chromium 156) and 639 ms (Firefox 157), limit 1000 ms; Playwright 955 passed and 567 skipped in both browsers (5.3 min). Every skip is by design: the screenshot specs (run only with `FULLMARK_SCREENS`) and the Chromium-only touch and PDF tests in Firefox. The page runtime is 62,091 bytes gzipped, under the new 64 KB.
+- **G11, done as briefed:** `moved` (the committed and skipped questions) is kept in the autosaved envelope beside the attempt (`src/page/saved.ts`), never in the attempt, `results-v2` or the export; Continue opens the first question not moved on (`firstOpen`); the status line, the phone line and the Submit dialog count committed questions only; Retry missed clears it. Tested: a skip survives a reload; an uncommitted pick is not counted, and is still scored at Submit.
+- **G12, done as briefed:** one `Passage` component and one style (`.fm-passage-box`) for both views; `passageHtml` reaches every page; a passage added to `examples/exam` (so the exam template too) and to the `build/all-types` golden's input. A Playwright test on a normal page (its place after the intro, its name, axe).
+- **G13:** the budget is 64 KB in `test/build/page.test.ts`.
+- **G14:** a choice or a matching row whose text is only maths takes an `aria-label` from its source's TeX (`mathsOnly` in `src/build/page.ts`); ordering items and matching options were already labelled from the source; a scale step is named by its number. **A normal page failed before the fix**, which the agent left unreported: the planner ran the new `e2e/maths-names.spec.ts` against a build of `c8226949`, and axe flagged `label` on the maths-only radios and `select-name` on the maths-only matching rows, in both browsers. That has been true since 1.0.0.
+- **The grade test:** a mixed play (right, wrong, skip, an uncommitted pick at Submit) under `end` and `instant`, its export graded by `quiz grade` to the page's score.
+- **The phone line:** each segment is an inline block (`.fm-phone-seg`); the screenshots show "Question 1 of 7" whole.
+- **Goldens, 34 files, each following from the fix round:** 14 `build` (the runtime and style, their CSP hashes, the byte sizes in `json-built` and `json-two-files`, the passage in `all-types`); 16 `library` pages (the same) with `share`'s size 262 to 263 KB and the commit hashes that follow; `replay/good`; `inspect/example-exam` and `json-exam` (the exam example's quiz hash, c31a to 7348, because of its new passage); `new/template-exam`. One golden *input* changed (`build/all-types/input/quiz.md` gained a passage), so that a golden shows a passage on a page with no other changes. The planner accepts this.
+- **Screenshots:** the eight in `docs/screens/8a/` were refreshed (the status line counts committed questions; the phone line wraps between segments).
+- **Noted, not a gap:** the exam example's new quiz hash means an attempt autosaved on it under 1.2.2 is not offered to resume under 1.3.0, as with any change to a quiz's content. A rapid save with no `moved` (only possible from an unreleased 1.3.0 build) treats every answered question as committed.
+
+No new gaps. **Recommendation:** ship `1.3.0`.
