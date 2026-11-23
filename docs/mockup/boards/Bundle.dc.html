@@ -101,8 +101,11 @@
                       <h2 style="margin: 0; font-size: 1.1em">Papers</h2>
                       <span style="font-size: 0.88em; color: {{t.muted}}">{{papersCaption}}</span>
                     </div>
+                    <div style="{{papersGrid}}">
+                    <div style="display: flex; flex-direction: column; gap: 10px; min-width: 0">
                     <sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
-                      <button onClick="{{r.go}}" disabled="{{r.locked}}" style="{{r.row1Style}}">
+                      <div style="display: flex; flex-direction: column">
+                      <button onClick="{{r.rowClick}}" disabled="{{r.rowDisabled}}" aria-expanded="{{r.expAttr}}" style="{{r.row1Style}}">
                         <sc-if value="{{r.done}}" hint-placeholder-val="{{ false }}">
                           <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true" style="flex: none"><circle cx="13" cy="13" r="12" fill="{{t.ok}}"></circle><path d="M8 13.5l3.2 3.2L18 10" fill="none" stroke="{{t.card}}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
                         </sc-if>
@@ -129,7 +132,106 @@
                           </span>
                         </sc-if>
                       </button>
+                      <sc-if value="{{r.showInline}}" hint-placeholder-val="{{ false }}">
+                        <div style="{{r.d.detailStyle}}">
+                          <sc-if value="{{r.d.showHeading}}" hint-placeholder-val="{{ false }}">
+                            <div style="display: flex; flex-direction: column; gap: 2px">
+                              <span style="{{labelStyle}}">{{r.d.kicker}}</span>
+                              <b style="font-size: 1.25em">{{r.d.title}}</b>
+                            </div>
+                          </sc-if>
+                          <sc-if value="{{r.d.hasDesc}}" hint-placeholder-val="{{ true }}">
+                            <p style="margin: 0; color: {{t.text}}">{{r.d.desc}}</p>
+                          </sc-if>
+                          <span style="font-size: 0.9em; color: {{t.muted}}; font-variant-numeric: tabular-nums">{{r.d.facts}}</span>
+                          <div style="display: flex; flex-wrap: wrap; gap: 6px">
+                            <sc-for list="{{r.d.chips}}" as="ch" hint-placeholder-count="2">
+                              <span style="{{ruleChip}}">{{ch.text}}</span>
+                            </sc-for>
+                          </div>
+                          <sc-if value="{{r.d.hasParts}}" hint-placeholder-val="{{ false }}">
+                            <div role="{{r.d.groupRole}}" aria-label="{{r.d.partsLabel}}" style="display: flex; flex-direction: column; gap: 6px">
+                              <span style="{{labelStyle}}">{{r.d.partsLabel}}</span>
+                              <sc-for list="{{r.d.opts}}" as="op" hint-placeholder-count="3">
+                                <label style="{{op.style}}">
+                                  <sc-if value="{{op.radio}}" hint-placeholder-val="{{ false }}">
+                                    <input type="radio" name="{{op.name}}" checked="{{op.on}}" onChange="{{op.pick}}" style="width: 18px; height: 18px; margin: 0; accent-color: {{t.accent}}" />
+                                  </sc-if>
+                                  <span style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+                                    <span style="font-weight: {{op.weight}}">{{op.title}}</span>
+                                    <sc-if value="{{op.rec}}" hint-placeholder-val="{{ false }}"><span style="{{recPill}}">Recommended</span></sc-if>
+                                  </span>
+                                  <span style="font-size: 0.88em; color: {{t.muted}}; font-variant-numeric: tabular-nums; text-align: right">{{op.meta}}</span>
+                                </label>
+                              </sc-for>
+                            </div>
+                          </sc-if>
+                          <sc-if value="{{r.d.hasNote}}" hint-placeholder-val="{{ false }}">
+                            <span style="font-size: 0.9em; color: {{t.muted}}">{{r.d.note}}</span>
+                          </sc-if>
+                          <div style="display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap">
+                            <sc-if value="{{r.d.hasSecond}}" hint-placeholder-val="{{ false }}">
+                              <button style="{{btn}}">{{r.d.second}}</button>
+                            </sc-if>
+                            <sc-if value="{{r.d.hasAction}}" hint-placeholder-val="{{ true }}">
+                              <button onClick="{{r.d.go}}" style="{{primaryBtn}}">{{r.d.action}}</button>
+                            </sc-if>
+                          </div>
+                        </div>
+                      </sc-if>
+                      </div>
                     </sc-for>
+                    </div>
+                    <sc-if value="{{showSplit}}" hint-placeholder-val="{{ false }}">
+                      <div style="min-width: 0">
+                        <div style="{{sel.detailStyle}}">
+                          <sc-if value="{{sel.showHeading}}" hint-placeholder-val="{{ false }}">
+                            <div style="display: flex; flex-direction: column; gap: 2px">
+                              <span style="{{labelStyle}}">{{sel.kicker}}</span>
+                              <b style="font-size: 1.25em">{{sel.title}}</b>
+                            </div>
+                          </sc-if>
+                          <sc-if value="{{sel.hasDesc}}" hint-placeholder-val="{{ true }}">
+                            <p style="margin: 0; color: {{t.text}}">{{sel.desc}}</p>
+                          </sc-if>
+                          <span style="font-size: 0.9em; color: {{t.muted}}; font-variant-numeric: tabular-nums">{{sel.facts}}</span>
+                          <div style="display: flex; flex-wrap: wrap; gap: 6px">
+                            <sc-for list="{{sel.chips}}" as="ch" hint-placeholder-count="2">
+                              <span style="{{ruleChip}}">{{ch.text}}</span>
+                            </sc-for>
+                          </div>
+                          <sc-if value="{{sel.hasParts}}" hint-placeholder-val="{{ false }}">
+                            <div role="{{sel.groupRole}}" aria-label="{{sel.partsLabel}}" style="display: flex; flex-direction: column; gap: 6px">
+                              <span style="{{labelStyle}}">{{sel.partsLabel}}</span>
+                              <sc-for list="{{sel.opts}}" as="op" hint-placeholder-count="3">
+                                <label style="{{op.style}}">
+                                  <sc-if value="{{op.radio}}" hint-placeholder-val="{{ false }}">
+                                    <input type="radio" name="{{op.name}}" checked="{{op.on}}" onChange="{{op.pick}}" style="width: 18px; height: 18px; margin: 0; accent-color: {{t.accent}}" />
+                                  </sc-if>
+                                  <span style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+                                    <span style="font-weight: {{op.weight}}">{{op.title}}</span>
+                                    <sc-if value="{{op.rec}}" hint-placeholder-val="{{ false }}"><span style="{{recPill}}">Recommended</span></sc-if>
+                                  </span>
+                                  <span style="font-size: 0.88em; color: {{t.muted}}; font-variant-numeric: tabular-nums; text-align: right">{{op.meta}}</span>
+                                </label>
+                              </sc-for>
+                            </div>
+                          </sc-if>
+                          <sc-if value="{{sel.hasNote}}" hint-placeholder-val="{{ false }}">
+                            <span style="font-size: 0.9em; color: {{t.muted}}">{{sel.note}}</span>
+                          </sc-if>
+                          <div style="display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap">
+                            <sc-if value="{{sel.hasSecond}}" hint-placeholder-val="{{ false }}">
+                              <button style="{{btn}}">{{sel.second}}</button>
+                            </sc-if>
+                            <sc-if value="{{sel.hasAction}}" hint-placeholder-val="{{ true }}">
+                              <button onClick="{{sel.go}}" style="{{primaryBtn}}">{{sel.action}}</button>
+                            </sc-if>
+                          </div>
+                        </div>
+                      </div>
+                    </sc-if>
+                    </div>
                   </div>
                   <div style="display: flex; flex-direction: column; gap: 10px">
                     <h2 style="margin: 0; font-size: 1.1em">Rules for this course</h2>
@@ -698,7 +800,7 @@
 
       </div>
     </x-dc>
-    <script type="text/x-dc" data-dc-script data-props='{"option":{"editor":"enum","options":["A","B","C","AB"],"default":"AB"},"mode":{"editor":"enum","options":["free","level","exam"],"default":"free"},"moment":{"editor":"enum","options":["mid","end"],"default":"mid"},"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"font":{"editor":"enum","options":["system","sans","serif","readable"],"default":"system"},"phone":{"editor":"enum","options":["no","yes"],"default":"no"},"screen":{"editor":"enum","options":["list","paper"],"default":"list"},"switcherOpen":{"editor":"enum","options":["no","yes"],"default":"no"},"home":{"editor":"enum","options":["first","1","2","3"],"default":"first"},"switch":{"editor":"enum","options":["pop","map","menu","hybrid"],"default":"pop"},"paperListOpen":{"editor":"enum","options":["no","yes"],"default":"no"},"partsBar":{"editor":"enum","options":["no","yes"],"default":"no"},"ringParts":{"editor":"enum","options":["no","yes"],"default":"no"},"scale":{"editor":"enum","options":["small","large"],"default":"small"},"paperOn":{"editor":"enum","options":["us","xr","mr","nm","rp","iq","mg","fl","fr"],"default":"xr"},"frameHeight":{"editor":"int","default":0,"min":0,"max":3000},"$preview":{"width":1280,"height":940}}'>
+    <script type="text/x-dc" data-dc-script data-props='{"option":{"editor":"enum","options":["A","B","C","AB"],"default":"AB"},"mode":{"editor":"enum","options":["free","level","exam"],"default":"free"},"moment":{"editor":"enum","options":["mid","end"],"default":"mid"},"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"font":{"editor":"enum","options":["system","sans","serif","readable"],"default":"system"},"phone":{"editor":"enum","options":["no","yes"],"default":"no"},"screen":{"editor":"enum","options":["list","paper"],"default":"list"},"switcherOpen":{"editor":"enum","options":["no","yes"],"default":"no"},"home":{"editor":"enum","options":["first","1","2","3"],"default":"first"},"switch":{"editor":"enum","options":["pop","map","menu","hybrid"],"default":"pop"},"paperListOpen":{"editor":"enum","options":["no","yes"],"default":"no"},"partsBar":{"editor":"enum","options":["no","yes"],"default":"no"},"ringParts":{"editor":"enum","options":["no","yes"],"default":"no"},"homeDetail":{"editor":"enum","options":["none","expand","split"],"default":"none"},"selOn":{"editor":"enum","options":["","us","xr","mr","nm","rp","iq","mg","fl","fr"],"default":""},"scale":{"editor":"enum","options":["small","large"],"default":"small"},"paperOn":{"editor":"enum","options":["us","xr","mr","nm","rp","iq","mg","fl","fr"],"default":"xr"},"frameHeight":{"editor":"int","default":0,"min":0,"max":3000},"$preview":{"width":1280,"height":940}}'>
       class Component extends DCLogic {
         renderVals() {
           var self = this;
@@ -1072,6 +1174,89 @@
             mc.ringPlain = mc.ring && !(ringParts && !isDone);
           });
           var hCur = mapCards[PAPERS.indexOf(mapPaper)];
+
+          var homeDetail = this.props.homeDetail || "none";
+          var splitOn = homeDetail === "split" && !phone;
+          var detailOn = homeDetail !== "none";
+          var DET = {
+            us: { desc: "Sound waves in tissue, the transducer, Doppler, and the artefacts they make.", feedback: "end", pass: 60 },
+            xr: { desc: "How X-rays make contrast, from the plain film to the CT slice.", feedback: "instant", pass: 60 },
+            mr: { desc: "Relaxation, contrast and the sequences that weigh them: a quick drill.", feedback: "end", pass: 60, view: "rapid" },
+            nm: { desc: "Tracers, gamma cameras and SPECT, in ten short questions.", feedback: "end", pass: null },
+            rp: { desc: "Dose quantities, limits and shielding, as a department applies them.", feedback: "end", pass: 70 },
+            iq: { desc: "Contrast, resolution and noise across every modality, and what processing does to them.", feedback: "end", pass: 60 },
+            mg: { desc: "Eight questions on the breast imaging chain.", feedback: "instant", pass: null },
+            fl: { desc: "Real-time imaging and the dose of long procedures.", feedback: "end", pass: 60 },
+            fr: { desc: "Every method of the year in nine parts: take it whole, or a part at a time.", feedback: "end", pass: 70 }
+          };
+          var firstOpenId = (function () { for (var i = 0; i < PAPERS.length; i++) { var st0 = states[PAPERS[i].id]; if (st0.st === "open") return PAPERS[i].id; } for (var j = 0; j < PAPERS.length; j++) { if (states[PAPERS[j].id].st === "new") return PAPERS[j].id; } return PAPERS[0].id; })();
+          var selId = s.sel || this.props.selOn || firstOpenId;
+          if (!PAPERS.some(function (p) { return p.id === selId; })) selId = firstOpenId;
+          var picks = s.picks || {};
+          var startPaper = function (id) { return function () { var n = {}; for (var k in started) n[k] = started[k]; n[id] = true; self.setState({ view: "paper", paper: id, started: n }); }; };
+          var detailOf = function (p, i, inline) {
+            var st = states[p.id], det = DET[p.id] || { desc: "", feedback: "end", pass: null };
+            var locked = st.st === "lock", isDone = st.st === "done", isNew = st.st === "new" && !started[p.id], isOpen = !locked && !isDone && !isNew;
+            var exam = mode === "exam";
+            var ps = partsOf(p), pick = picks[p.id] !== undefined ? picks[p.id] : -1;
+            var chips = [];
+            chips.push({ text: exam ? "Feedback after the sitting" : det.feedback === "instant" ? "Feedback after each answer" : "Feedback at the end" });
+            chips.push({ text: exam ? "On the sitting's clock" : st.left ? "Its own clock: " + st.left + " left" : p.min + " min, on its own clock" });
+            if (det.view === "rapid") chips.push({ text: "One question at a time" });
+            if (mode === "level") chips.push({ text: "80% opens the next paper" });
+            var radio = !exam && isNew;
+            var optBase = function (on, clickable) { return "display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 8px; box-sizing: border-box; cursor: " + (clickable ? "pointer" : "default") + "; border: " + (on ? "2px solid " + t.accent : "1px solid " + t.line) + "; background: " + (on ? t.infoWash : t.card); };
+            var opts = [];
+            if (radio) opts.push({ radio: true, name: "pick-" + p.id, on: pick === -1, rec: true, weight: 700, title: "The whole paper", meta: p.q + " questions · " + p.min + " min", style: optBase(pick === -1, true), pick: function () { var n = {}; for (var k in picks) n[k] = picks[k]; n[p.id] = -1; self.setState({ picks: n }); } });
+            ps.forEach(function (part, k) {
+              var n = part.to - part.from, a = st.ans || 0, got = isDone ? n : Math.max(0, Math.min(a, part.to) - part.from);
+              var mins = Math.max(1, Math.round((p.min * n) / p.q));
+              var here = isOpen && a >= part.from && a < part.to;
+              opts.push({ radio: radio, name: "pick-" + p.id, on: radio && pick === k, rec: false, weight: here ? 700 : 500,
+                title: part.title, meta: radio ? n + " questions · suggested " + mins + " min" : (isNew || locked ? n + " questions" : got + " of " + n + " answered") + (here ? " · you are here" : ""),
+                style: optBase(radio ? pick === k : here, radio),
+                pick: function () { var m = {}; for (var kk in picks) m[kk] = picks[kk]; m[p.id] = k; self.setState({ picks: m }); } });
+            });
+            var d = {
+              title: "Paper " + (i + 1) + " · " + p.title, kicker: exam ? "In the sitting" : mode === "level" ? "In turn" : "Any order",
+              showHeading: !inline,
+              desc: det.desc, hasDesc: !!det.desc,
+              facts: p.q + " questions · " + p.pts + " points" + (exam ? "" : " · " + p.min + " min") + (det.pass ? " · pass mark " + det.pass + "%" : ""),
+              chips: chips,
+              hasParts: ps.length > 1, partsLabel: radio ? "What to take" : "Its parts", groupRole: radio ? "radiogroup" : "group",
+              opts: radio ? opts : opts.filter(function () { return true; }),
+              hasNote: false, note: "", hasSecond: false, second: "", hasAction: true, action: "", go: go(p.id)
+            };
+            if (ps.length <= 1 && radio) d.hasParts = false;
+            if (locked) { d.hasAction = false; d.hasNote = true; d.note = st.why + ". Its parts and rules are here so you can see what comes."; }
+            else if (exam && moment === "mid") { d.action = "Open"; d.hasNote = true; d.note = "Every paper started with the sitting; Submit all ends them together."; }
+            else if (isDone) { d.action = "Review"; d.hasSecond = !exam; d.second = "Take again"; }
+            else if (isOpen) { d.action = "Continue"; d.hasSecond = true; d.second = "Start over"; }
+            else { d.action = pick === -1 || ps.length <= 1 ? "Start" : "Start part " + (pick + 1); d.go = startPaper(p.id); }
+            d.detailStyle = inline
+              ? "display: flex; flex-direction: column; gap: 12px; padding: 16px 18px 18px; box-sizing: border-box; border: 2px solid " + t.accent + "; border-top: 0; border-radius: 0 0 10px 10px; background: " + t.surface
+              : "display: flex; flex-direction: column; gap: 14px; padding: 20px 22px; box-sizing: border-box; border: 2px solid " + t.lineStrong + "; border-radius: 12px; background: " + t.card + "; box-shadow: " + t.shadow;
+            return d;
+          };
+          rows.forEach(function (r, i) {
+            var p = PAPERS[i], on = p.id === selId;
+            r.d = detailOf(p, i, true);
+            r.showInline = detailOn && !splitOn && on;
+            r.expAttr = detailOn ? (on ? "true" : "false") : undefined;
+            r.rowDisabled = detailOn ? false : r.locked;
+            r.rowClick = detailOn ? function () { self.setState({ sel: p.id }); } : r.go;
+            if (detailOn) {
+              r.row1Style = "font: inherit; color: " + t.text + "; text-align: left; width: 100%; display: flex; align-items: center; gap: 14px; padding: " + (phone ? "12px 14px" : "14px 18px") + "; box-sizing: border-box; cursor: pointer; border: " + (on ? "2px solid " + t.accent : "1px solid " + t.line) + "; border-radius: " + (on && !splitOn ? "10px 10px 0 0" : "10px") + "; background: " + (on ? t.surface : r.locked ? t.surface : t.card);
+            }
+          });
+          var selIndex = 0; PAPERS.forEach(function (p, i) { if (p.id === selId) selIndex = i; });
+          var detailVals = {
+            showSplit: splitOn,
+            sel: detailOf(PAPERS[selIndex], selIndex, false),
+            papersGrid: splitOn ? "display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; align-items: start" : "display: flex; flex-direction: column",
+            ruleChip: "display: inline-flex; padding: 3px 10px; border-radius: 999px; font-size: 0.85em; font-weight: 600; background: " + t.infoWash + "; color: " + t.text,
+            recPill: "display: inline-flex; padding: 1px 8px; border-radius: 999px; font-size: 0.72em; font-weight: 700; background: " + t.accent + "; color: " + t.onAccent
+          };
           var hybridVals = {
             showHybrid: pop && hasSw && sw === "hybrid",
             partsBar: this.props.partsBar === "yes",
@@ -1201,6 +1386,8 @@
           for (var hk in homeVals) out[hk] = homeVals[hk];
           for (var sk in swVals) out[sk] = swVals[sk];
           for (var yk in hybridVals) out[yk] = hybridVals[yk];
+          for (var dk in detailVals) out[dk] = detailVals[dk];
+          if (splitOn) out.h1Wrap = out.h1Wrap.replace("max-width: 780px", "max-width: 1120px");
           out.courseTitle = C.title; out.clockLeft = C.left; out.nPapers = N;
           return out;
         }

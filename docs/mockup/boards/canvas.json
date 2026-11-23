@@ -806,6 +806,54 @@
    "h": 940,
    "is_interactive": true,
    "title": "Option: segmented rings on the large course, exam: Final review's 9 arcs, one plain ring for a paper without parts"
+  },
+  "BundleHomeExpand.dc.html": {
+   "x": 0,
+   "y": 42860,
+   "w": 1280,
+   "h": 1500,
+   "is_interactive": true,
+   "title": "Home 1, expand (recommended): choosing a paper opens its start-screen details in place: description, facts, rule chips, What to take (the whole paper or one part), Start"
+  },
+  "BundleHomeExpandOpen.dc.html": {
+   "x": 1360,
+   "y": 42860,
+   "w": 1280,
+   "h": 1500,
+   "is_interactive": true,
+   "title": "Expand, an open paper: its parts with \"you are here\", Continue and Start over"
+  },
+  "BundleHomeExpandExam.dc.html": {
+   "x": 2720,
+   "y": 42860,
+   "w": 1280,
+   "h": 1500,
+   "is_interactive": true,
+   "title": "Expand under exam: the parts as information only; every paper started with the sitting"
+  },
+  "BundleHomeExpandLevel.dc.html": {
+   "x": 4080,
+   "y": 42860,
+   "w": 1280,
+   "h": 1500,
+   "is_interactive": true,
+   "title": "Expand under level, a locked paper: what opens it, and its parts and rules to see what comes"
+  },
+  "BundleHomeSplit.dc.html": {
+   "x": 5440,
+   "y": 42860,
+   "w": 1280,
+   "h": 1240,
+   "is_interactive": true,
+   "title": "Home 1, split: the papers on the left, the chosen paper's details on the right (wide screens; a phone falls back to expand)"
+  },
+  "BundleHomeExpandPhone.dc.html": {
+   "x": 6800,
+   "y": 42860,
+   "w": 390,
+   "h": 2300,
+   "is_interactive": true,
+   "title": "Expand on a phone"
   }
  },
  "createdOnFiles": {
@@ -828,7 +876,8 @@
   "bundleHome",
   "bundleSwitch",
   "bundleLarge",
-  "bundleHybrid"
+  "bundleHybrid",
+  "bundleHomeDetail"
  ],
  "notes": {
   "cliLibrary": {
@@ -925,6 +974,14 @@
    "text": "Bundle: the hybrid, a paper list above the map",
    "kind": "title1",
    "maxW": 11270,
+   "w": 240
+  },
+  "bundleHomeDetail": {
+   "x": 0,
+   "y": 42580,
+   "text": "Bundle: the home carries each paper's start screen (no start screen per paper)",
+   "kind": "title1",
+   "maxW": 7190,
    "w": 240
   }
  },
@@ -1033,7 +1090,13 @@
   "BundleHybridListBar.dc.html",
   "BundleHybridLargeListBar.dc.html",
   "BundleHybridListRing.dc.html",
-  "BundleHybridLargeListRing.dc.html"
+  "BundleHybridLargeListRing.dc.html",
+  "BundleHomeExpand.dc.html",
+  "BundleHomeExpandOpen.dc.html",
+  "BundleHomeExpandExam.dc.html",
+  "BundleHomeExpandLevel.dc.html",
+  "BundleHomeSplit.dc.html",
+  "BundleHomeExpandPhone.dc.html"
  ],
  "pages": [],
  "title": "fullmark themes"
