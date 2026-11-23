@@ -157,3 +157,29 @@ The course's home itself is drawn three ways beside the first draft, each in the
 **G21. The segmented ring beyond the map.** G8 segments a paper's ring in the map's paper list and on its button. Home 1's rows also show a ring for an open paper. **Recommendation:** segment it there too, so a paper has one sign everywhere; a paper without parts, a finished one and a locked one look as in the map.
 
 **Decided by the owner on 2026-11-23, as recommended.**
+
+**G22. When a sitting begins and ends under `free` and `level`.** 9a mints the sitting when a paper first starts and keeps it in the page's storage for good, so files sent weeks apart claim one sitting, and a later `bundle grade` would treat them as one. **Recommendation:** under `exam` a sitting is one run, from Start to Submit all. Under `free` and `level`, a new sitting begins when every paper has been submitted and the learner starts one again; retaking a single paper keeps the current sitting. (9b, 9c)
+
+**Decided by the owner on 2026-11-24, as recommended.**
+
+**G23. Retakes after an exam sitting.** **Recommendation:** after Submit all, Retry missed on a paper is untimed practice, as on a single quiz, and never changes the sitting or its overall score; taking the sitting again starts a new sitting, from the home only. (9c)
+
+**Decided by the owner on 2026-11-24, as recommended.**
+
+**G24. No start screen per paper; the home carries each paper.** **Decided by the owner (2026-11-24):** inside a bundle no paper shows its own start screen (it made the bundle feel like an index page). The home is **split**: the papers on the left; on the right the chosen paper with only what it alone has (three tiles: parts, time, pass mark; What to take, the whole paper or one part; two rules: its feedback, and its clock or view; Start, Continue or Review); how papers relate stays in the course's rules. On a phone, split falls back to expand: the chosen row opens in place as a mini start page. Boards: BundleHomeSplit, BundleHomeSplitOpen, BundleHomeSplitExam, BundleHomeSplitLevel, BundleHomeExpandPhone. (9b)
+
+**G25. Back and a URL fragment per paper.** The page is one file, so the browser's Back from a paper leaves it. **Recommendation:** each paper has its own fragment (`#<quiz id>`), so Back returns to the home and a link can open a paper; the seam already scopes ids and fragments by quiz. (9b)
+
+**Decided by the owner on 2026-11-24, as recommended.**
+
+**G26. Unlocking a paper with nothing graded automatically.** `unlock: 80%` of zero points. **Recommendation:** a paper with no automatically graded points unlocks the next on submit, and the home says so. (9b)
+
+**Decided by the owner on 2026-11-24, as recommended.**
+
+**G27. An overall pass mark?** **Recommendation:** not in 1.4. The overall card shows the percentage; each paper keeps its own `pass_mark`. A bundle-level pass mark can come with the banded overall score. (9c)
+
+**Decided by the owner on 2026-11-24, as recommended.**
+
+**G28. Wording and a key.** **Recommendation:** the planner writes the new interface text in English and Vietnamese into 9b's brief for the owner to check, and `P` opens the paper list, beside `Q` and `M`. (9b)
+
+**Decided by the owner on 2026-11-24, as recommended.**

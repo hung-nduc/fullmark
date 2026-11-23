@@ -17,12 +17,13 @@ As in step 8 ([archive/STEP8.md](archive/STEP8.md), Handoff): the planner writes
 | plan | rewritten (2026-11-23) after the owner's direction: **a bundle must do what separate files cannot** (unlocking, one shared clock, one sitting), and everything ships as **1.4.0**. **G1 to G21 decided** (2026-11-23) and written into the design | this file, [STEP9-GAPS.md](STEP9-GAPS.md) |
 | G8 boards | drawn (2026-11-23) on the Design canvas, from the row "Bundle: moving between papers" down; **G8 decided: Home 1, and A + the hybrid map with segmented rings**; edge cases (a large course) drawn for G20 | `docs/mockup/boards/Bundle*.dc.html` |
 | 9a | built (the first agent cut off; a second finished from its WIP) and **reviewed (2026-11-24)**: `npm run check` passes; on its branch, not yet in `main` | `3bc96f0b`, `aaebface`, `f64de4d3` and the review |
-| 9b, 9c, 9d | outlined; briefed in turn after each review | |
+| 9b | briefed (2026-11-24) from G1 to G28; **waiting on the owner's approval** and their check of the words (task 7); Opus | |
+| 9c, 9d | outlined; briefed in turn after each review | |
 
 ### Next
 
-1. **Waiting on the owner:** G22, G23 and G25 to G28 (G24 is decided). Then G22 to G28 move to STEP9-GAPS.md and into the design, and 9b is briefed for Opus from G4, G8, G9, G19 to G21, G22, G24 to G26, G28, the BundleHomeSplit and BundleHybrid boards, and 9a's nits.
-2. **9a's branch** stays apart until the owner says to bring it into `main` (it is rebased onto `main`'s docs-only commits first, then fast-forwarded); nothing ships until 9d.
+1. **Waiting on the owner:** approving 9b's brief and checking its words (task 7's table). Before 9b starts, 9a's branch is rebased onto `main` and fast-forwarded into it, on the owner's word, so 9b builds on 9a.
+2. **9a's branch** stays apart until then; nothing ships until 9d.
 3. **Still waiting on the owner (from step 8):** pushing `main` and the tags `v1.1.0` to `v1.3.0` to GitHub; then the planner reads the CI run for fish's completion and Playwright on Linux.
 
 ## Goal
@@ -62,15 +63,7 @@ Step 8's rules hold ([archive/STEP8.md](archive/STEP8.md), "Rules for every slic
 
 G1 to G21 are decided ([STEP9-GAPS.md](STEP9-GAPS.md)), all as recommended, and written into the design: QUIZ_SYNTAX.md (section 11, `BUNDLE.yaml`; section 8a, the `bundle.*` rules), COMMANDS.md (`quiz bundle build`, `quiz bundle check`; `quiz grade` reading a sitting file; `replay` and the library refusing it), TECHNICAL_DESIGN.md (section 4, a bundle's files and the sitting file; section 7, seams 4 and 5, bundles as built and the bundle budget; section 8, the rows "Bundle home" to "Bundle materials"), USER_DESIGN.md and [proposals/multi-quiz-bundle.md](../design/proposals/multi-quiz-bundle.md). The boards are the Bundle rows on the Design canvas, copied in [docs/mockup/boards/](../mockup/README.md). Step 7's G4 (the styled guide output) stays open until that output is built. New gaps are added here from G29.
 
-**From 9a's review and the owner's design rounds (2026-11-24).** 9a's agent raised none. G24 is decided; the others wait on the owner, each with a recommendation.
-
-- **G22. When a sitting begins and ends under `free` and `level`.** 9a mints the sitting when a paper first starts and keeps it in the page's storage for good, so files sent weeks apart claim one sitting, and a later `bundle grade` would treat them as one. **Recommendation:** under `exam` a sitting is one run, from Start to Submit all. Under `free` and `level`, a new sitting begins when every paper has been submitted and the learner starts one again; retaking a single paper keeps the current sitting. (9b, 9c)
-- **G23. Retakes after an exam sitting.** **Recommendation:** after Submit all, Retry missed on a paper is untimed practice, as on a single quiz, and never changes the sitting or its overall score; taking the sitting again starts a new sitting, from the home only. (9c)
-- **G24. No start screen per paper; the home carries each paper.** **Decided by the owner (2026-11-24):** inside a bundle no paper shows its own start screen (it made the bundle feel like an index page). The home is **split**: the papers on the left; on the right the chosen paper with only what it alone has (three tiles: parts, time, pass mark; What to take, the whole paper or one part; two rules: its feedback, and its clock or view; Start, Continue or Review); how papers relate stays in the course's rules. On a phone, split falls back to expand: the chosen row opens in place as a mini start page. Boards: BundleHomeSplit, BundleHomeSplitOpen, BundleHomeSplitExam, BundleHomeSplitLevel, BundleHomeExpandPhone. Moves to STEP9-GAPS.md and into the design with the others. (9b)
-- **G25. Back and a URL fragment per paper.** The page is one file, so the browser's Back from a paper leaves it. **Recommendation:** each paper has its own fragment (`#<quiz id>`), so Back returns to the home and a link can open a paper; the seam already scopes ids and fragments by quiz. (9b)
-- **G26. Unlocking a paper with nothing graded automatically.** `unlock: 80%` of zero points. **Recommendation:** a paper with no automatically graded points unlocks the next on submit, and the home says so. (9b)
-- **G27. An overall pass mark?** **Recommendation:** not in 1.4. The overall card shows the percentage; each paper keeps its own `pass_mark`. A bundle-level pass mark can come with the banded overall score. (9c)
-- **G28. Wording and a key.** **Recommendation:** the planner writes the new interface text in English and Vietnamese into 9b's brief for the owner to check, and `P` opens the paper list, beside `Q` and `M`. (9b)
+G22 to G28 (from 9a's review and the owner's design rounds of 2026-11-24) are decided too, G24 by the owner's own choice and the others as recommended, and written into the design.
 
 ## Slices
 
@@ -137,17 +130,71 @@ The first agent was cut off when the session ended, before it committed, ran the
 
 No gap from the agent. G22 to G28 above come from the planner's reading and the owner's design rounds.
 
-## Slices 9b to 9d (outline)
+## Slice 9b: the page, `free` and `level`
+
+**Briefed on 2026-11-24, from G1 to G28 as decided** ([STEP9-GAPS.md](STEP9-GAPS.md)), all in the design. Built on **Opus** (G16), in its own worktree on a branch built on `main` after 9a is brought in. Not shipped on its own.
+
+### Read first
+
+- This plan: Goal, Rules, Gaps, 9a's section and its review. [STEP9-GAPS.md](STEP9-GAPS.md) for why.
+- **The design, which wins:** TECHNICAL_DESIGN.md, section 8, the rows "Bundle home", "Moving between papers", "Bundle clocks", "Unlocking (`level`)" and "Bundle materials", and beside them "Start screen and part picker", "Top bar and status line", "Sidebar", "Focus mode"; section 4, "A bundle's files"; section 7, "Bundles, as built in 1.4". QUIZ_SYNTAX.md, section 11.
+- **The boards** (Design canvas <https://claude.ai/artifact/HPX2k7wM7ENHVQLc3zzjL5>; sources in `docs/mockup/boards/`, listed in `docs/mockup/README.md`): the home, **BundleHomeSplit**, **BundleHomeSplitOpen**, **BundleHomeSplitLevel** and, for the phone, **BundleHomeExpandPhone**; moving between papers, **BundleHybrid**, **BundleHybridList**, **BundleHybridListRing**, **BundleHybridLarge**, **BundleHybridLargeListRing**, **BundleHybridPhone**; edge cases, **BundleLargeHome**, **BundleLargeLevel**. All come from one board, **Bundle**, whose Tweaks for 9b are `switch: hybrid`, `ringParts: yes`, `home: 1`, `homeDetail: split`. Where a board and the design differ, the design wins and the difference is reported. The boards' content (the Diagnostic Technology course) is made up; the build uses the real papers.
+- Code: 9a's (`src/core/bundle/`, `src/cli/bundle-*.ts`, the page data's `bundle`, `store.ts`'s storage prefix and sitting); `src/page/App.tsx`, `src/page/store.ts`, `src/page/Sidebar.tsx`, `src/page/map.ts`, `src/page/start.ts`, `src/page/status.ts`, `src/page/keys.ts`, `src/page/saved.ts`, `src/page/dock.ts`, `src/core/i18n/en.ts` and `vi.ts`; `e2e/bundle.spec.ts`, `e2e/budget.spec.ts`.
+
+### Tasks
+
+0. **9a's nits.** The sample course's section titles lose their "Part 1:" (the page numbers parts itself). `bundle check` names a bundle whose file does not parse by the file's name, not "bundle".
+1. **The home** ("Bundle home", G24). No paper shows a start screen of its own inside a bundle. The home in the start screen's language, with Papers as **split**: the rows on the left (a row chosen as a radio is; the open paper, else the first not started, chosen at first; a locked paper choosable), the chosen paper on the right with only what it alone has (title, description, three tiles, What to take, two rule cells, the actions), the course's rules holding how papers relate. Start (or Start part N) goes straight into the questions; Continue, Start over, Review and Take again do what they do on a single quiz, for that paper. On a phone, the chosen row opens in place as a mini start page (BundleHomeExpandPhone). The finished course's map (G18) and anything of `exam`'s sitting are 9c's; under `exam`, 9b shows the home and the papers as under `free`, with What to take as information.
+2. **Moving between papers** ("Moving between papers", G8, G20, G21, G25, G28). The Course button at the left of the top bar. In a paper, the sidebar's map is the hybrid: the paper list button and its drop-down (each paper's segmented ring or lock, state and parts; the course's home at its foot), and under it the chosen paper's map exactly as a single quiz's; choosing a paper changes only the map; a square opens its question in that paper. Segmented rings in the list, on its button and in the home's rows. The map is the sidebar, under the full-width bar; on a phone it takes the screen below the bar, with Back. A URL fragment per paper (`#<quiz id>`; the home none), so Back returns to the home and a link opens a paper. `P` opens the paper list (never while a text field has the focus). The status line names the paper and its part. Long names are cut with an ellipsis, the whole name in the accessible name and a tooltip; the status line wraps between segments.
+3. **One set of materials** ("Bundle materials", G19): one panel, the same on every paper and on the home, each sheet once.
+4. **Clocks under `free` and `level`** ("Bundle clocks", G4): a timed paper keeps running while the learner is elsewhere; the home shows its time left; a paper whose time runs out while another is open is submitted, and shows as submitted. The clock is injected in unit tests.
+5. **Unlocking** ("Unlocking (`level`)", G9, G26): `done`, or the share of the automatically graded points; pending points left out of both sides, and the home says so; a paper with none unlocks the next on submit; a lower retake never relocks; the state in the page's storage under the bundle's id.
+6. **The sitting under `free` and `level`** (section 4, G22): a new sitting begins when every paper has been submitted and the learner starts one again; retaking one paper keeps it. 9a's minting changes to this.
+7. **The words** (G28). The new text, in both catalogs, as below; reuse an existing string where the meaning is the same (`recommended`, `orOnePart`, `startOver`, `backToQuestion`, `questionOf`, `answeredOf`, `ruleSaved`). The owner checks this table before the slice starts; any change they make replaces it.
+
+   | English | Vietnamese |
+   |---|---|
+   | Course (the top bar's button) | Khóa học |
+   | Papers | Các đề |
+   | Paper 2 of 4 | Đề 2 trên 4 |
+   | Paper 2 · X-ray and CT | Đề 2 · X-ray and CT |
+   | The whole paper | Toàn bộ đề |
+   | Start part 2 | Làm phần 2 |
+   | Take again | Làm lại |
+   | Not started | Chưa làm |
+   | Submitted · 85% | Đã nộp · 85% |
+   | 1 of 4 submitted | Đã nộp 1 trên 4 |
+   | Locked | Đã khóa |
+   | Opens at 80% on X-ray and CT | Mở khi đạt 80% ở X-ray and CT |
+   | Opens when X-ray and CT is submitted | Mở khi đã nộp X-ray and CT |
+   | you are here | bạn đang ở đây |
+   | Rules for this course | Quy tắc của khóa học |
+   | Rules for this paper | Quy tắc của đề này |
+   | Any order: take the papers in the order you like. | Thứ tự tùy ý: làm các đề theo thứ tự bạn muốn. |
+   | In turn: a paper opens when you score 80% on the one before it. | Lần lượt: một đề mở khi bạn đạt 80% ở đề trước. |
+   | Each on its own clock: a timed paper keeps running while you are in another. | Mỗi đề một đồng hồ: đề có giờ vẫn tính giờ khi bạn sang đề khác. |
+   | Parts · Time · Pass mark (the tiles) | Số phần · Thời gian · Điểm đạt |
+   | The course's home (the paper list's foot) | Trang khóa học |
+   | P: the paper list (the keys line) | P: danh sách đề |
+8. **Tests.**
+   - Unit, with an injected clock and storage: unlocking (`done`, 80%, pending points, a paper with none, a lower retake), the sitting's lifecycle, a paper timing out while another is open, the fragment for each view.
+   - Playwright, both browsers, on `examples/course/` and the large course, from the keyboard and by pointer: the home (choose a paper, Start, Start part N, Continue, Start over, Review, Take again, a locked paper's reason); moving between papers by the Course button, the paper list, a square, `P`, a fragment and Back; the materials on a paper and on the home; a timed paper running while away; `level` unlocking to the last paper; a phone at 390 × 844 (expand, the map below the bar with Back); the large course's columns scrolling and names cut; axe on the home, the open list and the map, light and dark.
+   - Screenshots in `docs/screens/9b/` matching the boards named above (light and dark; 1280 × 940 and 390 × 844), for the owner to compare.
+9. **Goldens.** `npm run golden:update`; every changed golden listed and explained. Single-quiz pages may change only in the runtime script, the style and their CSP hashes (compare them with the runtime and the hashes set aside, as 9a's review did); `bundle` goldens change with the page.
+
+### Done when
+
+- `npm run build`, then `npm run check` as one command, nothing else running, passes; each part's counts and times and the budgets reported (the page runtime under 64 KB gzipped).
+- No golden changes except those listed and explained; a few commits, explicit paths, committed as each task ends; the model's `Co-Authored-By` line; no push, no tag.
+
+### Report
+
+What was done per task; anything done differently and why (where the build differs from the boards, and why); the changed goldens; the counts and times and the budgets; the screenshots' paths; the commits; any new gap from G29 with a recommendation.
+
+## Slices 9c and 9d (outline)
 
 Each is briefed after the review of the one before it.
 
-- **9b, the page (Opus).**
-  - Moving between papers as G8 decides, built to the boards drawn from the chosen mockup.
-  - The course's home (Home 1): each paper's progress, time left and score.
-  - One Materials panel for the bundle, on every paper and on the home (G19).
-  - `level` and its unlocking (G9), with locked papers greyed and what unlocks them.
-  - The clocks of G4.
-  - Playwright in both browsers for every path, from the keyboard and by pointer; axe.
 - **9c, the `exam` sitting (Opus).**
   - The sitting's clock (G5): Start on the list, the top bar's clock, the timed-out submit of every paper, resume after a reload, Focus mode.
   - One Submit and its dialog (G6).
