@@ -113,6 +113,8 @@ Open. Each one has a recommendation; the owner decides. New gaps are added from 
   - **B**, a paper switcher in the top bar: a pop-up naming the papers, with each one's state.
   - **C**, the proposal's permanent left bar.
 
+  The course's home itself is drawn three ways beside the first draft, each in the language of a screen the page already has: Home 1 the start screen, Home 2 the results card, Home 3 the map (row "Bundle: the course's home, three options").
+
   **Recommendation: A with B's switcher.** The list is the home screen: it holds the progress and score of every paper, the locks, the sitting's Start and the overall result. The top bar's paper name opens the switcher, for moving straight from paper to paper, which matters most under `exam`. C costs a third column at 1280 px and has no place on a phone.
 - **G9. Unlocking under `level`.** **Recommendation:**
   - `unlock: done` unlocks the next paper when this one is submitted.

@@ -48,6 +48,218 @@
 
         <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
           <sc-if value="{{showList}}" hint-placeholder-val="{{ true }}">
+            <sc-if value="{{homeNew}}" hint-placeholder-val="{{ true }}">
+              <header style="{{homeBar}}">
+                <span style="font-size: 0.9em; color: {{t.muted}}">Course · 4 papers · version <code style="{{codeStyle}}">7c1e</code></span>
+                <span style="flex: 1"></span>
+                <div style="{{sizeGroup}}"><span style="{{sizeCell}}">A−</span><span style="{{sizeMid}}">1×</span><span style="{{sizeCell}}">A+</span></div>
+                <button aria-label="Appearance" style="{{btn}}">
+                  <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.5" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="M9 1.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"></path></svg>
+                  <sc-if value="{{wide}}" hint-placeholder-val="{{ true }}">Appearance</sc-if>
+                </button>
+              </header>
+            </sc-if>
+
+            <sc-if value="{{home1}}" hint-placeholder-val="{{ true }}">
+              <div style="flex: 1; overflow: auto">
+                <div style="{{h1Wrap}}">
+                  <sc-if value="{{banner.show}}" hint-placeholder-val="{{ true }}">
+                    <div style="{{bannerStyle}}">
+                      <div style="display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 200px">
+                        <b style="font-size: 1.05em">{{banner.title}}</b>
+                        <span style="color: {{t.muted}}; font-size: 0.92em">{{banner.text}}</span>
+                      </div>
+                      <div style="display: flex; gap: 10px; flex-wrap: wrap">
+                        <sc-if value="{{banner.hasSecond}}" hint-placeholder-val="{{ false }}">
+                          <button style="{{btn}}">{{banner.second}}</button>
+                        </sc-if>
+                        <button onClick="{{banner.go}}" style="{{primaryBtn}}">{{banner.action}}</button>
+                      </div>
+                    </div>
+                  </sc-if>
+                  <div style="display: flex; flex-direction: column; gap: 8px">
+                    <h1 style="margin: 0; font-size: {{bigTitle}}; line-height: 1.2">Diagnostic Technology, course 1</h1>
+                    <p style="margin: 0; font-size: 1.05em; color: {{t.muted}}; max-width: 62ch">Four papers on the imaging methods of the first term, from ultrasound to nuclear imaging.</p>
+                  </div>
+                  <div style="{{tileGrid}}">
+                    <sc-for list="{{tiles}}" as="tl" hint-placeholder-count="4">
+                      <div style="{{tileStyle}}">
+                        <span style="{{tileLabel}}">
+                          <sc-if value="{{tl.iPapers}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M8 8h8M8 12h8M8 16h5"></path></svg></sc-if>
+                          <sc-if value="{{tl.iQuestions}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"></path></svg></sc-if>
+                          <sc-if value="{{tl.iPoints}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"></path></svg></sc-if>
+                          <sc-if value="{{tl.iClock}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2 2M9 2h6"></path></svg></sc-if>
+                          <sc-if value="{{tl.iLock}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></sc-if>
+                          {{tl.label}}
+                        </span>
+                        <span style="font-size: 1.6em; font-weight: 700; font-variant-numeric: tabular-nums">{{tl.value}}</span>
+                      </div>
+                    </sc-for>
+                  </div>
+                  <div style="display: flex; flex-direction: column; gap: 10px">
+                    <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+                      <h2 style="margin: 0; font-size: 1.1em">Papers</h2>
+                      <span style="font-size: 0.88em; color: {{t.muted}}">{{papersCaption}}</span>
+                    </div>
+                    <sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+                      <button onClick="{{r.go}}" disabled="{{r.locked}}" style="{{r.row1Style}}">
+                        <sc-if value="{{r.done}}" hint-placeholder-val="{{ false }}">
+                          <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true" style="flex: none"><circle cx="13" cy="13" r="12" fill="{{t.ok}}"></circle><path d="M8 13.5l3.2 3.2L18 10" fill="none" stroke="{{t.card}}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                        </sc-if>
+                        <sc-if value="{{r.open}}" hint-placeholder-val="{{ false }}">
+                          <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true" style="flex: none"><circle cx="13" cy="13" r="10.5" fill="none" stroke="{{t.line}}" stroke-width="3"></circle><circle cx="13" cy="13" r="10.5" fill="none" stroke="{{t.accent}}" stroke-width="3" stroke-dasharray="{{r.dash}}" transform="rotate(-90 13 13)" stroke-linecap="round"></circle></svg>
+                        </sc-if>
+                        <sc-if value="{{r.fresh}}" hint-placeholder-val="{{ true }}">
+                          <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true" style="flex: none"><circle cx="13" cy="13" r="10.5" fill="none" stroke="{{t.lineStrong}}" stroke-width="2"></circle></svg>
+                        </sc-if>
+                        <sc-if value="{{r.locked}}" hint-placeholder-val="{{ false }}">
+                          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="{{t.muted}}" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+                        </sc-if>
+                        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                          <span style="{{r.titleStyle}}; font-size: 1.05em">Paper {{r.n}} · {{r.title}}</span>
+                          <span style="font-size: 0.9em; color: {{t.muted}}">{{r.meta1}}</span>
+                          <sc-if value="{{phone}}" hint-placeholder-val="{{ false }}">
+                            <span style="{{r.rightStyle}}">{{r.right}}</span>
+                          </sc-if>
+                        </span>
+                        <sc-if value="{{wide}}" hint-placeholder-val="{{ true }}">
+                          <span style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right">
+                            <span style="{{r.rightStyle}}">{{r.right}}</span>
+                            <span style="font-size: 0.85em; color: {{t.muted}}">{{r.right2}}</span>
+                          </span>
+                        </sc-if>
+                      </button>
+                    </sc-for>
+                  </div>
+                  <div style="display: flex; flex-direction: column; gap: 10px">
+                    <h2 style="margin: 0; font-size: 1.1em">Rules for this course</h2>
+                    <div style="{{rulesStyle}}">
+                      <sc-for list="{{rules}}" as="ru" hint-placeholder-count="3">
+                        <div style="{{ru.style}}">
+                          <b style="color: {{t.accent}}">{{ru.title}}</b>
+                          <span style="color: {{t.text}}; font-size: 0.95em">{{ru.text}}</span>
+                        </div>
+                      </sc-for>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{home2}}" hint-placeholder-val="{{ false }}">
+              <div style="flex: 1; overflow: auto">
+                <div style="{{h2Wrap}}">
+                  <div style="display: flex; flex-direction: column; gap: 6px">
+                    <h1 style="margin: 0; font-size: {{bigTitle}}; line-height: 1.2">Diagnostic Technology, course 1</h1>
+                    <span style="color: {{t.muted}}">{{modeChip}} · {{modeText}}</span>
+                  </div>
+                  <div style="{{scoreCard}}">
+                    <div style="{{scoreTop}}">
+                      <div style="display: flex; flex-direction: column; gap: 10px; flex: 0 1 280px; min-width: min(260px, 100%)">
+                        <span style="{{labelStyle}}">{{card.label}}</span>
+                        <span style="font-size: 2.6em; font-weight: 700; font-style: italic; line-height: 1.05; font-variant-numeric: tabular-nums">{{card.big}}</span>
+                        <div style="{{factBox}}">
+                          <sc-for list="{{card.facts}}" as="f" hint-placeholder-count="2">
+                            <div style="{{f.style}}"><span style="{{labelStyle}}">{{f.k}}</span><b style="font-variant-numeric: tabular-nums">{{f.v}}</b></div>
+                          </sc-for>
+                        </div>
+                        <sc-if value="{{card.hasGoal}}" hint-placeholder-val="{{ false }}">
+                          <span style="{{goalPill}}">→ {{card.goal}}</span>
+                        </sc-if>
+                      </div>
+                      <sc-if value="{{wide}}" hint-placeholder-val="{{ true }}">
+                        <span style="width: 1px; align-self: stretch; background: {{t.line}}"></span>
+                      </sc-if>
+                      <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+                        <span style="{{labelStyle}}">By paper</span>
+                        <sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+                          <button onClick="{{r.go}}" disabled="{{r.locked}}" style="{{r.row2Style}}">
+                            <span style="{{r.titleStyle}}; flex: 1 1 150px; min-width: 0">{{r.n}} · {{r.title}}</span>
+                            <span style="display: flex; width: {{barW}}; height: 8px; border-radius: 4px; overflow: hidden; background: {{t.sunken}}; flex: none">
+                              <span style="{{r.segOk}}"></span><span style="{{r.segBad}}"></span><span style="{{r.segAns}}"></span>
+                            </span>
+                            <span style="min-width: 64px; text-align: right; font-variant-numeric: tabular-nums; color: {{t.muted}}">{{r.frac}}</span>
+                            <b style="min-width: 54px; text-align: right; font-variant-numeric: tabular-nums">{{r.tail}}</b>
+                          </button>
+                        </sc-for>
+                        <span style="font-size: 0.85em; color: {{t.muted}}">{{legend2}}</span>
+                      </div>
+                    </div>
+                    <sc-if value="{{card.hasNote}}" hint-placeholder-val="{{ false }}">
+                      <div style="{{noteBox}}">{{card.note}}</div>
+                    </sc-if>
+                    <div style="display: flex; gap: 12px; flex-wrap: wrap">
+                      <button onClick="{{card.go}}" style="{{primaryBtn}}">{{card.action}}</button>
+                      <sc-if value="{{card.hasSecond}}" hint-placeholder-val="{{ false }}">
+                        <button style="{{btn}}">{{card.second}}</button>
+                      </sc-if>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{home3}}" hint-placeholder-val="{{ false }}">
+              <div style="flex: 1; overflow: auto">
+                <div style="{{h3Wrap}}">
+                  <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 20px">
+                    <div style="display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 240px">
+                      <h1 style="margin: 0; font-size: {{bigTitle}}; line-height: 1.2">Diagnostic Technology, course 1</h1>
+                      <span style="color: {{t.muted}}">{{modeChip}} · {{modeText}}</span>
+                    </div>
+                    <sc-if value="{{sittingLive}}" hint-placeholder-val="{{ false }}">
+                      <div style="display: flex; align-items: center; gap: 14px">
+                        <span><span style="color: {{t.muted}}">Sitting </span><b style="font-size: 1.3em; font-variant-numeric: tabular-nums">1:02:14</b><span style="color: {{t.muted}}"> left</span></span>
+                        <button style="{{primaryBtn}}">Submit all</button>
+                      </div>
+                    </sc-if>
+                  </div>
+                  <div style="{{cardGrid}}">
+                    <sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+                      <div style="{{r.card3Style}}">
+                        <div style="display: flex; align-items: center; gap: 12px">
+                          <sc-if value="{{r.done}}" hint-placeholder-val="{{ false }}">
+                            <svg width="28" height="28" viewBox="0 0 26 26" aria-hidden="true" style="flex: none"><circle cx="13" cy="13" r="12" fill="{{t.accent}}"></circle><path d="M8 13.5l3.2 3.2L18 10" fill="none" stroke="{{t.card}}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                          </sc-if>
+                          <sc-if value="{{r.open}}" hint-placeholder-val="{{ false }}">
+                            <svg width="28" height="28" viewBox="0 0 26 26" aria-hidden="true" style="flex: none"><circle cx="13" cy="13" r="10.5" fill="none" stroke="{{t.line}}" stroke-width="3"></circle><circle cx="13" cy="13" r="10.5" fill="none" stroke="{{t.accent}}" stroke-width="3" stroke-dasharray="{{r.dash}}" transform="rotate(-90 13 13)" stroke-linecap="round"></circle></svg>
+                          </sc-if>
+                          <sc-if value="{{r.fresh}}" hint-placeholder-val="{{ true }}">
+                            <svg width="28" height="28" viewBox="0 0 26 26" aria-hidden="true" style="flex: none"><circle cx="13" cy="13" r="10.5" fill="none" stroke="{{t.lineStrong}}" stroke-width="2"></circle></svg>
+                          </sc-if>
+                          <sc-if value="{{r.locked}}" hint-placeholder-val="{{ false }}">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="{{t.muted}}" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+                          </sc-if>
+                          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+                            <b style="{{r.titleStyle}}">Paper {{r.n}} · {{r.title}}</b>
+                            <span style="font-size: 0.88em; color: {{t.muted}}">{{r.sub3}}</span>
+                          </span>
+                          <b style="font-variant-numeric: tabular-nums">{{r.tail}}</b>
+                        </div>
+                        <div style="display: flex; flex-wrap: wrap; gap: 6px">
+                          <sc-for list="{{r.sq}}" as="s" hint-placeholder-count="12">
+                            <span style="{{s.style}}">{{s.n}}<span style="{{s.markStyle}}">{{s.mark}}</span></span>
+                          </sc-for>
+                        </div>
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+                          <span style="font-size: 0.86em; color: {{t.muted}}">{{r.foot}}</span>
+                          <sc-if value="{{r.showAction}}" hint-placeholder-val="{{ true }}">
+                            <button onClick="{{r.go}}" style="{{r.action3Style}}">{{r.action3}}</button>
+                          </sc-if>
+                        </div>
+                      </div>
+                    </sc-for>
+                  </div>
+                  <div style="display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 0.85em; color: {{t.muted}}">
+                    <sc-for list="{{legend3}}" as="lg" hint-placeholder-count="4">
+                      <span style="display: inline-flex; align-items: center; gap: 6px"><span style="{{lg.style}}"></span>{{lg.text}}</span>
+                    </sc-for>
+                  </div>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{homeFirst}}" hint-placeholder-val="{{ false }}">
             <div style="flex: 1; overflow: auto">
               <div style="{{courseStyle}}">
                 <div style="display: flex; flex-direction: column; gap: 4px">
@@ -106,6 +318,7 @@
                 </div>
               </div>
             </div>
+            </sc-if>
           </sc-if>
 
           <sc-if value="{{showPaper}}" hint-placeholder-val="{{ false }}">
@@ -225,14 +438,14 @@
         </sc-if>
       </div>
     </x-dc>
-    <script type="text/x-dc" data-dc-script data-props='{"option":{"editor":"enum","options":["A","B","C","AB"],"default":"AB"},"mode":{"editor":"enum","options":["free","level","exam"],"default":"free"},"moment":{"editor":"enum","options":["mid","end"],"default":"mid"},"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"font":{"editor":"enum","options":["system","sans","serif","readable"],"default":"system"},"phone":{"editor":"enum","options":["no","yes"],"default":"no"},"screen":{"editor":"enum","options":["list","paper"],"default":"list"},"switcherOpen":{"editor":"enum","options":["no","yes"],"default":"no"},"$preview":{"width":1280,"height":940}}'>
+    <script type="text/x-dc" data-dc-script data-props='{"option":{"editor":"enum","options":["A","B","C","AB"],"default":"AB"},"mode":{"editor":"enum","options":["free","level","exam"],"default":"free"},"moment":{"editor":"enum","options":["mid","end"],"default":"mid"},"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"font":{"editor":"enum","options":["system","sans","serif","readable"],"default":"system"},"phone":{"editor":"enum","options":["no","yes"],"default":"no"},"screen":{"editor":"enum","options":["list","paper"],"default":"list"},"switcherOpen":{"editor":"enum","options":["no","yes"],"default":"no"},"home":{"editor":"enum","options":["first","1","2","3"],"default":"first"},"frameHeight":{"editor":"int","default":0,"min":0,"max":3000},"$preview":{"width":1280,"height":940}}'>
       class Component extends DCLogic {
         renderVals() {
           var self = this;
           var s = this.state || {};
           var T = {
-            light: { bg: "#eceae5", surface: "#f4f3ef", card: "#fcfcfa", sunken: "#e4e2dc", line: "#d6d4cd", lineStrong: "#8c8b83", text: "#2a2b31", muted: "#55554f", accent: "#46608a", onAccent: "#fcfcfa", ok: "#3d6946", shadow: "0 1px 2px rgba(40,38,30,0.06), 0 2px 8px rgba(40,38,30,0.04)", okWash: "#e3ebe2", infoWash: "#e2e8f0", scrim: "rgba(20,20,24,0.4)", pop: "0 8px 28px rgba(0,0,0,0.18)" },
-            dark: { bg: "#1b1d22", surface: "#262a31", card: "#2c3038", sunken: "#15171b", line: "#464c57", lineStrong: "#7b8394", text: "#d9dce2", muted: "#a9afba", accent: "#8fa8d4", onAccent: "#15171b", ok: "#92b99a", shadow: "0 1px 3px rgba(0,0,0,0.35)", okWash: "#2a3a30", infoWash: "#243042", scrim: "rgba(0,0,0,0.55)", pop: "0 8px 28px rgba(0,0,0,0.5)" }
+            light: { bg: "#eceae5", surface: "#f4f3ef", card: "#fcfcfa", sunken: "#e4e2dc", line: "#d6d4cd", lineStrong: "#8c8b83", text: "#2a2b31", muted: "#55554f", accent: "#46608a", onAccent: "#fcfcfa", ok: "#3d6946", shadow: "0 1px 2px rgba(40,38,30,0.06), 0 2px 8px rgba(40,38,30,0.04)", okWash: "#e3ebe2", infoWash: "#e2e8f0", bad: "#963f3e", badWash: "#f2e3e1", warn: "#725b1c", scrim: "rgba(20,20,24,0.4)", pop: "0 8px 28px rgba(0,0,0,0.18)" },
+            dark: { bg: "#1b1d22", surface: "#262a31", card: "#2c3038", sunken: "#15171b", line: "#464c57", lineStrong: "#7b8394", text: "#d9dce2", muted: "#a9afba", accent: "#8fa8d4", onAccent: "#15171b", ok: "#92b99a", shadow: "0 1px 3px rgba(0,0,0,0.35)", okWash: "#2a3a30", infoWash: "#243042", bad: "#d08a88", badWash: "#3d2b2d", warn: "#cfb277", scrim: "rgba(0,0,0,0.55)", pop: "0 8px 28px rgba(0,0,0,0.5)" }
           };
           var F = {
             system: "'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', sans-serif",
@@ -352,13 +565,131 @@
             return { text: c, on: on, style: "display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 8px; background: " + t.surface + "; border: " + (on ? "2px solid " + t.accent : "1px solid " + t.line) };
           });
 
-          var W = phone ? 390 : 1280, H = phone ? 844 : 940;
+          var W = phone ? 390 : 1280, H = this.props.frameHeight ? Number(this.props.frameHeight) : phone ? 844 : 940;
           var showLeft = option === "C" && (!phone || pop);
           var drawer = option === "C" && phone;
           var showPop = pop && (option === "B" || option === "AB");
           var MODE = { free: ["Any order", "Each paper has its own clock and its own Submit"], level: ["In turn", "80% on a paper unlocks the next"], exam: ["Exam sitting", "One clock for all four papers, 1:30:00 · one Submit ends the sitting"] };
 
-          return {
+          var home = this.props.home || "first";
+          var RING = 2 * Math.PI * 10.5;
+          var lowest = null;
+          PAPERS.forEach(function (p) { var st = states[p.id]; if (st.st === "done" && (lowest === null || st.earned / p.pts < states[lowest.id].earned / lowest.pts)) lowest = p; });
+          var sqBase = "position: relative; width: 30px; height: 30px; box-sizing: border-box; display: grid; place-items: center; border-radius: 6px; font-size: 0.78em; font-variant-numeric: tabular-nums; ";
+          var SQ = {
+            ok: sqBase + "border: 1.5px solid " + t.ok + "; background: " + t.okWash,
+            bad: sqBase + "border: 1.5px solid " + t.bad + "; background: " + t.badWash,
+            ans: sqBase + "border: 1.5px solid " + t.accent + "; background: " + t.accent + "; color: " + t.onAccent,
+            empty: sqBase + "border: 1.5px solid " + t.line + "; background: " + t.card,
+            lock: sqBase + "border: 1.5px dashed " + t.line + "; background: transparent; color: " + t.muted,
+            current: sqBase + "border: 2.5px solid " + t.text + "; background: " + t.card + "; font-weight: 700"
+          };
+          var markStyle = function (c) { return "position: absolute; top: -3px; right: 2px; font-size: 0.85em; color: " + c; };
+          var mins = 0; PAPERS.forEach(function (p) { mins += p.min; });
+          rows.forEach(function (r, i) {
+            var p = PAPERS[i], st = states[p.id];
+            var open = st.st === "open" || (st.st === "new" && started[p.id]);
+            var fresh = st.st === "new" && !started[p.id];
+            var a = st.ans || 0;
+            var c = r.done ? Math.round((p.q * st.earned) / p.pts) : 0;
+            r.n = i + 1; r.open = open; r.fresh = fresh;
+            r.dash = (RING * (a / p.q)).toFixed(1) + " " + RING.toFixed(1);
+            r.meta1 = p.q + " questions · " + p.pts + " points";
+            if (r.done) { r.right = st.earned + " / " + p.pts + " · " + pct(st.earned, p.pts); r.right2 = "Submitted"; }
+            else if (r.locked) { r.right = "Locked"; r.right2 = st.why; }
+            else if (open) { r.right = a + " of " + p.q + " answered"; r.right2 = mode === "exam" ? "on the sitting's clock" : (st.left ? st.left + " left on its clock" : "untimed"); }
+            else { r.right = mode === "exam" ? "Not started" : p.min + " min"; r.right2 = mode === "exam" ? "" : "Not started"; }
+            r.rightStyle = "font-variant-numeric: tabular-nums; font-weight: 600; color: " + (r.done ? t.ok : r.locked ? t.muted : t.text);
+            r.row1Style = "font: inherit; color: " + t.text + "; text-align: left; width: 100%; display: flex; align-items: center; gap: 14px; padding: " + (phone ? "12px 14px" : "14px 18px") + "; border-radius: 10px; box-sizing: border-box; border: " + (open && p.id === "xr" ? "2px solid " + t.accent : "1px solid " + t.line) + "; background: " + (r.locked ? t.surface : t.card) + "; cursor: " + (r.locked ? "default" : "pointer");
+            r.row2Style = "font: inherit; color: " + t.text + "; background: none; border: 0; padding: 2px 0; width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; text-align: left; cursor: " + (r.locked ? "default" : "pointer");
+            var seg = function (n, col) { return "display: block; height: 100%; width: " + ((100 * n) / p.q).toFixed(1) + "%; background: " + col; };
+            r.segOk = seg(c, t.ok); r.segBad = seg(r.done ? p.q - c : 0, t.bad); r.segAns = seg(r.done ? 0 : a, t.accent);
+            r.frac = r.done ? st.earned + " / " + p.pts : r.locked ? "" : a + " / " + p.q;
+            r.tail = r.done ? pct(st.earned, p.pts) : r.locked ? "Locked" : open ? (st.left || (mode === "exam" ? "open" : "")) : "—";
+            r.sub3 = r.done ? "Submitted · " + st.earned + " of " + p.pts + " points" : r.locked ? st.why : open ? a + " of " + p.q + " answered" + (st.left ? " · " + st.left + " left" : "") : "Not started" + (mode === "exam" ? "" : " · " + p.min + " min");
+            r.foot = r.done ? "Review and Retry missed open in the paper" : r.locked ? "" : open ? "Question " + Math.min(a + 1, p.q) + " is next" : p.q + " questions · " + p.pts + " points";
+            r.action3 = r.done ? "Review" : open ? "Continue" : "Start";
+            r.action3Style = (open ? primaryBtn : btn) + "; min-height: 38px; padding: 0 14px";
+            r.card3Style = "display: flex; flex-direction: column; gap: 12px; padding: 16px 18px; border-radius: 12px; box-sizing: border-box; background: " + (r.locked ? t.surface : t.card) + "; border: " + (open && p.id === "xr" ? "2px solid " + t.accent : "1px solid " + t.line) + "; box-shadow: " + (r.locked ? "none" : t.shadow);
+            var sq = [];
+            for (var k = 0; k < p.q; k++) {
+              var kind, mark = "", mc = t.text;
+              if (r.locked) kind = "lock";
+              else if (r.done) { if ((k * 7) % p.q < p.q - c) { kind = "bad"; mark = "×"; mc = t.bad; } else { kind = "ok"; mark = "✓"; mc = t.ok; } }
+              else if (k < a) kind = "ans";
+              else if (open && k === a && p.id === paperId) kind = "current";
+              else kind = "empty";
+              sq.push({ n: String(k + 1), style: SQ[kind], mark: mark, markStyle: markStyle(mc) });
+            }
+            r.sq = sq;
+          });
+          var live = mode === "exam" && moment === "mid";
+          var banner;
+          if (live) banner = { show: true, title: "The sitting is running", text: "1:02:14 left of 1:30:00 · " + ans + " of " + qs + " answered across 4 papers", hasSecond: true, second: "Submit all", action: "Continue", go: go("xr") };
+          else if (moment === "mid") banner = { show: true, title: "X-ray and CT is open", text: "6 of 15 answered · 12:40 left on its clock", hasSecond: false, second: "", action: "Continue", go: go("xr") };
+          else if (mode === "exam") banner = { show: true, title: "The sitting is over", text: earned + " of " + pts + " points, " + pct(earned, pts) + " overall", hasSecond: false, second: "", action: "Download results", go: function () {} };
+          else banner = { show: true, title: "Every paper is submitted", text: earned + " of " + pts + " points, " + pct(earned, pts) + " · take any paper again to raise its score", hasSecond: false, second: "", action: "Retry " + (lowest ? lowest.title : ""), go: go(lowest ? lowest.id : "us") };
+          var tiles = [
+            { label: "Papers", value: "4", iPapers: true },
+            { label: "Questions", value: String(qs), iQuestions: true },
+            { label: "Points", value: String(pts || 62), iPoints: true },
+            mode === "exam" ? { label: "Time limit", value: "90 min", iClock: true } : mode === "level" ? { label: "To unlock", value: "80%", iLock: true } : { label: "Time, in all", value: mins + " min", iClock: true }
+          ];
+          var totalPts = 0; PAPERS.forEach(function (p) { totalPts += p.pts; });
+          tiles[2].value = String(totalPts);
+          var RULES = {
+            free: [["Any order", "Take the papers in the order you like, one at a time or over several days."], ["Each on its own clock", "A timed paper keeps its time running while you are in another."], ["Saved as you go", "In this browser, so you can close the page and come back."]],
+            level: [["In turn", "A paper opens when you score 80% on the one before it."], ["Take it again", "As often as you like; a lower score never locks a paper again."], ["Saved as you go", "In this browser, so you can close the page and come back."]],
+            exam: [["One clock", "90 minutes for all four papers. Spend them as you like."], ["One Submit", "Submit all ends the sitting. Until then every answer can change."], ["When time runs out", "Every paper is submitted as it is."]]
+          };
+          var rules = RULES[mode].map(function (x, i) {
+            return { title: x[0], text: x[1], style: "display: flex; flex-direction: column; gap: 6px; padding: 16px 20px; " + (i === 0 ? "" : phone ? "border-top: 1px solid " + t.line : "border-left: 1px solid " + t.line) };
+          });
+          var answeredSoFar = ans;
+          var card;
+          if (live) card = { label: "Sitting clock", big: "1:02:14", facts: [["Time limit", "1:30:00"], ["Answered", ans + " / " + qs]], hasGoal: false, goal: "", hasNote: true, note: "One clock runs for every paper. Submit all ends the sitting; until then every answer can change.", action: "Continue: X-ray and CT", go: go("xr"), hasSecond: true, second: "Submit all" };
+          else if (moment === "mid") card = { label: "Course progress", big: done + " of 4", facts: [["Points so far", earned + " / " + pts], ["Answered", answeredSoFar + " / " + qs]], hasGoal: mode === "level", goal: "80% on a paper opens the next", hasNote: mode === "level", note: "MRI physics opens at 80% on X-ray and CT; Nuclear imaging opens after it.", action: "Continue: X-ray and CT", go: go("xr"), hasSecond: false, second: "" };
+          else if (mode === "exam") card = { label: "Overall", big: pct(earned, pts), facts: [["Points", earned + " / " + pts], ["Time used", "1:21:40 / 1:30:00"]], hasGoal: false, goal: "", hasNote: false, note: "", action: "Download results", go: function () {}, hasSecond: false, second: "" };
+          else card = { label: "Course", big: pct(earned, pts), facts: [["Points", earned + " / " + pts], ["Papers", "4 of 4 submitted"]], hasGoal: false, goal: "", hasNote: false, note: "", action: "Retry " + (lowest ? lowest.title : ""), go: go(lowest ? lowest.id : "us"), hasSecond: false, second: "" };
+          card.facts = card.facts.map(function (f, i) { return { k: f[0], v: f[1], style: "display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; " + (i ? "border-top: 1px solid " + t.line : "") }; });
+          var lgBase = "display: inline-block; width: 14px; height: 14px; border-radius: 4px; box-sizing: border-box; ";
+          var legend3 = [
+            { text: "right", style: lgBase + "border: 1.5px solid " + t.ok + "; background: " + t.okWash },
+            { text: "wrong", style: lgBase + "border: 1.5px solid " + t.bad + "; background: " + t.badWash },
+            { text: "answered", style: lgBase + "background: " + t.accent },
+            { text: "not answered", style: lgBase + "border: 1.5px solid " + t.line + "; background: " + t.card },
+            { text: "next", style: lgBase + "border: 2.5px solid " + t.text }
+          ];
+          var homeVals = {
+            homeNew: home !== "first", home1: home === "1", home2: home === "2", home3: home === "3", homeFirst: home === "first",
+            homeBar: "display: flex; align-items: center; gap: 10px; background: " + t.card + "; border-bottom: 1px solid " + t.line + "; padding: " + (phone ? "10px 14px" : "12px 28px"),
+            codeStyle: "font-family: ui-monospace, Consolas, monospace; font-size: 0.92em; padding: 1px 6px; border-radius: 4px; background: " + t.sunken,
+            bigTitle: phone ? "1.5em" : "2em",
+            h1Wrap: "max-width: 780px; margin: 0 auto; padding: " + (phone ? "20px 14px 32px" : "36px 0 48px") + "; display: flex; flex-direction: column; gap: 24px",
+            h2Wrap: "max-width: 940px; margin: 0 auto; padding: " + (phone ? "20px 14px 32px" : "36px 28px 48px") + "; display: flex; flex-direction: column; gap: 22px",
+            h3Wrap: "max-width: 1040px; margin: 0 auto; padding: " + (phone ? "20px 14px 32px" : "32px 28px 48px") + "; display: flex; flex-direction: column; gap: 20px",
+            banner: banner,
+            bannerStyle: "display: flex; flex-wrap: wrap; gap: 14px 20px; align-items: center; background: " + t.infoWash + "; border: 2px solid " + t.accent + "; border-radius: 12px; padding: 16px 20px",
+            tileGrid: "display: grid; grid-template-columns: repeat(" + (phone ? 2 : 4) + ", minmax(0, 1fr)); gap: 12px",
+            tileStyle: "display: flex; flex-direction: column; gap: 6px; background: " + t.card + "; border: 1px solid " + t.line + "; border-radius: 10px; padding: 14px 16px; box-shadow: " + t.shadow,
+            tileLabel: labelStyle + "; display: inline-flex; align-items: center; gap: 6px",
+            tiles: tiles,
+            papersCaption: mode === "exam" ? "One sitting · move freely" : mode === "level" ? "In turn · 80% opens the next" : "Any order",
+            rulesStyle: "display: grid; grid-template-columns: repeat(" + (phone ? 1 : 3) + ", minmax(0, 1fr)); background: " + t.infoWash + "; border: 2px solid " + t.accent + "; border-radius: 12px; overflow: hidden",
+            rules: rules,
+            scoreCard: "display: flex; flex-direction: column; gap: 18px; background: " + t.card + "; border: 2px solid " + t.lineStrong + "; border-radius: 12px; padding: " + (phone ? "16px" : "22px 26px"),
+            scoreTop: "display: flex; flex-wrap: wrap; gap: 22px 28px; align-items: flex-start",
+            card: card,
+            factBox: "display: flex; flex-direction: column; border: 1px solid " + t.line + "; background: " + t.surface + "; border-radius: 8px; overflow: hidden",
+            goalPill: "display: inline-flex; align-self: flex-start; padding: 4px 12px; border-radius: 999px; border: 1.5px solid " + t.warn + "; color: " + t.warn + "; font-weight: 600; font-style: italic; font-size: 0.9em",
+            noteBox: "background: " + t.infoWash + "; border: 1px solid " + t.accent + "; border-radius: 8px; padding: 10px 14px; font-size: 0.92em",
+            barW: phone ? "96px" : "150px",
+            legend2: "Bars: green right, red wrong, blue answered and not yet scored.",
+            cardGrid: "display: grid; grid-template-columns: repeat(" + (phone ? 1 : 2) + ", minmax(0, 1fr)); gap: 16px",
+            legend3: legend3
+          };
+
+          var out = {
             t: t, phone: phone, wide: !phone,
             rootStyle: "position: relative; width: " + W + "px; height: " + H + "px; overflow: hidden; display: flex; background: " + t.bg + "; color: " + t.text + "; font-family: " + font + "; font-size: 15px; line-height: 1.45",
             showLeft: showLeft, drawer: drawer,
@@ -409,6 +740,8 @@
             toList: function () { self.setState({ view: "list", pop: false }); },
             startPaper: function () { var n = {}; for (var k in started) n[k] = started[k]; n[paper.id] = true; self.setState({ started: n }); }
           };
+          for (var hk in homeVals) out[hk] = homeVals[hk];
+          return out;
         }
       }
     </script>

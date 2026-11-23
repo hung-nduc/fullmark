@@ -622,6 +622,54 @@
    "h": 940,
    "is_interactive": true,
    "title": "Option C, the proposal's left bar, exam: a third column beside the map and materials sidebar"
+  },
+  "BundleHome1.dc.html": {
+   "x": 0,
+   "y": 35660,
+   "w": 1280,
+   "h": 1240,
+   "is_interactive": true,
+   "title": "Home 1, the start screen's language: banner, stat tiles, the papers as its part rows, the rules panel (level, mid-way)"
+  },
+  "BundleHome2.dc.html": {
+   "x": 1360,
+   "y": 35660,
+   "w": 1280,
+   "h": 1240,
+   "is_interactive": true,
+   "title": "Home 2, the results card's language: one card, the course's number and By paper bars (level, mid-way)"
+  },
+  "BundleHome3.dc.html": {
+   "x": 2720,
+   "y": 35660,
+   "w": 1280,
+   "h": 1240,
+   "is_interactive": true,
+   "title": "Home 3, the map's language: a card per paper with its ring and question squares (level, mid-way)"
+  },
+  "BundleHome1Phone.dc.html": {
+   "x": 4080,
+   "y": 35660,
+   "w": 390,
+   "h": 1640,
+   "is_interactive": true,
+   "title": "Home 1 on a phone"
+  },
+  "BundleHome2Phone.dc.html": {
+   "x": 4550,
+   "y": 35660,
+   "w": 390,
+   "h": 1640,
+   "is_interactive": true,
+   "title": "Home 2 on a phone"
+  },
+  "BundleHome3Phone.dc.html": {
+   "x": 5020,
+   "y": 35660,
+   "w": 390,
+   "h": 1640,
+   "is_interactive": true,
+   "title": "Home 3 on a phone"
   }
  },
  "createdOnFiles": {
@@ -640,7 +688,8 @@
   "cliLibrary",
   "shelfIndex",
   "rapidView",
-  "bundleView"
+  "bundleView",
+  "bundleHome"
  ],
  "notes": {
   "cliLibrary": {
@@ -705,6 +754,14 @@
    "text": "Bundle: moving between papers (step 9, G8)",
    "kind": "title1",
    "maxW": 4000,
+   "w": 240
+  },
+  "bundleHome": {
+   "x": 0,
+   "y": 35380,
+   "text": "Bundle: the course's home, three options",
+   "kind": "title1",
+   "maxW": 5410,
    "w": 240
   }
  },
@@ -790,7 +847,13 @@
   "BundlePhoneSwitch.dc.html",
   "BundleA.dc.html",
   "BundleB.dc.html",
-  "BundleC.dc.html"
+  "BundleC.dc.html",
+  "BundleHome1.dc.html",
+  "BundleHome2.dc.html",
+  "BundleHome3.dc.html",
+  "BundleHome1Phone.dc.html",
+  "BundleHome2Phone.dc.html",
+  "BundleHome3Phone.dc.html"
  ],
  "pages": [],
  "title": "fullmark themes"
