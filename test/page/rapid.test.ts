@@ -70,7 +70,6 @@ describe("rapid view: the page's data", () => {
     expect(normal.sections[0]?.passageHtml).toContain("A passage for part one.");
   });
 });
-});
 
 describe("rapidKey", () => {
   const press = (key: string, over: Record<string, unknown> = {}) =>
