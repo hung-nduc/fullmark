@@ -16,12 +16,12 @@ As in step 8 ([archive/STEP8.md](archive/STEP8.md), Handoff): the planner writes
 |---|---|---|
 | plan | rewritten (2026-11-23) after the owner's direction: **a bundle must do what separate files cannot** (unlocking, one shared clock, one sitting), and everything ships as **1.4.0**. **G1 to G21 decided** (2026-11-23) and written into the design | this file, [STEP9-GAPS.md](STEP9-GAPS.md) |
 | G8 boards | drawn (2026-11-23) on the Design canvas, from the row "Bundle: moving between papers" down; **G8 decided: Home 1, and A + the hybrid map with segmented rings**; edge cases (a large course) drawn for G20 | `docs/mockup/boards/Bundle*.dc.html` |
-| 9a | briefed from the decisions (below); **waiting on the owner's approval**, then one implementing agent on Sonnet (G16) | |
+| 9a | **approved by the owner (2026-11-23); in progress**: one implementing agent on Sonnet, in its own worktree on a branch built on `main` | |
 | 9b, 9c, 9d | outlined; briefed in turn after each review | |
 
 ### Next
 
-1. **Waiting on the owner:** approving slice 9a's brief (below). Then it goes to one implementing agent on Sonnet, in a worktree on a branch built on `main`.
+1. **In progress:** slice 9a, approved by the owner on 2026-11-23, with one implementing agent on Sonnet in its own worktree. When it reports, the planner reviews it (the check, by hand, every golden) and writes the review at the end of 9a's section.
 2. **Then:** 9a's review; 9b is briefed from G4, G8, G9, G19 to G21 and the BundleHome1 and BundleHybrid boards, for Opus.
 3. **Still waiting on the owner (from step 8):** pushing `main` and the tags `v1.1.0` to `v1.3.0` to GitHub; then the planner reads the CI run for fish's completion and Playwright on Linux.
 
