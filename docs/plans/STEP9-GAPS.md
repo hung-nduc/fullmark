@@ -183,3 +183,29 @@ The course's home itself is drawn three ways beside the first draft, each in the
 **G28. Wording and a key.** **Recommendation:** the planner writes the new interface text in English and Vietnamese into 9b's brief for the owner to check, and `P` opens the paper list, beside `Q` and `M`. (9b)
 
 **Decided by the owner on 2026-11-24, as recommended.**
+
+## From 9b's review (2026-11-24)
+
+**G29. Words used in 9b that the approved table did not have.** "Review" / "Xem lại"; `unlock: done`'s course rule "In turn: a paper opens when you submit the one before it." / "Lần lượt: một đề mở khi bạn đã nộp đề trước."; the status line's "Part n of m, title" / "Phần n trên m, title"; the pending note "points waiting for a grader do not count" / "không tính điểm đang chờ chấm". **Recommendation:** accept as written. (9b)
+
+**Decided by the owner on 2026-11-24, as recommended.**
+
+**G30. The home's fourth tile.** 9b showed "Time" only when a paper is timed, for want of words. **Recommendation:** the design's tile, by mode: under `free` "Time in all" / "Tổng thời gian" (a dash when no paper is timed); under `level` "To unlock" / "Điều kiện mở" with "80%" or "Submit" / "Nộp bài"; under `exam` the existing "Time limit". (9c)
+
+**Decided by the owner on 2026-11-24, as recommended.**
+
+**G31. What unlocks the next paper.** **Recommendation:** only a submit of the whole paper (or of its bank draw); a one-part attempt and Retry missed do not. (9b)
+
+**Decided by the owner on 2026-11-24, as recommended.**
+
+**G32. The runtime at its limit.** 64,784 bytes gzipped of 65,536 after 9b. **Recommendation:** 9c's first task ships only the page's own language catalog in each page, as TECHNICAL_DESIGN.md, section 9 already says. (9c)
+
+**Decided by the owner on 2026-11-24, as recommended.**
+
+**G33. A score's colour on the home.** **Recommendation:** the pass colour only when the paper reaches its `pass_mark` or, under `level`, the share that opens the next paper; otherwise the text colour. (9c)
+
+**Decided by the owner on 2026-11-24, as recommended.**
+
+**G34. The paper list opens in place.** 9b pushes the map down instead of floating the list over it as the boards draw it. **Recommendation:** accept; the list closes on a choice. (9b)
+
+**Decided by the owner on 2026-11-24, as recommended.**
