@@ -15,11 +15,11 @@ As in step 7 ([archive/STEP7.md](archive/STEP7.md), Handoff): the planner writes
 | Slice | State | Commits |
 |---|---|---|
 | plan | written (2026-11-23); G1 to G10 decided (G3 reversed, G10 otherwise) and written into the design; the boards Rapid, RapidInstant and RapidPhone drawn on the Design canvas | this file |
-| 8a | built and reviewed (2026-11-24): everything passes but the page-runtime budget (G13); G11 to G14 wait for the owner, then a fix round | `604e4132` to `c8226949` and the review |
+| 8a | built and reviewed (2026-11-24): everything passed but the page-runtime budget (G13); G11 to G14 decided; the fix round (below) is with the agent | `604e4132` to `c8226949` and the review |
 
 ### Next
 
-1. **Now:** the owner decides G11 to G14 (8a's review); then a fix round by the same agent: G11 to G14, the `quiz grade` test, the phone status line; then `npm run check` whole.
+1. **Now:** 8a's fix round (below), by the same agent; then the planner reviews it and `1.3.0` ships on the owner's yes.
 2. **Waiting on the owner:** pushing `main` and the tags `v1.1.0` to `v1.2.2` (`git -C D:/coding-projects/fullmark push origin main v1.1.0 v1.1.1 v1.2.0 v1.2.1 v1.2.2`); then the planner reads the CI run for fish's completion and Playwright on Linux (step 7, 7b's review).
 3. **Then:** 8a reviewed, `1.3.0` shipped (`main` fast-forwarded, tagged, packed from the worktree, installed).
 
@@ -33,7 +33,7 @@ Step 7's rules hold ([archive/STEP7.md](archive/STEP7.md), "Rules for every slic
 
 ## Gaps
 
-G1 to G10 are decided ([STEP8-GAPS.md](STEP8-GAPS.md)) and written into the design. G3 was reversed on 2026-11-23: Focus mode works in the rapid view. G10 was decided otherwise: the boards **Rapid**, **RapidInstant** and **RapidPhone** on the Design canvas. Step 7's G4 (the styled guide output) stays open until that output is built. Open: G11 to G14 (8a's review, below). New gaps are added here from G15.
+G1 to G10 are decided ([STEP8-GAPS.md](STEP8-GAPS.md)) and written into the design. G3 was reversed on 2026-11-23: Focus mode works in the rapid view. G10 was decided otherwise: the boards **Rapid**, **RapidInstant** and **RapidPhone** on the Design canvas. Step 7's G4 (the styled guide output) stays open until that output is built. G11 to G14 (8a's review) were decided on 2026-11-24 as recommended and written into the design. New gaps are added here from G15.
 
 ## Slices
 
@@ -82,7 +82,7 @@ The agent's report and the planner's review. The machine shut down mid-slice; th
 - **Missed from the brief:** no test that `quiz grade` on the exported results gives the page's score (the Goal's "Done when"). A task in the fix round.
 - **Nits seen on the screenshots:** on a phone the status line wraps inside a segment ("Question 1" / "of 7"); while a pick is not yet committed, the status line already counts it as answered ("1 of 7 answered" on question 1). Both go with G11.
 
-**Gaps (open):**
+**Gaps, decided on 2026-11-24 as recommended ([STEP8-GAPS.md](STEP8-GAPS.md)):**
 
 - **G11. Skip and the committed questions are not saved.** With nothing added to the saved attempt, a skipped question cannot be told from one not yet reached, so Continue after a reload brings it round again; and a pick not yet committed counts as answered (in the status line, and Continue passes over it). This falls short of the design (Continue opens the first question "not yet committed or skipped"). **Recommendation:** keep the rapid view's position (the committed and skipped questions) in the page's saved state beside the attempt, never in `results-v2`; the status line counts committed questions only; a pick never committed is still the learner's answer at Submit, as on the normal page. In the fix round.
 - **G12. `::: passage` never renders on a normal page** (from 1.0.0 on; a bug against QUIZ_SYNTAX.md, section 3). **Recommendation:** fix it in 1.3.0, since the rapid view already renders it: the passage above the section's questions on a normal page, styled as in the rapid view; a passage in an existing example so a golden covers it. Normal pages with a passage change; others change only as the runtime does.
@@ -90,3 +90,17 @@ The agent's report and the planner's review. The machine shut down mid-slice; th
 - **G14. axe flags a choice whose text is only maths** (no accessible name from KaTeX's visual copy); the agent reworded the example's choices and suspects a normal page has it too. **Recommendation:** in the fix round, build a normal page with a maths-only choice and run axe; if it fails, the choice takes its name from KaTeX's MathML text, on both views.
 
 New gaps are added here from G15.
+
+### Fix round (briefed 2026-11-24)
+
+From G11 to G14 as decided ([STEP8-GAPS.md](STEP8-GAPS.md)), now in the design, and the review's two other items. Same rules and version (`1.3.0`).
+
+1. **G11.** The rapid view's committed and skipped questions are kept in the page's saved state beside the attempt (the autosaved envelope; never `results-v2`, never the export). Continue opens the first question neither committed nor skipped; the status line counts committed questions only. Tests: a skip survives a reload; a pick not committed is not counted in the status line, and is still scored at Submit.
+2. **G12.** A section's `::: passage` renders on a normal page, above the section's questions, styled as in the rapid view (one style for both); the rapid-only `passageHtml` becomes the section's, for every page. Add a passage to an existing example (not only `examples/rapid`) so a `build` golden shows it; a Playwright test on a normal page.
+3. **G13.** The runtime budget becomes 64 KB in `test/build/page.test.ts` (the design says so already).
+4. **G14.** Build a normal page with a choice whose text is only maths and run axe on it. Whatever the result, every view gives such a choice (and an ordering item, a matching item, a scale label) an accessible name from KaTeX's MathML text. Report whether a normal page failed before the fix; add an axe test on both views.
+5. **The grade test** the Goal asks for: the rapid example played to the end, its exported results given to `quiz grade`, the score equal to the page's, under `end` and `instant`.
+6. **The phone status line** never breaks inside a segment ("Question 1 of 7" stays whole; segments wrap between each other).
+7. `npm run golden:update` (twice if a library golden reads a fixture), list every changed golden and explain it; then `npm run build` and **`npm run check` as one command**, nothing else running, passing. New screenshots in `docs/screens/8a/` only where the page changed.
+
+Report as before: per task, done differently, goldens, counts and times, budgets, commits, new gaps from G15.
