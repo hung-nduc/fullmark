@@ -21,6 +21,8 @@ Commands:
                                  grader
   build [options] [files...]     check a quiz, then write it as one offline HTML
                                  page
+  bundle                         a bundle: several quizzes in one offline page,
+                                 from a BUNDLE.yaml
   replay [options] <results...>  write an attempt as a page already submitted:
                                  the answers, the explanations and the grades
   guide [options]                print the authoring guide: how a quiz is

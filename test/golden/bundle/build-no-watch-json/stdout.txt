@@ -1,0 +1,1 @@
+{"status":"error","message":"--watch is not for bundles"}

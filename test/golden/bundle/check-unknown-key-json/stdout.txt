@@ -1,0 +1,1 @@
+{"status":"failed","file":"bundle/invalid/unknown-key.yaml","profile":null,"config":[],"errors":1,"warnings":0,"issues":[{"rule":"syntax.unknown-key","level":"error","file":"bundle/invalid/unknown-key.yaml","line":2,"message":"unknown bundle key `mod`","fix":"did you mean `mode`?"}],"ignored":[],"bundle":null}

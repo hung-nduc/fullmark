@@ -1,0 +1,4 @@
+{"status":"ok","file":"course/01-waves.md","profile":"exam","config":[],"errors":0,"warnings":0,"issues":[],"ignored":[]}
+{"status":"ok","file":"course/02-spectra.md","profile":"exam","config":[],"errors":0,"warnings":0,"issues":[],"ignored":[]}
+{"status":"ok","file":"course/03-drill.md","profile":"exam","config":[],"errors":0,"warnings":0,"issues":[],"ignored":[]}
+{"status":"ok","file":"course/free.yaml","profile":null,"config":[],"errors":0,"warnings":0,"issues":[],"ignored":[],"bundle":{"id":"free","title":"Signals, course 1: free","mode":"free","unlock":null,"timeLimit":null,"hash":"60cef35d3317f880e5f729038a74e3022d797305d7b3507f1252c1c85d448224","papers":[{"file":"course/01-waves.md","status":"ok","errors":0,"warnings":0},{"file":"course/02-spectra.md","status":"ok","errors":0,"warnings":0},{"file":"course/03-drill.md","status":"ok","errors":0,"warnings":0}]}}

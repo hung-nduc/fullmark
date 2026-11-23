@@ -1,0 +1,9 @@
+bundle
+build
+bundle/valid/level.yaml
+-o
+out/course.html
+--built-at
+2026-11-23T10:00:00+07:00
+--ui-lang
+vi

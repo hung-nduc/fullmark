@@ -1,0 +1,1 @@
+{"status":"failed","output":null,"bytes":null,"errors":[{"rule":"bundle.mixed-look","level":"error","file":"bundle/invalid/mixed-look.yaml","line":4,"message":"bundle/papers/look-locked.md has look locked, but bundle/papers/a.md has look free: the page has one look","fix":"give every paper the same `look`"}],"warnings":[]}

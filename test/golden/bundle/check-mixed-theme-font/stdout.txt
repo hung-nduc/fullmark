@@ -1,0 +1,8 @@
+bundle/papers/a.md: profile default (built-in) from the default; config: none
+bundle/papers/a.md: 0 errors, 0 warnings
+bundle/papers/font-serif.md: profile default (built-in) from the default; config: none
+bundle/papers/font-serif.md: 0 errors, 0 warnings
+bundle/invalid/mixed-theme-font.yaml: bundle mixed-theme-font: mode free, 2 papers
+bundle/invalid/mixed-theme-font.yaml:4: error bundle.mixed-theme: bundle/papers/font-serif.md differs from bundle/papers/a.md in font serif against system: the page has one theme and one font
+    fix: give every paper the same `theme` and `font` (a paper that sets nothing has the defaults)
+bundle/invalid/mixed-theme-font.yaml: 1 error, 0 warnings

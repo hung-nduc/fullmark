@@ -1,0 +1,8 @@
+bundle/papers/exam-a.md: profile exam (built-in) from the quiz; config: none
+bundle/papers/exam-a.md: 0 errors, 0 warnings
+bundle/papers/exam-timed.md: profile exam (built-in) from the quiz; config: none
+bundle/papers/exam-timed.md: 0 errors, 0 warnings
+bundle/invalid/paper-time.yaml: bundle paper-time: mode exam, 2 papers
+bundle/invalid/paper-time.yaml:5: error bundle.paper-time: bundle/papers/exam-timed.md has its own `time_limit` of 10m, and an exam bundle has one clock for the sitting
+    fix: remove `time_limit` from the paper; the bundle's `time_limit` is the sitting's
+bundle/invalid/paper-time.yaml: 1 error, 0 warnings

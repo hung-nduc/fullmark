@@ -1,0 +1,4 @@
+title: Course
+mode: exam
+time_limit: soon
+papers: [../papers/exam-a.md, ../papers/exam-b.md]

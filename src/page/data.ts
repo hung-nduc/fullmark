@@ -162,12 +162,30 @@ export type PageQuiz = {
 };
 
 /**
+ * A page that holds a bundle (QUIZ_SYNTAX.md, section 11): absent on a single-quiz page, which is byte-identical
+ * without bundles. `id` prefixes the page's storage keys, `hash` goes into every export.
+ */
+export type PageBundle = {
+  id: string;
+  title: string;
+  mode: "free" | "level" | "exam";
+  /** `level` only: `done`, or the percentage of the automatically graded points a submit must score */
+  unlock?: "done" | number;
+  /** `exam` only: the sitting's one clock, in seconds; absent when untimed */
+  timeLimit?: number;
+  /** from the papers' hashes, their order and the mode (`core/bundle/hash`) */
+  hash: string;
+};
+
+/**
  * `focus`: tick the start screen's Focus mode box (`serve --focus`; `build` never sets it). `served`, `section` and
  * `autosave` are set only by `src/serve/`: a page `build` writes never has them, so it holds nothing of a server.
  */
 export type PageData = {
   version: 1;
   quizzes: PageQuiz[];
+  /** the papers are one bundle: absent on a page of one quiz */
+  bundle?: PageBundle;
   focus?: true;
   /** the page is served by `quiz serve` (the Submit dialog says where the answers go; Sent replaces Download results) */
   served?: true;

@@ -1,0 +1,4 @@
+bundle/invalid/unlock-not-level.yaml: bundle
+bundle/invalid/unlock-not-level.yaml:2: error syntax.value: `unlock` is for `mode: level` only
+    fix: remove `unlock`, or set `mode: level`
+bundle/invalid/unlock-not-level.yaml: 1 error, 0 warnings

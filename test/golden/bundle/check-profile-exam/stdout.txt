@@ -1,0 +1,6 @@
+bundle/papers/a.md: profile exam (built-in) from --profile; config: none
+bundle/papers/a.md: 0 errors, 0 warnings
+bundle/papers/b.md: profile exam (built-in) from --profile; config: none
+bundle/papers/b.md: 0 errors, 0 warnings
+bundle/valid/free.yaml: bundle free: mode free, 2 papers
+bundle/valid/free.yaml: 0 errors, 0 warnings

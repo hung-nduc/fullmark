@@ -1,0 +1,6 @@
+title: Course
+papers:
+  - file: ../papers/a.md
+    time: 10m
+  - file: ../papers/b.md
+    time: 10m

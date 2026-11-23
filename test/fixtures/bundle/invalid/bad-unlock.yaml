@@ -1,0 +1,4 @@
+title: Course
+mode: level
+unlock: 120%
+papers: [../papers/a.md, ../papers/b.md]

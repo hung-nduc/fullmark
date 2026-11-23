@@ -1,0 +1,8 @@
+course/01-waves.md: profile exam (built-in) from the quiz; config: none
+course/01-waves.md: 0 errors, 0 warnings
+course/02-spectra.md: profile exam (built-in) from the quiz; config: none
+course/02-spectra.md: 0 errors, 0 warnings
+course/03-drill.md: profile exam (built-in) from the quiz; config: none
+course/03-drill.md: 0 errors, 0 warnings
+course/free.yaml: bundle free: mode free, 3 papers
+course/free.yaml: 0 errors, 0 warnings

@@ -110,7 +110,12 @@ export function RapidView({ state, api, store }: { state: QuizState; api: Api; s
         <div class="fm-rapid-section">
           {owner.title !== null ? <span class="fm-rapid-part">{owner.title}</span> : null}
           {owner.introHtml !== "" ? <Html html={owner.introHtml} class="fm-intro" /> : null}
-          {owner.passageHtml !== undefined ? <Passage html={owner.passageHtml} label={t.passage} /> : null}
+          {owner.passageHtml !== undefined ? (
+            <Passage
+              html={owner.passageHtml}
+              label={store.bundle === null ? t.passage : `${t.passage}: ${state.page.title}`}
+            />
+          ) : null}
         </div>
       ) : null}
       <QuestionCard

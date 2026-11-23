@@ -1,0 +1,8 @@
+bundle/papers/a.md: profile default (built-in) from the default; config: none
+bundle/papers/a.md: 0 errors, 0 warnings
+bundle/papers/exam-a.md: profile exam (built-in) from the quiz; config: none
+bundle/papers/exam-a.md: 0 errors, 0 warnings
+bundle/invalid/mixed-kind.yaml: bundle mixed-kind: mode free, 2 papers
+bundle/invalid/mixed-kind.yaml:4: error bundle.mixed-kind: bundle/papers/exam-a.md is of kind exam, but bundle/papers/a.md is of kind default: the papers of a bundle must be of one kind
+    fix: give every paper the same profile kind (`default` or `exam`)
+bundle/invalid/mixed-kind.yaml: 1 error, 0 warnings

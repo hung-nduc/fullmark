@@ -1,0 +1,8 @@
+bundle/papers/sheet.md: profile default (built-in) from the default; config: none
+bundle/papers/sheet.md: 0 errors, 0 warnings
+bundle/papers/sheet-other.md: profile default (built-in) from the default; config: none
+bundle/papers/sheet-other.md: 0 errors, 0 warnings
+bundle/invalid/mixed-materials-other.yaml: bundle mixed-materials-other: mode free, 2 papers
+bundle/invalid/mixed-materials-other.yaml:4: error bundle.mixed-materials: the materials of bundle/papers/sheet-other.md and bundle/papers/sheet.md differ (bundle/papers/sheet-other.md has the materials "Constants", and bundle/papers/sheet.md has the materials "Formulas"): the bundle has one Materials panel
+    fix: list the shared sheets in every paper, with the same content in the same order, or in none
+bundle/invalid/mixed-materials-other.yaml: 1 error, 0 warnings

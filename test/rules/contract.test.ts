@@ -35,6 +35,16 @@ describe("every rule has a fixture", () => {
     "build.font-not-embedded",
     "build.answer-sheet-empty",
     "materials.empty",
+    // `bundle check` only: judged by test/bundle/rules.test.ts and the fixtures of test/fixtures/bundle/invalid
+    "bundle.mixed-kind",
+    "bundle.mixed-look",
+    "bundle.mixed-theme",
+    "bundle.mixed-lang",
+    "bundle.mixed-materials",
+    "bundle.duplicate-id",
+    "bundle.survey",
+    "bundle.exam-kind",
+    "bundle.paper-time",
     // `check --review` only: judged by test/rules/review.test.ts
     "review.fix",
     "review.drop",

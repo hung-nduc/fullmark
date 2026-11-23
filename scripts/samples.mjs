@@ -50,6 +50,12 @@ const TRY = {
   "paper-chemistry":
     "quiz build --print --answers key on the chemistry example: the Vietnamese paper with \\ce formulas and the skeletal formula, the molar-mass sheet, then the answer key",
   "paper-exam-vi": "the paper with --ui-lang vi: Mã đề, Câu 1., Phiếu trả lời",
+  "course-free":
+    "quiz bundle build, mode free: the three papers of examples/course/ in one page, one after another (moving between papers, the course's list and the unlocking come in the next slices); each paper is taken and exported on its own, and quiz grade grades each file to the score the page showed; the third paper is the rapid drill",
+  "course-level":
+    "quiz bundle build, mode level with unlock: 80%: the same papers; the unlocking is not built yet, so every paper is open",
+  "course-exam":
+    "quiz bundle build, mode exam with a time_limit of 30m: the same papers; the sitting's clock and the one Submit are not built yet",
   "vi-fonts":
     "built with --fonts all: Vietnamese text with stacked diacritics; Appearance > Font offers all four fonts; the Licences button lists their notices",
 };
@@ -230,6 +236,20 @@ for (const s of sources) {
   }
 }
 
+// the sample course (`quiz bundle build`): three papers in one page, once for each mode
+for (const mode of ["free", "level", "exam"]) {
+  const s = { name: `course-${mode}`, file: join("examples", "course", `${mode}.yaml`) };
+  try {
+    execFileSync(process.execPath, [CLI, "bundle", "build", s.file, "-o", join(OUT, `${s.name}.html`)], {
+      stdio: "pipe",
+    });
+    built.push(s);
+  } catch (e) {
+    console.error(`${s.file}: bundle build failed\n${e.stderr?.toString() ?? e}`);
+    process.exitCode = 1;
+  }
+}
+
 // printed papers (`quiz build --print`): the file, the flags and the name
 const papers = [
   {
@@ -328,5 +348,5 @@ ${SERVED.map((s) => `<li><code>${esc(s.command)}</code> <span>${esc(s.try)}</spa
 `,
 );
 console.log(
-  `samples: ${built.length} of ${sources.length + papers.length + replays.length} pages in ${OUT}/ (open ${join(OUT, "index.html")})`,
+  `samples: ${built.length} of ${sources.length + 3 + papers.length + replays.length} pages in ${OUT}/ (open ${join(OUT, "index.html")})`,
 );

@@ -1,0 +1,8 @@
+bundle/papers/a.md: profile default (built-in) from the default; config: none
+bundle/papers/a.md: 0 errors, 0 warnings
+bundle/papers/look-locked.md: profile default (built-in) from the default; config: none
+bundle/papers/look-locked.md: 0 errors, 0 warnings
+bundle/invalid/mixed-look.yaml: bundle mixed-look: mode free, 2 papers
+bundle/invalid/mixed-look.yaml:4: error bundle.mixed-look: bundle/papers/look-locked.md has look locked, but bundle/papers/a.md has look free: the page has one look
+    fix: give every paper the same `look`
+bundle/invalid/mixed-look.yaml: 1 error, 0 warnings

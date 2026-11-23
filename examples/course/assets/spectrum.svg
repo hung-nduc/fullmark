@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="180" viewBox="0 0 360 180">
+  <rect width="360" height="180" fill="#ffffff"/>
+  <line x1="40" y1="150" x2="340" y2="150" stroke="#333" stroke-width="2"/>
+  <line x1="40" y1="150" x2="40" y2="20" stroke="#333" stroke-width="2"/>
+  <line x1="100" y1="150" x2="100" y2="60" stroke="#1d5fa8" stroke-width="6"/>
+  <line x1="220" y1="150" x2="220" y2="100" stroke="#1d5fa8" stroke-width="6"/>
+  <text x="100" y="168" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#333">50</text>
+  <text x="220" y="168" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#333">150</text>
+  <text x="340" y="168" font-family="sans-serif" font-size="12" text-anchor="end" fill="#333">f (Hz)</text>
+  <text x="34" y="30" font-family="sans-serif" font-size="12" text-anchor="end" fill="#333">|X|</text>
+</svg>

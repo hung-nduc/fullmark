@@ -1,0 +1,8 @@
+bundle/papers/exam-a.md: profile exam (built-in) from the quiz; config: none
+bundle/papers/exam-a.md: 0 errors, 0 warnings
+bundle/papers/a.md: profile default (built-in) from the default; config: none
+bundle/papers/a.md: 0 errors, 0 warnings
+bundle/invalid/exam-kind.yaml: bundle exam-kind: mode exam, 2 papers
+bundle/invalid/exam-kind.yaml:5: error bundle.exam-kind: bundle/papers/a.md is not of kind exam, and an exam bundle holds papers of kind exam only: the kind brings `feedback: end`, so no answer shows before the sitting ends
+    fix: give the paper `profile: exam` (or a profile that extends it)
+bundle/invalid/exam-kind.yaml: 1 error, 0 warnings

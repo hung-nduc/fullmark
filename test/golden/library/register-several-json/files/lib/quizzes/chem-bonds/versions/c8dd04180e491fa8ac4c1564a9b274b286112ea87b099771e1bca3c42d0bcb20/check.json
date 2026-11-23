@@ -129,6 +129,51 @@
       }
     },
     {
+      "id": "bundle.duplicate-id",
+      "level": "error",
+      "options": {}
+    },
+    {
+      "id": "bundle.exam-kind",
+      "level": "error",
+      "options": {}
+    },
+    {
+      "id": "bundle.mixed-kind",
+      "level": "error",
+      "options": {}
+    },
+    {
+      "id": "bundle.mixed-lang",
+      "level": "error",
+      "options": {}
+    },
+    {
+      "id": "bundle.mixed-look",
+      "level": "error",
+      "options": {}
+    },
+    {
+      "id": "bundle.mixed-materials",
+      "level": "error",
+      "options": {}
+    },
+    {
+      "id": "bundle.mixed-theme",
+      "level": "error",
+      "options": {}
+    },
+    {
+      "id": "bundle.paper-time",
+      "level": "error",
+      "options": {}
+    },
+    {
+      "id": "bundle.survey",
+      "level": "error",
+      "options": {}
+    },
+    {
       "id": "choice.all-none-above",
       "level": "warning",
       "options": {}

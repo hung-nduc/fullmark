@@ -1,0 +1,4 @@
+bundle
+check
+bundle/invalid/mixed-look.yaml
+--json

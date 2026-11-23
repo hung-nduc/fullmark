@@ -1,0 +1,4 @@
+bundle/invalid/no-title.yaml: bundle
+bundle/invalid/no-title.yaml:1: error syntax.value: `title` is required
+    fix: add a `title:` line
+bundle/invalid/no-title.yaml: 1 error, 0 warnings

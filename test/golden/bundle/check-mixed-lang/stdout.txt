@@ -1,0 +1,8 @@
+bundle/papers/a.md: profile default (built-in) from the default; config: none
+bundle/papers/a.md: 0 errors, 0 warnings
+bundle/papers/lang-vi.md: profile default (built-in) from the default; config: none
+bundle/papers/lang-vi.md: 0 errors, 0 warnings
+bundle/invalid/mixed-lang.yaml: bundle mixed-lang: mode free, 2 papers
+bundle/invalid/mixed-lang.yaml:4: error bundle.mixed-lang: bundle/papers/lang-vi.md has ui_lang vi, but bundle/papers/a.md has ui_lang en: the page has one interface language
+    fix: give every paper the same `ui_lang` (`lang` may differ)
+bundle/invalid/mixed-lang.yaml: 1 error, 0 warnings

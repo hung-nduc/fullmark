@@ -1,0 +1,4 @@
+bundle
+check
+course/exam.yaml
+--json

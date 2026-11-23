@@ -1,0 +1,8 @@
+bundle/papers/a.md: profile default (built-in) from the default; config: none
+bundle/papers/a.md: 0 errors, 0 warnings
+bundle/papers/theme-dark.md: profile default (built-in) from the default; config: none
+bundle/papers/theme-dark.md: 0 errors, 0 warnings
+bundle/invalid/mixed-theme.yaml: bundle mixed-theme: mode free, 2 papers
+bundle/invalid/mixed-theme.yaml:4: error bundle.mixed-theme: bundle/papers/theme-dark.md differs from bundle/papers/a.md in theme dark against auto: the page has one theme and one font
+    fix: give every paper the same `theme` and `font` (a paper that sets nothing has the defaults)
+bundle/invalid/mixed-theme.yaml: 1 error, 0 warnings

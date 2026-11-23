@@ -1,0 +1,3 @@
+bundle
+check
+bundle/invalid/mixed-materials-content.yaml

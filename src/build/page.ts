@@ -16,6 +16,7 @@ import { themeCss } from "../core/themes";
 import { App } from "../page/App";
 import type {
   KeyBlob,
+  PageBundle,
   PageCriterion,
   PageData,
   PageGrades,
@@ -94,6 +95,11 @@ export type PageOptions = {
     plan?: { source: "missed"; questions: string[] };
     changed?: string[];
   };
+  /**
+   * The quizzes are the papers of one bundle (`quiz bundle build`): the page data carries it, and the page's title is the
+   * bundle's. `build/` knows nothing else of bundles: it is given the list of quizzes and this.
+   */
+  bundle?: PageBundle;
   /** turns a registry font file's package path into a `data:` URI; absent: read from the npm package */
   fontData?: (path: string) => string;
 };
@@ -440,6 +446,7 @@ export function buildPage(quizzes: readonly BuildQuiz[], options: PageOptions): 
   const data: PageData = {
     version: 1,
     quizzes: quizzes.map((q) => pageQuizOf(q, undefined, { math: maths?.render, highlight })),
+    ...(options.bundle === undefined ? {} : { bundle: options.bundle }),
     theme: (quizzes[0] as BuildQuiz).quiz.frontMatter.theme,
     look: (quizzes[0] as BuildQuiz).quiz.frontMatter.look,
     font: (quizzes[0] as BuildQuiz).quiz.frontMatter.font,
@@ -519,7 +526,7 @@ export function buildPage(quizzes: readonly BuildQuiz[], options: PageOptions): 
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
     `<meta http-equiv="Content-Security-Policy" content="${escapeAttr(csp)}">`,
     `<meta name="generator" content="${escapeAttr(`fullmark ${options.version}; built ${options.builtAt}`)}">`,
-    `<title>${escapeAttr(first.title)}</title>`,
+    `<title>${escapeAttr(options.bundle?.title ?? first.title)}</title>`,
     // a served page names an empty icon, so the browser never asks the server for /favicon.ico (Firefox logs the
     // refused request as a CSP error); a shared page from a file asks for none
     ...(options.serveModule === undefined ? [] : ['<link rel="icon" href="data:,">']),

@@ -1,0 +1,5 @@
+title: Course
+mode: exam
+papers:
+  - ../papers/exam-a.md
+  - ../papers/exam-timed.md

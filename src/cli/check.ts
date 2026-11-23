@@ -240,6 +240,29 @@ export const issueJson = ({ rule, level, file, line, message, fix }: Issue) => (
   fix: fix ?? null,
 });
 
+/** A file's `--json` object in `check`, and for each paper of `bundle check`. */
+export function outcomeJson(r: FileOutcome): Record<string, unknown> {
+  if (r.status === "error") {
+    return {
+      status: "error",
+      file: r.file,
+      message: r.message,
+      ...(r.configErrors ? { errors: r.configErrors } : {}),
+      ...(r.problems ? { problems: r.problems } : {}),
+    };
+  }
+  return {
+    status: r.status,
+    file: r.file,
+    profile: r.profile,
+    config: r.config,
+    errors: r.errors,
+    warnings: r.warnings,
+    issues: r.issues.map(issueJson),
+    ignored: r.ignored,
+  };
+}
+
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 export function humanIssue(i: Issue, color: boolean): string[] {
@@ -306,32 +329,8 @@ export function runCheck(patterns: readonly string[], opts: CheckOptions, io: Ch
 
   const emit = (r: FileOutcome) => {
     if (opts.json) {
-      if (r.status === "error") {
-        io.out(
-          JSON.stringify({
-            status: "error",
-            file: r.file,
-            message: r.message,
-            ...(r.configErrors ? { errors: r.configErrors } : {}),
-            ...(r.problems ? { problems: r.problems } : {}),
-          }),
-        );
-        for (const line of describeOutcome(r, several, false)) io.err(line);
-      } else {
-        const { header: _header, resolved: _resolved, ...rest } = r;
-        io.out(
-          JSON.stringify({
-            status: rest.status,
-            file: rest.file,
-            profile: rest.profile,
-            config: rest.config,
-            errors: rest.errors,
-            warnings: rest.warnings,
-            issues: rest.issues.map(issueJson),
-            ignored: rest.ignored,
-          }),
-        );
-      }
+      io.out(JSON.stringify(outcomeJson(r)));
+      if (r.status === "error") for (const line of describeOutcome(r, several, false)) io.err(line);
     } else for (const line of describeOutcome(r, several, color)) (r.status === "error" ? io.err : io.out)(line);
   };
 

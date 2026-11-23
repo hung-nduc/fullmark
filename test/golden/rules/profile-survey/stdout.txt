@@ -63,6 +63,15 @@ review.fix                fixed    error    with `check --review`: a question th
 review.drop               fixed    error    with `check --review`: a question the learner marked drop is still in the quiz
 survey.forbidden          fixed    error    in a survey: pass_mark, pick, feedback: instant, view: rapid, partial or graded=
 view.type                 fixed    error    in a `view: rapid` quiz, a question of a type the rapid view does not play: fields, ordering, matching, essay, code or scale
+bundle.mixed-kind         fixed    error    in a bundle, papers of different kinds: default, exam or survey, following extends
+bundle.mixed-look         fixed    error    in a bundle, papers with different look
+bundle.mixed-theme        fixed    error    in a bundle, papers with a different effective theme or font
+bundle.mixed-lang         fixed    error    in a bundle, papers with different ui_lang (lang may differ)
+bundle.mixed-materials    fixed    error    in a bundle, papers whose materials differ: every paper lists the same sheets in the same order, or none does
+bundle.duplicate-id       fixed    error    in a bundle, two papers with the same quiz id
+bundle.survey             fixed    error    a survey in a bundle
+bundle.exam-kind          fixed    error    in an exam bundle, a paper not of kind exam
+bundle.paper-time         fixed    error    in an exam bundle, a paper with its own time_limit
 ignore.invalid            fixed    error    check-ignore without because, or naming a rule that cannot be ignored
 config.ignored            fixed    info     a finding was hidden by check-ignore (shown so that nothing is silently hidden)
 choice.duplicate          quality  warning  two choices of a question say the same thing

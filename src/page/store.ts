@@ -6,7 +6,7 @@ import { type Graded, type GradedQuestion, grade } from "../core/grade";
 import { en, vi } from "../core/i18n";
 import { planFor } from "../core/plan";
 import { type Choice, isChoice, shownTheme, type ThemeName } from "../core/themes";
-import { type KeyBlob, openKey, type PageData, type PageQuiz, type PageReplay } from "./data";
+import { type KeyBlob, openKey, type PageBundle, type PageData, type PageQuiz, type PageReplay } from "./data";
 import { createEvents, type Events } from "./events";
 import { DEFAULT_SIZE, sizeOf, stepSize } from "./look";
 import { currentOf } from "./map";
@@ -28,6 +28,7 @@ import {
   saveText,
   sidebarKey,
   sidebarStart,
+  sittingKey,
 } from "./saved";
 import { drawSeed } from "./seed";
 
@@ -160,6 +161,13 @@ export type Store = {
   look: Look;
   /** `Map<QuizId, Attempt>` (TECHNICAL_DESIGN.md, seam 2), with the rest of each quiz's state beside it */
   quizzes: Map<string, QuizState>;
+  /** the papers are one bundle (`PageData.bundle`); null on a page of one quiz */
+  bundle: PageBundle | null;
+  /**
+   * What a bundle's export carries (`results-v2`'s `bundle`): the bundle's hash and the sitting, minted here if the
+   * page has none yet (a first Start mints it; an attempt kept from before has the stored one). Null outside a bundle.
+   */
+  bundleStamp(): { hash: string; sitting: string } | null;
   dispatch(quizId: string, action: Action): void;
   /** Start: draws a seed and the plan (the whole quiz, or the one `part`). A `Date` stands for `{ now }`. */
   start(quizId: string, options?: StartOptions | Date): void;
@@ -269,6 +277,14 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
     phone: signal(false),
   };
   const first = data.quizzes[0] as PageQuiz;
+  const bundle = data.bundle ?? null;
+  /**
+   * The identity a paper's storage keys are made from (TECHNICAL_DESIGN.md, foundation 2): inside a bundle the quiz id
+   * sits under the bundle's, so the same quiz on its own page and in a bundle never resume each other's attempt. `/`
+   * cannot be in a quiz id, so no single quiz's prefix is a bundle paper's prefix. A single-quiz page's keys do not change.
+   */
+  const keyed = (page: Pick<PageQuiz, "id" | "hash">): Pick<PageQuiz, "id" | "hash"> =>
+    bundle === null ? page : { id: `${bundle.id}/${page.id}`, hash: page.hash };
   const look: Look = (() => {
     const quiz = data.theme ?? "auto";
     const locked = data.look === "locked";
@@ -282,10 +298,10 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
     /** writes the look object with `patch` applied (a null value drops the field); an empty object is removed */
     const write = (patch: Record<string, unknown>): void => {
       if (saver === null) return;
-      const next: Record<string, unknown> = { ...readLook(saver.get(lookKey(first))), ...patch };
+      const next: Record<string, unknown> = { ...readLook(saver.get(lookKey(keyed(first)))), ...patch };
       for (const [k, v] of Object.entries(patch)) if (v === null) delete next[k];
-      if (Object.keys(next).length === 0) saver.remove(lookKey(first));
-      else saver.set(lookKey(first), JSON.stringify(next));
+      if (Object.keys(next).length === 0) saver.remove(lookKey(keyed(first)));
+      else saver.set(lookKey(keyed(first)), JSON.stringify(next));
     };
     const pick = (choice: Choice | null): void => {
       if (locked) return;
@@ -321,7 +337,7 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
       load() {
         if (loaded || saver === null) return;
         loaded = true;
-        const stored = readLook(saver.get(lookKey(first)));
+        const stored = readLook(saver.get(lookKey(keyed(first))));
         size.value = sizeOf(stored.size);
         // under `look: locked` the stored theme is ignored (not deleted); the size is applied
         if (!locked && isChoice(stored.theme)) chosen.value = stored.theme;
@@ -386,6 +402,20 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
       delivery: signal("waiting"),
     });
   }
+  /** a bundle's sitting: an id minted when any paper first starts, kept in the page's storage (`results-v2`'s `bundle`) */
+  let sitting: string | null = null;
+  const sittingOf = (): string | null => {
+    if (bundle === null) return null;
+    if (sitting === null && saver !== null) {
+      const stored = saver.get(sittingKey(bundle.id));
+      if (stored !== null && /^[a-z0-9]{16}$/.test(stored)) sitting = stored;
+    }
+    if (sitting === null) {
+      sitting = `${drawSeed(bytes)}${drawSeed(bytes)}`;
+      saver?.set(sittingKey(bundle.id), sitting);
+    }
+    return sitting;
+  };
   const need = (quizId: string): QuizState => {
     const state = quizzes.get(quizId);
     if (!state) throw new Error(`no quiz "${quizId}" on this page`);
@@ -398,7 +428,7 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
 
   /** where this quiz's attempt is saved: a replay page keeps its own, apart from the page built from the source */
   const attemptKeyOf = (state: QuizState): string =>
-    state.page.replay === undefined ? attemptKey(state.page) : replayAttemptKey(state.page);
+    state.page.replay === undefined ? attemptKey(keyed(state.page)) : replayAttemptKey(keyed(state.page));
 
   const save = (state: QuizState): void => {
     const attempt = state.attempt.value;
@@ -654,6 +684,11 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
     changed: new Set(data.changed ?? []),
     screen,
     quizzes,
+    bundle,
+    bundleStamp() {
+      const id = sittingOf();
+      return bundle === null || id === null ? null : { hash: bundle.hash, sitting: id };
+    },
     dispatch(quizId, action) {
       const state = need(quizId);
       const before = state.attempt.value;
@@ -675,6 +710,7 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
     start(quizId, options = {}) {
       const state = need(quizId);
       if (state.attempt.value.phase !== "start") return;
+      sittingOf();
       state.shelf.value = false;
       const o = options instanceof Date ? { now: options } : options;
       const at = o.now?.getTime() ?? now();
@@ -764,7 +800,7 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
       const state = need(quizId);
       const want = open ?? !state.sidebar.value;
       state.sidebar.value = want;
-      saver?.set(sidebarKey(state.page), want ? "open" : "closed");
+      saver?.set(sidebarKey(keyed(state.page)), want ? "open" : "closed");
     },
     sidebarTarget() {
       for (const state of quizzes.values()) if (state.attempt.value.phase !== "start") return state.page.id;
@@ -773,7 +809,7 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
     restore() {
       const width = deps.width?.() ?? (typeof window === "undefined" ? 0 : window.innerWidth);
       for (const state of quizzes.values()) {
-        state.sidebar.value = sidebarStart(saver?.get(sidebarKey(state.page)) ?? null, width);
+        state.sidebar.value = sidebarStart(saver?.get(sidebarKey(keyed(state.page))) ?? null, width);
       }
       look.load();
       if (data.autosave === true) {
@@ -803,17 +839,17 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
         // saved under its `:replay:` key is offered back through the resume banner
         if (page.replay?.grader === true) continue;
         if (page.replay !== undefined) {
-          const own = saver.get(replayAttemptKey(page));
+          const own = saver.get(replayAttemptKey(keyed(page)));
           const kept = readSaved(own, page);
           if (kept === null) {
-            if (own !== null) saver.remove(replayAttemptKey(page));
+            if (own !== null) saver.remove(replayAttemptKey(keyed(page)));
           } else state.resume.value = resumeOf(page, kept.attempt, kept.startMs ?? at, kept.moved);
           continue;
         }
-        const mine = attemptKey(page);
-        const side = sidebarKey(page);
-        const looks = lookKey(page);
-        for (const key of saver.keys(quizPrefix(page.id))) {
+        const mine = attemptKey(keyed(page));
+        const side = sidebarKey(keyed(page));
+        const looks = lookKey(keyed(page));
+        for (const key of saver.keys(quizPrefix(keyed(page).id))) {
           // the keys of a replay page (`…:replay:…`) are not this page's to clean
           if (key !== mine && key !== side && key !== looks && !isReplayKey(key)) saver.remove(key);
         }
@@ -936,13 +972,17 @@ const announcement = (page: PageQuiz, minutes: number): string =>
   (page.uiLang === "vi" ? vi : en).page.timeLeftSaid(minutes);
 
 /** The export: `<quiz id>-results-<stamp>.json` and its text (`results-v2`). */
-export function exportFor(state: QuizState, now: Date): { name: string; text: string } {
+export function exportFor(
+  state: QuizState,
+  now: Date,
+  bundle?: { hash: string; sitting: string } | null,
+): { name: string; text: string } {
   // a replay gives back the results file it was made from, byte for byte; after Retry missed, the new attempt
   const replay = state.replay.value;
   if (replay !== null) return { name: replay.name, text: replay.results };
   return {
     name: `${state.page.id}-results-${localStamp(now)}.json`,
-    text: `${JSON.stringify(resultsOf(state.attempt.value), null, 2)}\n`,
+    text: `${JSON.stringify(resultsOf(state.attempt.value, bundle ?? undefined), null, 2)}\n`,
   };
 }
 

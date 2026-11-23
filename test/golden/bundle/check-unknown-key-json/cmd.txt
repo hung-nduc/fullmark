@@ -1,0 +1,4 @@
+bundle
+check
+bundle/invalid/unknown-key.yaml
+--json

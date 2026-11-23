@@ -121,7 +121,18 @@ function Facts({ t, page }: { t: PageMessages; page: PageQuiz }) {
 }
 
 /** The rules cells: feedback, what happens at the deadline (timed quizzes), and whether the attempt is saved. */
-function Rules({ t, state, autosave }: { t: PageMessages; state: QuizState; autosave: boolean }) {
+function Rules({
+  t,
+  state,
+  autosave,
+  named,
+}: {
+  t: PageMessages;
+  state: QuizState;
+  autosave: boolean;
+  /** the page holds several papers: each rules box is named for its paper, so that no two landmarks share a name */
+  named: boolean;
+}) {
   const page = state.page;
   const blocked = state.blocked.value;
   const cells: {
@@ -175,7 +186,12 @@ function Rules({ t, state, autosave }: { t: PageMessages; state: QuizState; auto
         },
   );
   return (
-    <section class="fm-rules" aria-labelledby={`${page.id}/rules-title`}>
+    <section
+      class="fm-rules"
+      {...(named
+        ? { "aria-label": `${t.rulesHeading}: ${page.title}` }
+        : { "aria-labelledby": `${page.id}/rules-title` })}
+    >
       <h2 id={`${page.id}/rules-title`}>{t.rulesHeading}</h2>
       <div class="fm-rules-box">
         {cells.map((cell) => (
@@ -688,7 +704,7 @@ function QuizView({
               {state.resume.value === null && store.section === undefined && store.plan === undefined ? (
                 <Picker t={t} state={state} />
               ) : null}
-              <Rules t={t} state={state} autosave={store.autosave} />
+              <Rules t={t} state={state} autosave={store.autosave} named={store.bundle !== null} />
               <FocusBox t={t} store={store} />
               {state.resume.value === null ? (
                 <div class="fm-start">
@@ -720,7 +736,7 @@ function QuizView({
                   state={state}
                   graded={graded}
                   onDownload={() => {
-                    const file = exportFor(state, new Date());
+                    const file = exportFor(state, new Date(), store.bundleStamp());
                     download(file.name, file.text);
                   }}
                   onNew={() => store.newAttempt(page.id)}
@@ -753,7 +769,12 @@ function QuizView({
                     </h2>
                   ) : null}
                   {section.introHtml !== "" ? <Html html={section.introHtml} class="fm-intro" /> : null}
-                  {section.passageHtml !== undefined ? <Passage html={section.passageHtml} label={t.passage} /> : null}
+                  {section.passageHtml !== undefined ? (
+                    <Passage
+                      html={section.passageHtml}
+                      label={store.bundle === null ? t.passage : `${t.passage}: ${page.title}`}
+                    />
+                  ) : null}
                   {questions.map((question) => {
                     number += 1;
                     return (

@@ -493,6 +493,8 @@ function CloseButton({ t, state, store }: { t: PageMessages; state: QuizState; s
  * sheets (stacked); after Submit the Questions and Materials tabs.
  */
 export function Sidebar({ t, state, store }: { t: PageMessages; state: QuizState; store: Store }) {
+  // on a page of several papers each sidebar is named for its paper, so that no two landmarks share a name
+  const side = store.bundle === null ? t.sidebarAria : `${t.sidebarAria}: ${state.page.title}`;
   const attempt = state.attempt.value;
   const graded = state.graded.value;
   const phone = store.screen.phone.value;
@@ -517,7 +519,7 @@ export function Sidebar({ t, state, store }: { t: PageMessages; state: QuizState
           ? t.backToQuestions
           : t.backToQuestion(attempt.plan.questions.indexOf(here) + 1);
     return (
-      <aside class="fm-side" data-form={form} data-tab={tab} data-phone aria-label={t.sidebarAria}>
+      <aside class="fm-side" data-form={form} data-tab={tab} data-phone aria-label={side}>
         <div class="fm-back-row">
           <button
             type="button"
@@ -574,7 +576,7 @@ export function Sidebar({ t, state, store }: { t: PageMessages; state: QuizState
   }
   if (form === "materials") {
     return (
-      <aside class="fm-side" data-form="materials" aria-label={t.sidebarAria}>
+      <aside class="fm-side" data-form="materials" aria-label={side}>
         <div class="fm-side-head">
           <h2 class="fm-side-title">{t.materialsLabel}</h2>
           <CloseButton t={t} state={state} store={store} />
@@ -585,7 +587,7 @@ export function Sidebar({ t, state, store }: { t: PageMessages; state: QuizState
   }
   if (form === "stacked") {
     return (
-      <aside class="fm-side" data-form="stacked" aria-label={t.sidebarAria}>
+      <aside class="fm-side" data-form="stacked" aria-label={side}>
         <div class="fm-side-stack">
           <div class="fm-side-stack-head">
             <h2 class="fm-side-title">{t.sidebarLabel}</h2>
@@ -600,7 +602,7 @@ export function Sidebar({ t, state, store }: { t: PageMessages; state: QuizState
   }
   if (form === "tabs") {
     return (
-      <aside class="fm-side" data-form="tabs" data-tab={tab} aria-label={t.sidebarAria}>
+      <aside class="fm-side" data-form="tabs" data-tab={tab} aria-label={side}>
         <div class="fm-side-head">
           <div class="fm-side-tabs" role="tablist" aria-label={t.sidebarAria} onKeyDown={(e) => tabKeys(e)}>
             {(["questions", "materials"] as const).map((name) => (
@@ -633,7 +635,7 @@ export function Sidebar({ t, state, store }: { t: PageMessages; state: QuizState
     );
   }
   return (
-    <aside class="fm-side" aria-label={t.sidebarAria}>
+    <aside class="fm-side" aria-label={side}>
       <div class="fm-side-head">
         <h2 class="fm-side-title">{t.sidebarLabel}</h2>
         <CloseButton t={t} state={state} store={store} />

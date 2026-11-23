@@ -20,6 +20,12 @@ function fixed(
   return { kind: "fixed", id, level, raisedBy, summary, why, example, fix };
 }
 
+/** A `BUNDLE.yaml` around a body, for the examples of the `bundle.*` rules. */
+const bundleFile = (body: string): string => `title: Course\n${body}\n`;
+
+const BUNDLE_WHY =
+  "The bundle page has one look and one flow for every paper, so papers that disagree cannot share it.";
+
 const ANSWER = (type: string, block: string, extra = "") =>
   q(`Q {type=${type} id=q${extra}}`, `\`\`\`answer\n${block}\n\`\`\``);
 
@@ -490,6 +496,79 @@ export const FIXED_RULES: FixedRule[] = [
     file("## Q {type=essay id=q}\n\nExplain it.", "title: T\nview: rapid"),
     "use single, multi, truefalse, numeric, short or blanks, or remove `view: rapid`; a quiz with long questions is played on the normal page",
     "The rapid view moves on as soon as a question is answered, which a long answer, a drag or a table of fields cannot do.",
+  ),
+  // -- bundles (`quiz bundle check`: QUIZ_SYNTAX.md, section 11)
+  fixed(
+    "bundle.mixed-kind",
+    "check",
+    "in a bundle, papers of different kinds: default, exam or survey, following extends",
+    bundleFile("# a.md has `profile: exam`; b.md has the default profile\npapers: [a.md, b.md]"),
+    "give every paper the same profile kind, or take the odd one out of the bundle",
+    BUNDLE_WHY,
+  ),
+  fixed(
+    "bundle.mixed-look",
+    "check",
+    "in a bundle, papers with different look",
+    bundleFile("# a.md has `look: locked`; b.md has `look: free`\npapers: [a.md, b.md]"),
+    "give every paper the same `look`",
+    BUNDLE_WHY,
+  ),
+  fixed(
+    "bundle.mixed-theme",
+    "check",
+    "in a bundle, papers with a different effective theme or font",
+    bundleFile("# a.md has `theme: dark`; b.md sets none, so it has the default\npapers: [a.md, b.md]"),
+    "give every paper the same `theme` and `font`; a paper that sets nothing has the defaults",
+    BUNDLE_WHY,
+  ),
+  fixed(
+    "bundle.mixed-lang",
+    "check",
+    "in a bundle, papers with different ui_lang (lang may differ)",
+    bundleFile("# a.md has `ui_lang: vi`; b.md has `ui_lang: en`\npapers: [a.md, b.md]"),
+    "give every paper the same `ui_lang`; `lang`, the language a quiz is written in, may differ",
+    BUNDLE_WHY,
+  ),
+  fixed(
+    "bundle.mixed-materials",
+    "check",
+    "in a bundle, papers whose materials differ: every paper lists the same sheets in the same order, or none does",
+    bundleFile("# a.md lists `materials/formulas.md`; b.md lists none\npapers: [a.md, b.md]"),
+    "list the shared sheets in every paper, with the same content in the same order, or in none",
+    "The bundle page has one Materials panel, the same on every paper, and a sheet can give an answer away: a sheet shown during a paper it was not written for would be a leak.",
+  ),
+  fixed(
+    "bundle.duplicate-id",
+    "check",
+    "in a bundle, two papers with the same quiz id",
+    bundleFile("# a.md and b.md both have `id: signals`\npapers: [a.md, b.md]"),
+    "give each paper its own `id` in its front matter",
+    "Two papers with one id would share storage keys and element ids, and each would resume the other's attempt.",
+  ),
+  fixed(
+    "bundle.survey",
+    "check",
+    "a survey in a bundle",
+    bundleFile("# a.md has `kind: survey`\npapers: [a.md, b.md]"),
+    "build the survey alone with `quiz build`, and keep the scored papers in the bundle",
+    "A survey has no score, and the course's list shows every paper's score.",
+  ),
+  fixed(
+    "bundle.exam-kind",
+    "check",
+    "in an exam bundle, a paper not of kind exam",
+    bundleFile("mode: exam\n# a.md has the default profile\npapers: [a.md, b.md]"),
+    "give the paper `profile: exam`, or a profile that extends it",
+    "The exam kind brings `feedback: end`, so no answer shows before the sitting ends.",
+  ),
+  fixed(
+    "bundle.paper-time",
+    "check",
+    "in an exam bundle, a paper with its own time_limit",
+    bundleFile("mode: exam\ntime_limit: 30m\n# a.md has `time_limit: 10m`\npapers: [a.md, b.md]"),
+    "remove `time_limit` from the paper: the bundle's `time_limit` is the sitting's one clock",
+    "A sitting has one clock for all the papers; a clock of a paper's own would run beside it.",
   ),
   fixed(
     "ignore.invalid",

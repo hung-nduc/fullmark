@@ -200,6 +200,7 @@ describe("what each command loads", () => {
     "template",
     "stats",
     "guide",
+    "bundle-check",
   ]) {
     it(`${name} never loads the one-shot server`, () => {
       const text = textOf(closure(entry(name)));
@@ -218,6 +219,49 @@ describe("what each command loads", () => {
       for (const marker of BUILD_ONLY) expect(text, marker).not.toContain(marker);
     });
   }
+
+  it("bundle check and bundle build are chunks of their own: only the build holds the page builder, neither the server, the library or the prompts, and no other command reaches them", () => {
+    const check = entry("bundle-check");
+    const build = entry("bundle-build");
+    expect(build).not.toBe(check);
+    const built = textOf(closure(build));
+    for (const marker of BUILD_ONLY) expect(built, marker).toContain(marker);
+    for (const marker of [...SERVE_ONLY, ...LIBRARY_ONLY, ...CLACK]) expect(built, marker).not.toContain(marker);
+    // `bundle check` is `check` and the bundle's rules, no more
+    const checked = textOf(closure(check));
+    expect(checked).toContain("// src/core/bundle/rules.ts");
+    expect(checked).toContain("// src/core/bundle/schema.ts");
+    for (const marker of [...BUILD_ONLY, ...SERVE_ONLY, ...LIBRARY_ONLY, ...CLACK, ...HIGHLIGHT])
+      expect(checked, marker).not.toContain(marker);
+    expect(closure(check).some((f) => f.startsWith("build-"))).toBe(false);
+    // `bundle build` reaches the page builder through `build`'s chunk, and `bundle check` does not reach `bundle build`
+    expect(closure(check)).not.toContain(build);
+    // main reaches both by a dynamic import() only; no other command loads them
+    for (const chunk of [check, build]) {
+      expect(readFileSync(join(dist, entry("main")), "utf8")).toContain(`import("./${chunk}")`);
+      for (const name of ["main", "check", "build", "grade", "rules", "inspect", "stats"]) {
+        expect(closure(entry(name)), `${name} -> ${chunk}`).not.toContain(chunk);
+      }
+    }
+  });
+
+  it("no other command loads the bundle's core: check, build, grade and the rest never reach src/core/bundle", () => {
+    for (const name of [
+      "main",
+      "check",
+      "build",
+      "grade",
+      "rules",
+      "ids",
+      "inspect",
+      "stats",
+      "new",
+      "template",
+      "guide",
+    ]) {
+      expect(textOf(closure(entry(name))), name).not.toContain("// src/core/bundle/");
+    }
+  });
 
   it("guide and agent-guide are one chunk of their own, reached by a dynamic import() from main, and load no page builder, server, library or prompts (they read a file of the package)", () => {
     const chunk = chunkWith("// src/cli/guide.ts");

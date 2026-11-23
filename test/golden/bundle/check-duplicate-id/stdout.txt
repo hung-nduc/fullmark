@@ -1,0 +1,8 @@
+bundle/papers/a.md: profile default (built-in) from the default; config: none
+bundle/papers/a.md: 0 errors, 0 warnings
+bundle/papers/dup.md: profile default (built-in) from the default; config: none
+bundle/papers/dup.md: 0 errors, 0 warnings
+bundle/invalid/duplicate-id.yaml: bundle duplicate-id: mode free, 2 papers
+bundle/invalid/duplicate-id.yaml:4: error bundle.duplicate-id: bundle/papers/dup.md and bundle/papers/a.md have the same id `a`: they would share storage keys and element ids
+    fix: give each paper its own `id` in its front matter
+bundle/invalid/duplicate-id.yaml: 1 error, 0 warnings

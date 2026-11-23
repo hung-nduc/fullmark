@@ -1,0 +1,8 @@
+bundle/papers/a.md: profile default (built-in) from the default; config: none
+bundle/papers/a.md: 0 errors, 0 warnings
+bundle/papers/survey.md: profile survey (built-in) from the survey default; config: none
+bundle/papers/survey.md: 0 errors, 0 warnings
+bundle/invalid/survey.yaml: bundle survey: mode free, 2 papers
+bundle/invalid/survey.yaml:4: error bundle.survey: bundle/papers/survey.md is a survey, and a survey has no score for the course's list
+    fix: take the survey out of the bundle: build it alone with `quiz build`
+bundle/invalid/survey.yaml: 1 error, 0 warnings

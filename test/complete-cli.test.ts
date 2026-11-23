@@ -86,6 +86,31 @@ describe("subcommands and flags, from the CLI's own definitions", () => {
     expect(complete(["template", ""], env).values).toEqual(["list", "add", "rm"]);
   });
 
+  it("knows the bundle commands, their flags and the choices of their options; the refused flags are not offered", () => {
+    expect(complete(["bun"], env).values).toEqual(["bundle"]);
+    expect(complete(["bundle", ""], env).values).toEqual(["check", "build"]);
+    const flags = complete(["bundle", "build", "--"], env).values;
+    expect(flags).toEqual(
+      expect.arrayContaining([
+        "--output",
+        "--fonts",
+        "--built-at",
+        "--ui-lang",
+        "--strict",
+        "--json",
+        "--profile",
+        "--config",
+      ]),
+    );
+    for (const refused of ["--watch", "--print", "--serve", "--seed"]) expect(flags).not.toContain(refused);
+    expect(complete(["bundle", "build", "x.yaml", "--fonts", ""], env).values).toEqual(["quiz", "all", "none"]);
+    expect(complete(["bundle", "check", "--"], env).values).toEqual(
+      expect.arrayContaining(["--profile", "--config", "--strict", "--json"]),
+    );
+    // the BUNDLE.yaml is left to the shell's own file completion
+    expect(complete(["bundle", "check", ""], env).directive).toBe(":default");
+  });
+
   it("completes the commands after `help`", () => {
     expect(complete(["help", "libr"], env).values).toEqual(["library"]);
     expect(complete(["help", "library", "ta"], env).values).toEqual(["take"]);

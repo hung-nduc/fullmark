@@ -1,0 +1,4 @@
+bundle/invalid/time-limit-not-exam.yaml: bundle
+bundle/invalid/time-limit-not-exam.yaml:2: error syntax.value: `time_limit` is for `mode: exam` only: the other modes use each paper's own
+    fix: remove `time_limit`, or set `mode: exam`
+bundle/invalid/time-limit-not-exam.yaml: 1 error, 0 warnings

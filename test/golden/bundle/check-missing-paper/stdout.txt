@@ -1,0 +1,4 @@
+bundle/papers/a.md: profile default (built-in) from the default; config: none
+bundle/papers/a.md: 0 errors, 0 warnings
+bundle/invalid/missing-paper.yaml: bundle missing-paper: mode free, 2 papers
+bundle/invalid/missing-paper.yaml: 0 errors, 0 warnings

@@ -113,6 +113,13 @@ export function readLook(text: string | null): Record<string, unknown> {
   }
 }
 
+/**
+ * `fullmark:v1:<bundle id>/:sitting`: the sitting a bundle page minted when a paper first started (16 characters of
+ * `[a-z0-9]`). The `/` keeps it out of every quiz's prefix (`fullmark:v1:<quiz id>:`) and every paper's
+ * (`fullmark:v1:<bundle id>/<quiz id>:`).
+ */
+export const sittingKey = (bundleId: string): string => `fullmark:v1:${bundleId}/:sitting`;
+
 /** The window width from which the sidebar starts open when nothing is stored. */
 export const SIDEBAR_WIDE = 1100;
 

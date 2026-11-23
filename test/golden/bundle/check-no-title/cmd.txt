@@ -1,0 +1,3 @@
+bundle
+check
+bundle/invalid/no-title.yaml
