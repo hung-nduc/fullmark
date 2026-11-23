@@ -1,8 +1,8 @@
 # Step 7: the guides
 
-> **Archived (2026-11-23).** Step 7 is closed. Its Goal holds: `quiz guide` and `quiz agent-guide` print from the installed package (1.2.2), `test/guide-examples.test.ts` checks every example in the authoring guide, and the `/quiz` skill loads from `main`'s `skill/`. Beyond the Goal it shipped Tab completion (`quiz shell-init`, 1.2.0 and 1.2.1), the start screen's bar (1.1.1) and the cleanup release 1.2.2 (G5, G11, G15, G18, G20, G21). G4 (the styled guide output) stays open until that output is built; it is carried into [../STEP8.md](../STEP8.md).
+> **Archived (2026-11-23).** Step 7 is closed. Its Goal holds: `quiz guide` and `quiz agent-guide` print from the installed package (1.2.2), `test/guide-examples.test.ts` checks every example in the authoring guide, and the `/quiz` skill loads from `main`'s `skill/`. Beyond the Goal it shipped Tab completion (`quiz shell-init`, 1.2.0 and 1.2.1), the start screen's bar (1.1.1) and the cleanup release 1.2.2 (G5, G11, G15, G18, G20, G21). G4 (the styled guide output) stays open until that output is built; it is carried into [../STEP8.md](STEP8.md).
 >
-> **After step 7:** step 8, rapid response (1.3), in [../STEP8.md](../STEP8.md). CI on Linux reads fish's completion once the owner pushes `main` and the tags `v1.1.0` to `v1.2.2`.
+> **After step 7:** step 8, rapid response (1.3), in [../STEP8.md](STEP8.md). CI on Linux reads fish's completion once the owner pushes `main` and the tags `v1.1.0` to `v1.2.2`.
 
 ## Handoff (2026-11-20): start here
 

@@ -1,6 +1,6 @@
 # Proposal: rapid response
 
-**Status: accepted for 1.3, built in step 8 ([../../plans/STEP8.md](../../plans/STEP8.md)).** Raised on 2026-10-28. The design is now in QUIZ_SYNTAX.md (section 2, `view`; section 8a, `view.type`) and TECHNICAL_DESIGN.md (section 8, "Rapid view"), which win over this page. It needs no new seam: it is another view over the same `Attempt` reducer, plan and grader ([TECHNICAL_DESIGN.md](../TECHNICAL_DESIGN.md), section 4).
+**Status: shipped in 1.3.0, built in step 8 ([../../plans/archive/STEP8.md](../../plans/archive/STEP8.md)).** Raised on 2026-10-28. The design is now in QUIZ_SYNTAX.md (section 2, `view`; section 8a, `view.type`) and TECHNICAL_DESIGN.md (section 8, "Rapid view"), which win over this page. It needs no new seam: it is another view over the same `Attempt` reducer, plan and grader ([TECHNICAL_DESIGN.md](../TECHNICAL_DESIGN.md), section 4).
 
 ## The idea
 

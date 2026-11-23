@@ -4,7 +4,7 @@ The design of fullmark 1.0 (the TypeScript rewrite) and the plans it is built fr
 
 ## Where to start
 
-- **Working on the code:** read the Handoff at the top of the current step's plan ([plans/STEP8.md](plans/STEP8.md)) first. It says what is done, what waits for the owner and what comes next.
+- **Working on the code:** read the Handoff at the top of the current step's plan first; no step is open now, so start from the last one's, [plans/archive/STEP8.md](plans/archive/STEP8.md). It says what is done, what waits for the owner and what comes next.
 - **Learning the design:** [USER_DESIGN.md](design/USER_DESIGN.md) (why), then [TECHNICAL_DESIGN.md](design/TECHNICAL_DESIGN.md) (how), then [COMMANDS.md](design/COMMANDS.md) and [QUIZ_SYNTAX.md](design/QUIZ_SYNTAX.md) as references.
 
 ## Design (`design/`)
@@ -33,7 +33,7 @@ The full table, with what each step contains and when it is done, is [TECHNICAL_
 | 5 | `publish` and `import` | done, archived: [plans/archive/STEP5.md](plans/archive/STEP5.md), its decided gaps in [plans/archive/STEP5-GAPS.md](plans/archive/STEP5-GAPS.md) |
 | 6 | The suite on Windows, then moving the owner's 0.x history into a 1.0 library | done, archived: [plans/archive/STEP6.md](plans/archive/STEP6.md), its decided gaps in [plans/archive/STEP6-GAPS.md](plans/archive/STEP6-GAPS.md) |
 | 7 | The guides: `quiz guide`, `quiz agent-guide` and the `/quiz` skill; Tab completion | done, archived: [plans/archive/STEP7.md](plans/archive/STEP7.md), its decided gaps in [plans/archive/STEP7-GAPS.md](plans/archive/STEP7-GAPS.md) |
-| 8 | Rapid response: `view: rapid`, one question at a time (1.3) | in progress: [plans/STEP8.md](plans/STEP8.md) |
+| 8 | Rapid response: `view: rapid`, one question at a time (1.3) | done, archived: [plans/archive/STEP8.md](plans/archive/STEP8.md), its decided gaps in [plans/archive/STEP8-GAPS.md](plans/archive/STEP8-GAPS.md) |
 
 ## Plans (`plans/`)
 

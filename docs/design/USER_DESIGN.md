@@ -220,7 +220,7 @@ These are written up in `proposals/`. They are ideas, not promises, and nothing 
 | [vi-typo-check.md](proposals/vi-typo-check.md) | Rules that catch impossible Vietnamese syllables | the rule registry |
 | [build-log.md](proposals/build-log.md) | `--log FILE` (the `--json` lines appended to a file, for `--watch` too) and a record beside a printed paper proving which paper and key went out | `build --json`, deterministic builds |
 | [cli-integration.md](proposals/cli-integration.md) | Shell completion, prediction, a tldr page, a prompt segment | none needed |
-| [rapid-response.md](proposals/rapid-response.md) | One question at a time that moves on when answered, for drills: accepted for 1.3 (`view: rapid`, step 8) | none needed: another view over the same `Attempt` reducer |
+| [rapid-response.md](proposals/rapid-response.md) | One question at a time that moves on when answered, for drills: shipped in 1.3.0 (`view: rapid`, step 8) | none needed: another view over the same `Attempt` reducer |
 | [brief-purposes.md](proposals/brief-purposes.md) | Briefs fitted to a subject: template overrides, the brief as a survey | the machine config's `[brief.purpose.<purpose>]` tables |
 | [print-pdf.md](proposals/print-pdf.md) | `build --print --pdf` through the teacher's own Chromium-based browser | `build --print` and `build --watch --serve`'s long-running server |
 | [interactions.md](proposals/interactions.md) | Open questions about how the features combine | |
