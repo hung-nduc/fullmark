@@ -695,9 +695,11 @@
       color: var(--muted);
     }
 
-    /* a segment ("Question 1 of 7") never breaks inside: the line wraps between segments */
+    /* a segment ("Question 1 of 7") moves to the next row whole: the line wraps between segments, and inside one only when it is wider than the line */
     .fm-phone-seg {
-      white-space: nowrap;
+      display: inline-block;
+      max-width: 100%;
+      vertical-align: top;
     }
 
     .fm-phone-line b {
