@@ -670,6 +670,38 @@
    "h": 1640,
    "is_interactive": true,
    "title": "Home 3 on a phone"
+  },
+  "BundleSwitchMap.dc.html": {
+   "x": 0,
+   "y": 37820,
+   "w": 1280,
+   "h": 940,
+   "is_interactive": true,
+   "title": "A + B, map: the papers are the sidebar map's left column, one level above parts; Questions & materials opens it (exam, mid-way)"
+  },
+  "BundleSwitchMenu.dc.html": {
+   "x": 1360,
+   "y": 37820,
+   "w": 1280,
+   "h": 940,
+   "is_interactive": true,
+   "title": "A + B, menu: a Papers button like the top bar's other buttons opens a panel of Home 1's rows (exam, mid-way)"
+  },
+  "BundleSwitchMapPhone.dc.html": {
+   "x": 2720,
+   "y": 37820,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true,
+   "title": "Map on a phone: the sidebar takes the screen, with Back, as on MaterialsPhone"
+  },
+  "BundleSwitchMenuPhone.dc.html": {
+   "x": 3190,
+   "y": 37820,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true,
+   "title": "Menu on a phone: the panel takes the screen, with Back"
   }
  },
  "createdOnFiles": {
@@ -689,7 +721,8 @@
   "shelfIndex",
   "rapidView",
   "bundleView",
-  "bundleHome"
+  "bundleHome",
+  "bundleSwitch"
  ],
  "notes": {
   "cliLibrary": {
@@ -762,6 +795,14 @@
    "text": "Bundle: the course's home, three options",
    "kind": "title1",
    "maxW": 5410,
+   "w": 240
+  },
+  "bundleSwitch": {
+   "x": 0,
+   "y": 37540,
+   "text": "Bundle: moving between papers, A + B in the page's own language",
+   "kind": "title1",
+   "maxW": 3580,
    "w": 240
   }
  },
@@ -853,7 +894,11 @@
   "BundleHome3.dc.html",
   "BundleHome1Phone.dc.html",
   "BundleHome2Phone.dc.html",
-  "BundleHome3Phone.dc.html"
+  "BundleHome3Phone.dc.html",
+  "BundleSwitchMap.dc.html",
+  "BundleSwitchMenu.dc.html",
+  "BundleSwitchMapPhone.dc.html",
+  "BundleSwitchMenuPhone.dc.html"
  ],
  "pages": [],
  "title": "fullmark themes"
