@@ -157,7 +157,7 @@ A course folder has twelve quizzes.
 - **Write it down once.** A build file (`build.toml`) lists files and per-entry options (`out`, `profile`, `fonts`, `ui-lang`, `built-at`, `print`, `answers`, `seed`), so a course folder, or an exam with its answer key, rebuilds with one command: `quiz build --build-file build.toml`. `quiz library register --build-file build.toml` reads the same file and uses its `files`, `profile`, `config` and `strict`. fullmark never looks for a build file; it is named on the command line. The format is in [COMMANDS.md](COMMANDS.md#quiz-build).
 - **Check, grade and replay them all.** `quiz check signals/*.md` checks every quiz. `quiz grade results/*.json --quiz quiz.md --json` writes a report and a grades template for each results file, for example for a class that took the same quiz; a file taken on another version fails alone. `quiz replay results/*.json --quiz quiz.md` writes one page per attempt, each with its `-grades.json` if one sits beside it. Filling in the grades stays one answer sheet at a time. The batch rules are in [COMMANDS.md](COMMANDS.md#several-files).
 - **Pin the time** with `built-at` (or `--built-at`) so a rebuild is byte-identical.
-- A page holding several quizzes (a bundle) is not in v1 (section 6).
+- A page holding several quizzes is a bundle, from 1.4: `quiz bundle build` and `quiz bundle check`, in the modes `free`, `level` and `exam` (QUIZ_SYNTAX.md, section 11). Taking, grading and replaying a bundle as a whole, and the library's side of bundles, come later.
 
 ### 4.7 An agent running a one-shot server in the background
 
@@ -206,7 +206,7 @@ These are written up in `proposals/`. They are ideas, not promises, and nothing 
 
 | Proposal | What it would add | Seam in v1 |
 |---|---|---|
-| [multi-quiz-bundle.md](proposals/multi-quiz-bundle.md) | `quiz bundle`: several quizzes of one kind and look in one HTML file, for sharing a course as one file: chosen for 1.4 as a shared file only (step 9) | build takes a list; page state keyed by quiz |
+| [multi-quiz-bundle.md](proposals/multi-quiz-bundle.md) | `quiz bundle`: several quizzes of one kind and look in one HTML file, for sharing a course as one file: accepted for 1.4 (step 9): the shared file, in the modes `free`, `level` and `exam`; the commands on a whole bundle and the library side wait | build takes a list; page state keyed by quiz |
 | [app-window.md](proposals/app-window.md) | Knowing when the quiz window closes (`--exit-on-close`), a Chromium app window (`--open app`), and `--open-with COMMAND` for your own app shell | the one-shot server; a served page built apart from a shared one |
 | [background-serve.md](proposals/background-serve.md) | `--background` for the one-shot server, mostly for PowerShell | the `listening` JSON line |
 | [shelves.md](proposals/shelves.md) | The `quiz library shelf ...` commands: several shelves (public, one per class) | adopted in v1: shelf membership is a list of entries, and only the shelf named `public` has commands |

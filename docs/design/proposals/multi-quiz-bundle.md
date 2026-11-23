@@ -1,6 +1,6 @@
 # Proposal: several quizzes in one HTML file
 
-**Status: proposal, not in v1 scope.** The seams it needs are in v1 ([TECHNICAL_DESIGN.md](../TECHNICAL_DESIGN.md), section 7, "Seams for later features"), so adding it later does not touch the core. Decide on it after v1 is in use.
+**Status: accepted for 1.4, built in step 9 ([../../plans/STEP9.md](../../plans/STEP9.md)).** The design is now in QUIZ_SYNTAX.md (section 11, `BUNDLE.yaml`; section 8a, the `bundle.*` rules), COMMANDS.md (`quiz bundle build`, `quiz bundle check`, `quiz grade` reading a sitting file) and TECHNICAL_DESIGN.md (section 4, the sitting file; section 7, the seams and bundles; section 8, the bundle page), which win over this page. What 1.4 changed from it: the modes are `free` (this page's `quiz`), `level` and `exam`, and `exam` is one sitting under one clock with one Submit, not papers in turn with a time each (that form stays for later); the page opens on the course's home and moves between papers by the sidebar's map, not a left bar; materials are one set for every paper; the size and timer questions below are closed. Still for later: `bundle serve`, `grade`, `inspect`, `replay` and `stats`, the IELTS-style exam and the banded overall score, and everything under "In the library".
 
 ## The case
 

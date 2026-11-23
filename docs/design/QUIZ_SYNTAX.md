@@ -78,7 +78,7 @@ A quiz without `#` headings has one untitled section whose `id` is empty. A titl
 |---|---|---|
 | title | the heading text | S |
 | `id` | the section's slug, used by `--section`, links (`#reading/q12`) and results. Default: the title, slugged (`đ` maps to `d`) | S |
-| `time` | a suggested time. The page shows it next to the section with the time spent there; nothing locks when it passes. The quiz's `time_limit` is the only hard limit (and, later, each paper of a bundle: [proposals/multi-quiz-bundle.md](proposals/multi-quiz-bundle.md)) | S |
+| `time` | a suggested time. The page shows it next to the section with the time spent there; nothing locks when it passes. The quiz's `time_limit` is the only hard limit (in an `exam` bundle, the sitting's: [section 11](#11-bundles)) | S |
 | `pick` | a bank: each attempt draws this many of the section's questions | S |
 
 **The intro** is the Markdown between the `#` heading and the first `##`. Instructions ("Answer every question in this part") are structure.
@@ -454,6 +454,15 @@ Every rule below is a **fixed rule**: an error that no profile can change or ign
 | `rubric.*` | the rubric rules of TECHNICAL_DESIGN.md, section 6 |
 | `view.type` | in a `view: rapid` quiz, a question of a type the rapid view does not play: `fields`, `ordering`, `matching`, `essay`, `code` or `scale` (at the question's line; one finding per question) |
 | `survey.forbidden` | in a survey: `pass_mark`, `pick`, `feedback: instant`, `view: rapid`, `partial` or `graded=` (an `[x]` is `question.ungraded-key`) |
+| `bundle.mixed-kind` | in a bundle, papers of different kinds: `default`, `exam` or `survey`, following `extends` ([section 11](#11-bundles)) |
+| `bundle.mixed-look` | in a bundle, papers with different `look` |
+| `bundle.mixed-theme` | in a bundle, papers with a different effective `theme` or `font` (a paper that sets nothing counts as the default) |
+| `bundle.mixed-lang` | in a bundle, papers with different `ui_lang` (`lang` may differ) |
+| `bundle.mixed-materials` | in a bundle, papers whose `materials` differ: every paper lists the same sheets, with the same content in the same order, or none does |
+| `bundle.duplicate-id` | in a bundle, two papers with the same quiz `id` |
+| `bundle.survey` | a survey in a bundle |
+| `bundle.exam-kind` | in an `exam` bundle, a paper not of kind `exam` |
+| `bundle.paper-time` | in an `exam` bundle, a paper with its own `time_limit` |
 | `ignore.invalid` | `check-ignore` without `because`, `because` without `check-ignore`, or naming a fixed or unknown rule |
 
 One quality rule belongs here because the syntax raises it: `question.points-ignored` (warning) for `points=` on an ungraded question.
@@ -507,3 +516,35 @@ No key is reserved: an unknown key is already `syntax.unknown-key`, so a later v
 ## 12. Left to proposals
 
 - **Japanese** (furigana, `lang="ja"` spans): left to [proposals/japanese-support.md](proposals/japanese-support.md); nothing here blocks it.
+
+## 11. Bundles
+
+A bundle is several quizzes, its **papers**, in one offline page: a course sent as one file. It is defined by a `BUNDLE.yaml` beside the papers and built by `quiz bundle build` ([COMMANDS.md](COMMANDS.md), `quiz bundle build`). A bundle does what separate files cannot, since they cannot see each other: its `mode` decides how.
+
+```yaml
+title: Diagnostic Technology, course 1
+mode: level
+unlock: 80%
+papers: [ultrasound.md, x-ray.md, mri.md, nuclear.md]
+```
+
+| Key | Meaning | Default |
+|---|---|---|
+| `title` | the page's title (required) | |
+| `id` | keys the page's storage and names the output, `<id>.html` next to the file; under the quiz id's rules | the file's name without `.yaml` |
+| `mode` | `free`, `level` or `exam` (below) | `free` |
+| `unlock` | under `level` only: `done`, or a percentage such as `80%` | `done` |
+| `time_limit` | under `exam` only: the sitting's one clock, written as front matter's is | none (untimed) |
+| `papers` | the quiz files, relative to this file, in order; at least two, and no maximum | (required) |
+
+No other key exists: an unknown key is `syntax.unknown-key`, a bad value `syntax.value`, as in front matter. A list of paths is the only form of `papers`.
+
+| Mode | Order | Time | Submit | Result |
+|---|---|---|---|---|
+| `free` | any paper, in any order | each paper's own `time_limit` | per paper | per paper, and the course's progress |
+| `level` | in turn: a paper unlocks when the one before is submitted (`unlock: done`) or scores at least `unlock` | each paper's own `time_limit` | per paper | per paper, and how far the learner got |
+| `exam` | any, moving freely between the papers | one clock, the bundle's `time_limit` | one Submit ends the sitting | an overall score, and per paper |
+
+**The papers must agree**, since the page has one look and one flow: the same kind, `look`, effective `theme` and `font`, `ui_lang` and `materials`; distinct ids; no survey; and under `exam`, every paper of kind `exam` with no `time_limit` of its own. Each is a fixed rule (`bundle.*`, [section 8a](#8a-errors)), naming the files and the values that differ. The fix is to edit the papers, never to loosen the bundle. **Materials** are one set for the whole bundle: the sheets every paper lists, shown once.
+
+Each paper is first checked under its own profile, as `check` checks it, and the bundle is refused if any paper has errors. Each paper keeps its own sections, `feedback`, `view` (a rapid paper stays rapid) and Retry missed.

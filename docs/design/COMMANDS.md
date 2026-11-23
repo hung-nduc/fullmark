@@ -159,7 +159,7 @@ quiz build FILE... [-o OUT] [--profile P] [--config TOML] [--strict] [--open]
 quiz build --build-file BUILD [FILE...] [-o DIR] [--json]
 ```
 
-Checks the quiz (under the profile, as `check` does), then writes one self-contained HTML page. Nothing is written if `check` finds errors. With several files, each is checked and built on its own, one page per quiz; a page holding several quizzes is a bundle, not in v1 ([proposals/multi-quiz-bundle.md](proposals/multi-quiz-bundle.md)).
+Checks the quiz (under the profile, as `check` does), then writes one self-contained HTML page. Nothing is written if `check` finds errors. With several files, each is checked and built on its own, one page per quiz; a page holding several quizzes is a bundle ([`quiz bundle build`](#quiz-bundle-build)).
 
 | Argument or option | Meaning |
 |---|---|
@@ -220,6 +220,29 @@ ui-lang = "en"                        # overrides the top level
 - **An example.** [examples/build.toml](../../examples/build.toml) builds every example, each into its own folder.
 - **`library register --build-file`** reads the same file and registers its `files`.
 - `--watch` with a build file also watches the build file.
+
+### quiz bundle build
+
+**new** in 1.4. Several quizzes in one page, from a `BUNDLE.yaml` ([QUIZ_SYNTAX.md](QUIZ_SYNTAX.md), section 11).
+
+```text
+quiz bundle build BUNDLE.yaml [-o OUT] [--profile P] [--config TOML] [--strict]
+                  [--fonts quiz|all|none] [--built-at ISO] [--ui-lang en|vi] [--json]
+```
+
+Checks the bundle as `quiz bundle check` does, then writes one self-contained HTML page holding every paper, in order, next to the file as `<id>.html` unless `-o` says otherwise. Nothing is written if the check finds errors. `--fonts quiz` means the papers' shared font; `--ui-lang` applies to every paper, after the papers are compared. The size check of `build` applies to the whole page, and over `warn-mb` its message names the three heaviest papers. `--json` prints one line, as `build`'s. `--watch`, `--print`, `--serve` and `--seed` are not for bundles: each exits `2` with a line saying so. Exit codes are `build`'s.
+
+A single-quiz page from `quiz build` is never a bundle and never changes because bundles exist. Taking, grading and replaying a bundle as a whole (`bundle serve`, `bundle grade`, `bundle replay`, `bundle stats`) and the library's sessions and registered bundles come later ([proposals/multi-quiz-bundle.md](proposals/multi-quiz-bundle.md)).
+
+### quiz bundle check
+
+**new** in 1.4.
+
+```text
+quiz bundle check BUNDLE.yaml [--profile P] [--config TOML] [--strict] [--json]
+```
+
+Checks each paper under its profile, as `check` does, then the bundle's own rules (`bundle.*`, QUIZ_SYNTAX.md, section 8a), and writes nothing. The output is `check`'s, per paper and then for the bundle; `--json` gives `check`'s shape plus a `bundle` object. Exit codes are `check`'s. It never loads the page builder.
 
 ### quiz serve
 
@@ -387,6 +410,8 @@ quiz grade RESULTS --quiz FILE --web [--grades GRADES] [--name NAME] [--open]
                    [--timeout SECONDS] [--port N] [--json]
 ```
 
+**A sitting file** (`fullmark-sitting`, from an `exam` bundle; TECHNICAL_DESIGN.md, section 4, "`results-v2`") is accepted wherever several results files are: each paper inside is graded on its own, against the `--quiz` files given, matched by `quizHash`, and `--json` reports them as it reports several files. No overall line is printed (that is `bundle grade`'s, which comes later). `--web` takes one paper's results, never a sitting file.
+
 Re-grades an attempt with the shared grader and writes a report: score, per-section and per-tag results, every wrong answer with its explanation, and the essays and code laid out for a grader (each question's text, the answer, word count, rubric with criterion ids and maximums, and the sample answer). The rubric modes and the grades format are in [TECHNICAL_DESIGN.md](TECHNICAL_DESIGN.md), section 6.
 
 **The form** of `--web` (the Grade boards on the Design canvas: Grade, GradeBanded, GradeCode, GradePhone, GradeFinish, GradeBlocked, GradeDone, GradeVi; the rubric itself is drawn on RubricC, which supersedes the rubric on the others):
@@ -456,7 +481,7 @@ Writes the quiz page **already submitted** with the learner's attempt: their ans
 
 | Argument or option | Meaning |
 |---|---|
-| `RESULTS...` | The `*-results-*.json` files the page exported. Several: see [Several files](#several-files), one page per attempt (a page holding many attempts is a bundle, which is not in v1) |
+| `RESULTS...` | The `*-results-*.json` files the page exported. Several: see [Several files](#several-files), one page per attempt (a sitting file is refused with exit `2`: one page for a bundle's sitting is `bundle replay`, which comes later) |
 | `--quiz FILE` | The quiz `.md` the attempt was taken on. Parsed, but `check` is not run: the attempt already happened on this text |
 | `--grades GRADES` | Show these grades for essays and code. Default: `<RESULTS without .json>-grades.json` beside the results file, if it exists (the name `grade --json` writes); otherwise they show as pending. A grades file is checked against the quiz as `quiz grade` does, so one for another version of the rubric exits 1. One results file only |
 | `-o`, `--output OUT` | Output path. Default: `RESULTS` with `-replay.html`, so a replay never overwrites a page built from the source. With several files, a folder |
@@ -664,7 +689,7 @@ Values are completed as written in this file, never translated.
 
 ## Library commands
 
-All under `quiz library`. A library is one folder under git that holds each quiz's versions (sources, `materials` sheets and assets, never HTML), results and reports. fullmark commits after every command that changes it and **never pushes**. Every library command exits `2` when no library is set (neither `FULLMARK_LIBRARY` nor `library` in `config.toml`), with "no library: run `quiz library init PATH`".
+Every library command refuses a sitting file with exit `2`; the library side of bundles comes later. All under `quiz library`. A library is one folder under git that holds each quiz's versions (sources, `materials` sheets and assets, never HTML), results and reports. fullmark commits after every command that changes it and **never pushes**. Every library command exits `2` when no library is set (neither `FULLMARK_LIBRARY` nor `library` in `config.toml`), with "no library: run `quiz library init PATH`".
 
 ### How library commands print
 
