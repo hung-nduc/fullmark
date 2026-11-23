@@ -17,7 +17,7 @@ As in step 8 ([archive/STEP8.md](archive/STEP8.md), Handoff): the planner writes
 | plan | rewritten (2026-11-23) after the owner's direction: **a bundle must do what separate files cannot** (unlocking, one shared clock, one sitting), and everything ships as **1.4.0**. **G1 to G21 decided** (2026-11-23) and written into the design | this file, [STEP9-GAPS.md](STEP9-GAPS.md) |
 | G8 boards | drawn (2026-11-23) on the Design canvas, from the row "Bundle: moving between papers" down; **G8 decided: Home 1, and A + the hybrid map with segmented rings**; edge cases (a large course) drawn for G20 | `docs/mockup/boards/Bundle*.dc.html` |
 | 9a | built (the first agent cut off; a second finished from its WIP) and **reviewed (2026-11-24)**: `npm run check` passes; rebased onto `main` and fast-forwarded into it (2026-11-24) | `6517a80b`, `a6bdf2f8`, `9bb7431c` (rebased from `3bc96f0b`, `aaebface`, `f64de4d3`) and the review |
-| 9b | built by one Opus agent and **reviewed (2026-11-24)**: `npm run check` passes; brought into `main` (2026-11-24); G29 to G34 decided as recommended | `67353681`, `2119d61b`, `784f1f0e`, `4b79096e` and the review |
+| 9b | built by one Opus agent and **reviewed (2026-11-24)**: `npm run check` passes; brought into `main` (2026-11-24); G29 to G34 decided as recommended | `bd7aa38b`, `d0aaf8d1`, `ff25af07`, `2a85e7bd` (rebased from `67353681`, `2119d61b`, `784f1f0e`, `4b79096e`) and the review |
 | 9c, 9d | outlined; briefed in turn after each review | |
 
 ### Next
