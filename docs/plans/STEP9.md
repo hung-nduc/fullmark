@@ -1,6 +1,6 @@
 # Step 9: several quizzes in one file (1.4)
 
-## Handoff (2026-11-23): start here
+## Handoff (2026-11-24): start here
 
 A new session picks up from this section alone; it needs no earlier chat.
 
@@ -16,14 +16,14 @@ As in step 8 ([archive/STEP8.md](archive/STEP8.md), Handoff): the planner writes
 |---|---|---|
 | plan | rewritten (2026-11-23) after the owner's direction: **a bundle must do what separate files cannot** (unlocking, one shared clock, one sitting), and everything ships as **1.4.0**. **G1 to G21 decided** (2026-11-23) and written into the design | this file, [STEP9-GAPS.md](STEP9-GAPS.md) |
 | G8 boards | drawn (2026-11-23) on the Design canvas, from the row "Bundle: moving between papers" down; **G8 decided: Home 1, and A + the hybrid map with segmented rings**; edge cases (a large course) drawn for G20 | `docs/mockup/boards/Bundle*.dc.html` |
-| 9a | built (the first agent cut off; a second finished from its WIP) and **reviewed (2026-11-24)**: `npm run check` passes; on its branch, not yet in `main` | `3bc96f0b`, `aaebface`, `f64de4d3` and the review |
-| 9b | briefed (2026-11-24) from G1 to G28; **waiting on the owner's approval** and their check of the words (task 7); Opus | |
+| 9a | built (the first agent cut off; a second finished from its WIP) and **reviewed (2026-11-24)**: `npm run check` passes; rebased onto `main` and fast-forwarded into it (2026-11-24) | `6517a80b`, `a6bdf2f8`, `9bb7431c` (rebased from `3bc96f0b`, `aaebface`, `f64de4d3`) and the review |
+| 9b | briefed (2026-11-24) from G1 to G28; **approved with its words as written (2026-11-24)**; being built by one Opus agent in its own worktree, from `main` | |
 | 9c, 9d | outlined; briefed in turn after each review | |
 
 ### Next
 
-1. **Waiting on the owner:** approving 9b's brief and checking its words (task 7's table). Before 9b starts, 9a's branch is rebased onto `main` and fast-forwarded into it, on the owner's word, so 9b builds on 9a.
-2. **9a's branch** stays apart until then; nothing ships until 9d.
+1. **9b is being built.** When its agent reports, the planner reviews it (the check, by hand against the boards and its screenshots in `docs/screens/9b/`, the goldens) and brings the gaps to the owner. If the session ends first, the agent's worktree is under `.claude/worktrees/`; save its uncommitted work as a WIP commit and resume it with a new agent, as was done for 9a.
+2. Then 9c (the exam sitting, Opus) is briefed; nothing ships until 9d.
 3. **Still waiting on the owner (from step 8):** pushing `main` and the tags `v1.1.0` to `v1.3.0` to GitHub; then the planner reads the CI run for fish's completion and Playwright on Linux.
 
 ## Goal
