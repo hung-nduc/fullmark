@@ -14,14 +14,14 @@ As in step 8 ([archive/STEP8.md](archive/STEP8.md), Handoff): the planner writes
 
 | Slice | State | Commits |
 |---|---|---|
-| plan | rewritten (2026-11-23) after the owner's direction: **a bundle must do what separate files cannot** (unlocking, one shared clock, one sitting), and everything ships as **1.4.0**. G1 to G17 open, each with a recommendation; the sample course moved into 9a | this file |
-| G8 boards | drawn (2026-11-23) on the Design canvas, row "Bundle: moving between papers": the three ways and the recommended mix, for the owner to choose | `docs/mockup/boards/Bundle*.dc.html` |
+| plan | rewritten (2026-11-23) after the owner's direction: **a bundle must do what separate files cannot** (unlocking, one shared clock, one sitting), and everything ships as **1.4.0**. G1 to G18 open, each with a recommendation; the sample course moved into 9a | this file |
+| G8 boards | drawn (2026-11-23) on the Design canvas: moving between papers (A, B, C, A + B), then three homes; **Home 1 chosen**; G18 asks where Home 3 goes | `docs/mockup/boards/Bundle*.dc.html` |
 | 9a | briefed on the recommendations; waits on G1 to G3, G10 to G16 | |
 | 9b, 9c, 9d | outlined; briefed in turn after each review | |
 
 ### Next
 
-1. **Waiting on the owner:** G8, the way to move between papers (the Bundle boards on the [Design canvas](https://claude.ai/artifact/HPX2k7wM7ENHVQLc3zzjL5), copied in [docs/mockup/boards/](../mockup/README.md)). Then the other gaps.
+1. **Waiting on the owner:** the rest of G8, the way to move between papers, and G18 (the Bundle boards on the [Design canvas](https://claude.ai/artifact/HPX2k7wM7ENHVQLc3zzjL5), copied in [docs/mockup/boards/](../mockup/README.md)). Then the other gaps.
 2. **Then:** the decisions go into the design (COMMANDS.md, `quiz bundle build` and `check`, and `quiz grade` reading a sitting file; TECHNICAL_DESIGN.md, section 5, the `bundle.*` rules, section 7, the seams, section 8, the bundle page; QUIZ_SYNTAX.md, `BUNDLE.yaml`; the proposal marked "accepted for 1.4"). 9a's brief is revised to match and handed over.
 3. **Still waiting on the owner (from step 8):** pushing `main` and the tags `v1.1.0` to `v1.3.0` to GitHub; then the planner reads the CI run for fish's completion and Playwright on Linux.
 
@@ -60,7 +60,7 @@ Step 8's rules hold ([archive/STEP8.md](archive/STEP8.md), "Rules for every slic
 
 ## Gaps
 
-Open. Each one has a recommendation; the owner decides. New gaps are added from G18.
+Open. Each one has a recommendation; the owner decides. New gaps are added from G19.
 
 **The modes and the file**
 
@@ -115,6 +115,8 @@ Open. Each one has a recommendation; the owner decides. New gaps are added from 
 
   The course's home itself is drawn three ways beside the first draft, each in the language of a screen the page already has: Home 1 the start screen, Home 2 the results card, Home 3 the map (row "Bundle: the course's home, three options").
 
+  **The home is chosen: Home 1** (the owner, 2026-11-23). How the learner moves between papers is still open.
+
   **Recommendation: A with B's switcher.** The list is the home screen: it holds the progress and score of every paper, the locks, the sitting's Start and the overall result. The top bar's paper name opens the switcher, for moving straight from paper to paper, which matters most under `exam`. C costs a third column at 1280 px and has no place on a phone.
 - **G9. Unlocking under `level`.** **Recommendation:**
   - `unlock: done` unlocks the next paper when this one is submitted.
@@ -154,6 +156,10 @@ Open. Each one has a recommendation; the owner decides. New gaps are added from 
   - **9b** (the page, `free` and `level`) and **9c** (the `exam` sitting) go to **Opus**: they change the page store across papers, where the misses would be.
   - Splitting further (9c into the clock and the Submit) would only add review rounds, since the two share one piece of state.
 - **G17. A template for a bundle.** `quiz new` starts a quiz from a template; nothing starts a bundle. **Recommendation:** not in 1.4. The sample course (`examples/course/`, built in 9a) and the guide's "Bundles" part show the file, which is a few lines. A `quiz new course` template waits until a teacher asks for one.
+- **G18. Where Home 3's cards are used.** The owner chose Home 1 for the course's home, and asked where Home 3 (a card per paper, with its ring and every question as a square of the map) could be used instead. **Recommendation:**
+  - **The finished course, in 1.4 (9c):** when every paper is submitted (`free`, `level`), or after the sitting's Submit all (`exam`), Home 1's Papers list becomes Home 3's cards, under the overall card of G7. It is a map of the whole course, and a square opens its paper's review at that question.
+  - **Not in the `exam` Submit all dialog:** it keeps the single quiz's counts and "Go to the first", so the two dialogs say the same thing the same way.
+  - **Retry missed across the course (1.5)** picks its questions on the same grid.
 
 ## Slices
 
@@ -161,7 +167,7 @@ Open. Each one has a recommendation; the owner decides. New gaps are added from 
 |---|---|---|---|
 | **9a** | The core and the commands: `BUNDLE.yaml`, the `bundle.*` rules (all three modes), `quiz bundle check`, `quiz bundle build` writing the papers into one page (one after another, as the seam renders them), the `bundle` field, the storage keys, the size and the budget; the sample course, `examples/course/`, with a bundle per mode | Sonnet | G1 to G3, G10 (the field), G11 to G16 |
 | **9b** | The page: moving between papers as G8 decides, the course's list, `free` and `level` with its unlocking, the clocks of G4 | Opus | 9a reviewed, G4, G8, G9, the boards |
-| **9c** | `exam`: the sitting's clock, one Submit, the overall score, resume after a reload | Opus | 9b reviewed, G5 to G7 |
+| **9c** | `exam`: the sitting's clock, one Submit, the overall score, resume after a reload; the finished course's map (G18) | Opus | 9b reviewed, G5 to G7, G18 |
 | **9d** | The sitting file and `quiz grade` reading it; the guide, the skill, `examples/course/`; screenshots; version `1.4.0`; ship | Sonnet | 9c reviewed, G10 |
 
 ## Slice 9a: the core and the commands
@@ -209,7 +215,7 @@ Open. Each one has a recommendation; the owner decides. New gaps are added from 
 
 ### Report
 
-What was done per task, anything done differently and why, the changed goldens, the counts and times, the budgets, the commits, and any new gap (from G18) with a recommendation.
+What was done per task, anything done differently and why, the changed goldens, the counts and times, the budgets, the commits, and any new gap (from G19) with a recommendation.
 
 ## Slices 9b to 9d (outline)
 
@@ -224,7 +230,7 @@ Each is briefed after the review of the one before it.
 - **9c, the `exam` sitting (Opus).**
   - The sitting's clock (G5): Start on the list, the top bar's clock, the timed-out submit of every paper, resume after a reload, Focus mode.
   - One Submit and its dialog (G6).
-  - The overall card (G7).
+  - The overall card (G7), and under it the finished course's map from Home 3's cards (G18), for every mode.
   - A rapid paper inside a sitting (G13).
 - **9d, the sitting file and the release (Sonnet).**
   - The sitting export, and `quiz grade` reading it (G10), with goldens; `replay` and `library` refusing it.
