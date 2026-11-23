@@ -1,0 +1,473 @@
+<title>Bundle paper switching</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: controls on top, one device frame drawn with the quiz page's own tokens (src/core/themes.ts), notes under it. */
+:root {
+  --bg: #eceae5; --surface: #f4f3ef; --card: #fcfcfa; --sunken: #e4e2dc;
+  --line: #d6d4cd; --line-strong: #88877f; --text: #2a2b31; --muted: #55554f;
+  --accent: #46608a; --on-accent: #fcfcfa; --ok: #3d6946; --bad: #963f3e; --warn: #725b1c; --flag: #b42a6f;
+  --accent-wash: #e3e7ee; --ok-wash: #e2eae2; --shadow: 0 1px 2px rgb(40 38 30 / 6%), 0 2px 8px rgb(40 38 30 / 4%);
+  --scrim: rgb(20 20 24 / 40%);
+  --font: "Lexend", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #1b1d22; --surface: #262a31; --card: #2c3038; --sunken: #15171b;
+  --line: #464c57; --line-strong: #7b8394; --text: #d9dce2; --muted: #a9afba;
+  --accent: #8fa8d4; --on-accent: #15171b; --ok: #92b99a; --bad: #d08a88; --warn: #cfb277; --flag: #f27db5;
+  --accent-wash: #2f3644; --ok-wash: #2a3530; --shadow: 0 1px 3px rgb(0 0 0 / 35%); --scrim: rgb(0 0 0 / 55%);
+  color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --bg: #1b1d22; --surface: #262a31; --card: #2c3038; --sunken: #15171b;
+  --line: #464c57; --line-strong: #7b8394; --text: #d9dce2; --muted: #a9afba;
+  --accent: #8fa8d4; --on-accent: #15171b; --ok: #92b99a; --bad: #d08a88; --warn: #cfb277; --flag: #f27db5;
+  --accent-wash: #2f3644; --ok-wash: #2a3530; --shadow: 0 1px 3px rgb(0 0 0 / 35%); --scrim: rgb(0 0 0 / 55%);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--sunken); color: var(--text); font-family: var(--font); font-size: 15px; line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.wrap { max-width: 1320px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+header.top h1 { margin: 0; font-size: 1.35em; text-wrap: balance; }
+header.top p { margin: 4px 0 0; color: var(--muted); max-width: 70ch; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: flex-end; }
+.ctl { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ctl > span { font-size: 0.72em; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.seg { display: flex; flex-wrap: wrap; border: 2px solid var(--line-strong); border-radius: 10px; overflow: hidden; background: var(--card); }
+.seg button { border: 0; background: none; padding: 8px 12px; min-height: 40px; cursor: pointer; font-weight: 600; font-size: 0.9em; border-left: 1px solid var(--line); }
+.seg button:first-child { border-left: 0; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.seg button .rec { font-weight: 500; font-size: 0.85em; opacity: 0.85; }
+
+.stage { display: flex; justify-content: center; }
+.scaler { position: relative; width: 100%; max-width: 1280px; }
+.scaler.phone { width: 390px; max-width: 100%; }
+.frame { position: absolute; top: 0; left: 0; width: 1280px; height: 800px; transform-origin: top left;
+  background: var(--bg); border: 1px solid var(--line-strong); border-radius: 10px; overflow: hidden; box-shadow: var(--shadow); }
+.phone .frame { width: 390px; height: 844px; border-radius: 28px; border-width: 6px; border-color: var(--text); }
+
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.note { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+.note h2 { margin: 0 0 6px; font-size: 0.78em; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.note p, .note ul { margin: 0; }
+.note ul { padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+
+/* ---------- inside the frame: the quiz page ---------- */
+.app { position: relative; display: flex; height: 100%; }
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.scroll { flex: 1; overflow: auto; }
+.dock { background: var(--card); border-bottom: 1px solid var(--line); padding: 12px 28px 10px; display: flex; flex-direction: column; gap: 6px; position: relative; }
+.dock-row { display: flex; align-items: center; gap: 12px; }
+.dock-title { font-weight: 700; font-size: 1.08em; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.dock-title .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dock-spacer { flex: 1; }
+.btn { border: 2px solid var(--line-strong); background: var(--card); border-radius: 8px; min-height: 44px; padding: 0 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.ghost { border-color: transparent; background: none; padding: 0 8px; }
+.btn.sm { min-height: 36px; padding: 0 10px; font-size: 0.9em; }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.size { display: inline-flex; border: 2px solid var(--line-strong); border-radius: 8px; overflow: hidden; }
+.size span { min-height: 40px; display: grid; place-items: center; padding: 0 12px; font-weight: 700; border-left: 1px solid var(--line); }
+.size span:first-child { border-left: 0; }
+.switch { border: 2px solid var(--line); background: var(--surface); border-radius: 8px; padding: 4px 10px; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; font-weight: 700; font-size: 1em; min-height: 40px; max-width: 100%; }
+.switch .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.switch .caret { font-size: 0.75em; color: var(--muted); }
+.course-btn { color: var(--accent); }
+.status { display: flex; flex-wrap: wrap; gap: 4px 0; font-size: 0.88em; color: var(--muted); list-style: none; margin: 0; padding: 0; }
+.status li { padding: 0 14px; border-left: 1px solid var(--line); display: flex; gap: 6px; align-items: center; }
+.status li:first-child { padding-left: 0; border-left: 0; }
+.status b { color: var(--text); font-variant-numeric: tabular-nums; }
+.bar { width: 72px; height: 6px; border-radius: 3px; background: var(--sunken); overflow: hidden; display: inline-block; }
+.bar i { display: block; height: 100%; background: var(--accent); }
+.bar.ok i { background: var(--ok); }
+
+.content { max-width: 820px; margin: 0 auto; padding: 40px 28px; display: flex; flex-direction: column; gap: 14px; }
+.part { font-size: 0.8em; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.qcard { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 24px 28px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 14px; }
+.qhead { color: var(--accent); font-weight: 700; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.qhead small { color: var(--muted); font-weight: 400; }
+.prompt { font-weight: 600; font-size: 1.1em; margin: 0; }
+.choice { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 12px 16px; display: flex; gap: 12px; align-items: center; }
+.choice .dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--line-strong); flex: none; }
+.choice.on { border: 2px solid var(--accent); }
+.choice.on .dot { border: 6px solid var(--accent); }
+.qfoot { display: flex; justify-content: space-between; align-items: center; }
+
+/* the course list */
+.course { max-width: 880px; margin: 0 auto; padding: 36px 28px 40px; display: flex; flex-direction: column; gap: 18px; }
+.course h1 { margin: 0; font-size: 1.6em; text-wrap: balance; }
+.mode-line { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: var(--muted); }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--accent-wash); color: var(--text); font-size: 0.85em; font-weight: 600; white-space: nowrap; }
+.chip.ok { background: var(--ok-wash); color: var(--ok); }
+.chip.lock { background: var(--sunken); color: var(--muted); }
+.summary { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; background: var(--card); border: 2px solid var(--line-strong); border-radius: 12px; padding: 16px 20px; }
+.summary .big { font-size: 2em; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.summary .lbl { font-size: 0.72em; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.summary .grow { flex: 1; }
+.papers { display: flex; flex-direction: column; gap: 10px; list-style: none; margin: 0; padding: 0; }
+.paper { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; display: grid; grid-template-columns: 28px 1fr auto auto; gap: 6px 16px; align-items: center; cursor: pointer; text-align: left; width: 100%; }
+.paper:hover:not([aria-disabled="true"]) { border-color: var(--line-strong); }
+.paper[aria-disabled="true"] { cursor: default; background: var(--surface); }
+.paper[aria-disabled="true"] .ptitle { color: var(--muted); }
+.paper .num { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--line-strong); display: grid; place-items: center; font-weight: 700; font-size: 0.85em; }
+.paper .num.done { background: var(--ok); border-color: var(--ok); color: var(--card); }
+.paper .num.lock { border-style: dashed; color: var(--muted); }
+.ptitle { font-weight: 700; }
+.pmeta { color: var(--muted); font-size: 0.86em; grid-column: 2; }
+.pstate { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; font-size: 0.88em; font-variant-numeric: tabular-nums; }
+.pscore { font-weight: 700; font-size: 1.15em; min-width: 52px; text-align: right; font-variant-numeric: tabular-nums; }
+.unlock-why { grid-column: 2 / -1; font-size: 0.84em; color: var(--muted); }
+
+/* B: the switcher pop-up */
+.pop { position: absolute; top: 62px; left: 24px; width: 380px; background: var(--card); border: 2px solid var(--line-strong); border-radius: 12px; box-shadow: 0 8px 28px rgb(0 0 0 / 18%); padding: 8px; z-index: 5; display: flex; flex-direction: column; gap: 2px; }
+.pop .row { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 10px 12px; border-radius: 8px; border: 0; background: none; text-align: left; cursor: pointer; width: 100%; }
+.pop .row:hover:not(:disabled) { background: var(--surface); }
+.pop .row[aria-current="true"] { background: var(--accent-wash); }
+.pop .row:disabled { cursor: default; opacity: 0.6; }
+.pop .row .s { color: var(--muted); font-size: 0.85em; grid-column: 1 / -1; }
+.pop .sep { height: 1px; background: var(--line); margin: 4px 6px; }
+.pop .head { font-size: 0.72em; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; padding: 6px 12px 2px; }
+
+/* C: the left bar */
+.left { width: 272px; flex: none; background: var(--surface); border-right: 1px solid var(--line); display: flex; flex-direction: column; }
+.left .lhead { padding: 16px 18px 12px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+.left .lhead b { font-size: 1em; }
+.left ul { list-style: none; margin: 0; padding: 8px; display: flex; flex-direction: column; gap: 2px; flex: 1; overflow: auto; }
+.left li button { width: 100%; text-align: left; border: 0; background: none; border-radius: 8px; padding: 10px 10px; display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; cursor: pointer; }
+.left li button[aria-current="true"] { background: var(--card); box-shadow: inset 3px 0 0 var(--accent); }
+.left li button:disabled { cursor: default; opacity: 0.6; }
+.left li .s { grid-column: 1 / -1; color: var(--muted); font-size: 0.84em; }
+.left .lfoot { padding: 14px 18px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
+
+/* phone */
+.phone .dock { padding: 10px 14px 8px; }
+.phone .content, .phone .course { padding: 20px 14px 28px; }
+.phone .qcard { padding: 16px; }
+.phone .course h1 { font-size: 1.3em; }
+.phone .paper { grid-template-columns: 28px 1fr auto; padding: 12px 14px; }
+.phone .paper .pstate { grid-column: 2 / -1; align-items: flex-start; flex-direction: row; gap: 10px; flex-wrap: wrap; }
+.phone .paper .pscore { grid-row: 1; grid-column: 3; }
+.phone-line { font-size: 0.85em; color: var(--muted); display: flex; flex-wrap: wrap; gap: 0 6px; }
+.phone-line b { color: var(--text); font-variant-numeric: tabular-nums; }
+.phone-line span { display: inline-block; }
+.sheet-scrim { position: absolute; inset: 0; background: var(--scrim); z-index: 6; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--card); border-radius: 16px 16px 0 0; padding: 10px 10px 18px; z-index: 7; display: flex; flex-direction: column; gap: 2px; }
+.sheet .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--line-strong); margin: 4px auto 8px; }
+.drawer { position: absolute; top: 0; bottom: 0; left: 0; width: 300px; z-index: 7; box-shadow: 0 0 28px rgb(0 0 0 / 25%); }
+.drawer .left { width: 100%; height: 100%; }
+.results { background: var(--card); border: 2px solid var(--line-strong); border-radius: 12px; padding: 22px 26px; display: flex; flex-direction: column; gap: 6px; }
+.results .big { font-size: 2.4em; font-weight: 700; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: no-preference) { .pop, .sheet, .drawer { animation: in 120ms ease-out; } @keyframes in { from { opacity: 0; } } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>Moving between papers in a bundle</h1>
+    <p>Step 9, G8. One offline page holding four papers of a course. Pick an option, a mode and a moment, then click through: open a paper, switch to another, go back. The frame uses the quiz page's own colours; the rest of the page (the map, the materials) stays as it is today and is left out here.</p>
+  </header>
+
+  <div class="controls" role="group" aria-label="Mockup settings">
+    <div class="ctl"><span>Option</span><div class="seg" data-ctl="opt"></div></div>
+    <div class="ctl"><span>Mode</span><div class="seg" data-ctl="mode"></div></div>
+    <div class="ctl"><span>Moment</span><div class="seg" data-ctl="moment"></div></div>
+    <div class="ctl"><span>Device</span><div class="seg" data-ctl="device"></div></div>
+  </div>
+
+  <div class="stage"><div class="scaler" id="scaler"><div class="frame" id="frame"></div></div></div>
+
+  <div class="notes" id="notes"></div>
+</div>
+
+<script>
+const PAPERS = [
+  { id: "us", title: "Ultrasound basics", q: 20, pts: 20, min: 25, prompt: "Which property of tissue sets the echo at a boundary?", choices: ["Acoustic impedance", "Proton density", "Attenuation of X-rays", "Half-life"], pick: 0 },
+  { id: "xr", title: "X-ray and CT", q: 15, pts: 18, min: 20, prompt: "What mainly sets the contrast of a plain X-ray image?", choices: ["Acoustic impedance", "The attenuation coefficient", "T1 relaxation time", "Count rate"], pick: 1 },
+  { id: "mr", title: "MRI physics", q: 12, pts: 14, min: 20, prompt: "Which tissue is bright on a T1-weighted image?", choices: ["Fat", "Cerebrospinal fluid", "Cortical bone", "Air"], pick: null },
+  { id: "nm", title: "Nuclear imaging", q: 10, pts: 10, min: 15, prompt: "Which isotope is used most in SPECT?", choices: ["Technetium-99m", "Fluorine-18", "Iodine-131", "Carbon-11"], pick: null },
+];
+const COURSE = "Diagnostic Technology, course 1";
+
+/* each paper's state, by mode and moment: status, answered, score (earned), clock left */
+const STATES = {
+  free: {
+    mid: { us: { st: "done", ans: 20, earned: 17 }, xr: { st: "open", ans: 6, left: "12:40" }, mr: { st: "new" }, nm: { st: "new" } },
+    end: { us: { st: "done", ans: 20, earned: 17 }, xr: { st: "done", ans: 15, earned: 13 }, mr: { st: "done", ans: 12, earned: 9 }, nm: { st: "done", ans: 10, earned: 9 } },
+  },
+  level: {
+    mid: { us: { st: "done", ans: 20, earned: 17 }, xr: { st: "open", ans: 6, left: "12:40" }, mr: { st: "lock", why: "Unlocks at 80% on X-ray and CT" }, nm: { st: "lock", why: "Unlocks at 80% on MRI physics" } },
+    end: { us: { st: "done", ans: 20, earned: 17 }, xr: { st: "done", ans: 15, earned: 15 }, mr: { st: "done", ans: 12, earned: 12 }, nm: { st: "done", ans: 10, earned: 9 } },
+  },
+  exam: {
+    mid: { us: { st: "open", ans: 18 }, xr: { st: "open", ans: 9 }, mr: { st: "open", ans: 0 }, nm: { st: "open", ans: 0 } },
+    end: { us: { st: "done", ans: 20, earned: 17 }, xr: { st: "done", ans: 15, earned: 13 }, mr: { st: "done", ans: 12, earned: 10 }, nm: { st: "done", ans: 10, earned: 9 } },
+  },
+};
+const MODE_LINE = {
+  free: ["Any order", "Each paper has its own clock and its own Submit"],
+  level: ["In turn", "80% on a paper unlocks the next"],
+  exam: ["Exam sitting", "One clock for all four papers, 1:30:00", "One Submit ends the sitting"],
+};
+
+const OPTIONS = [
+  { id: "A", label: "A: course list" },
+  { id: "B", label: "B: switcher" },
+  { id: "C", label: "C: left bar" },
+  { id: "AB", label: "A + B", rec: "recommended" },
+];
+const NOTES = {
+  A: [["How it works", "The page opens on the course list. Choosing a paper opens it; the Course button at the left of the top bar goes back to the list. The attempt keeps its place."],
+      ["Good", ["The list is the one place for progress, scores, locks, the sitting's clock and the overall result", "Nothing new on the paper's own screen except one button", "The same on a phone"]],
+      ["Weak", ["Going from paper 2 to paper 3 takes two clicks, through the list", "Under exam, moving around the sitting is slow"]]],
+  B: [["How it works", "The paper's title in the top bar opens a pop-up naming every paper with its state; choosing one opens it. The page opens on the first paper. There is no home screen."],
+      ["Good", ["One click from any paper to any other", "No extra screen to build"]],
+      ["Weak", ["No place for the course's progress, the locks' reasons, the overall score or the sitting's Start", "The first paper's start screen has to explain the whole bundle"]]],
+  C: [["How it works", "The proposal's design: a permanent bar on the left listing the papers, beside the questions. On a phone it becomes a drawer behind a Papers button."],
+      ["Good", ["Every paper's state always in view", "One click to switch"]],
+      ["Weak", ["A third column beside the right-hand sidebar (the map, the materials): at 1280 px the question column narrows to about 640 px with both open", "On a phone it is a drawer anyway, so two layouts to build and test", "Focus mode would have to hide it too"]]],
+  AB: [["How it works", "The course list is the home screen, as in A. In a paper, the title in the top bar opens B's switcher, which also offers the course list at its top."],
+      ["Good", ["The list holds what only a bundle has: progress, locks, the sitting's clock and Start, the overall result", "The switcher makes paper-to-paper one click, which the exam sitting needs", "No third column; the same model on a phone (the switcher is a bottom sheet)"]],
+      ["Cost", ["Both A and B, though B is small: a pop-up of the list's own rows", "One more keyboard path to test (the switcher opens from the title, Esc closes it)"]]],
+};
+
+const S = { opt: "AB", mode: "free", moment: "mid", device: "wide", view: "list", paper: "xr", pop: false, started: {} };
+try { const d = localStorage.getItem("bundle-mock-device"); if (d) S.device = d; } catch (e) {}
+if (window.innerWidth < 700) S.device = "phone";
+
+const pct = (e, p) => Math.round((100 * e) / p);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const stOf = (id) => STATES[S.mode][S.moment][id];
+const P = (id) => PAPERS.find((p) => p.id === id);
+const phone = () => S.device === "phone";
+
+function stateText(p, st) {
+  if (st.st === "lock") return "Locked";
+  if (st.st === "done") return `Submitted · ${pct(st.earned, p.pts)}%`;
+  if (st.st === "new" && !S.started[p.id]) return "Not started";
+  const ans = st.ans ?? 0;
+  return `${ans} of ${p.q} answered${st.left ? ` · ${st.left} left` : ""}`;
+}
+function totals() {
+  let earned = 0, pts = 0, done = 0, ans = 0, q = 0;
+  for (const p of PAPERS) { const st = stOf(p.id); q += p.q; ans += st.ans ?? 0; if (st.st === "done") { earned += st.earned; pts += p.pts; done += 1; } }
+  return { earned, pts, done, ans, q };
+}
+
+/* ---------- pieces ---------- */
+function paperRow(p, i) {
+  const st = stOf(p.id), locked = st.st === "lock", done = st.st === "done";
+  const action = locked ? "" : done ? "Review" : st.st === "new" ? "Start" : S.mode === "exam" ? "Open" : "Continue";
+  const fill = done ? 100 : Math.round(100 * (st.ans ?? 0) / p.q);
+  const meta = `${p.q} questions · ${p.pts} points${S.mode === "exam" ? "" : ` · ${p.min} min`}`;
+  return `<li><div class="paper" role="button" tabindex="${locked ? -1 : 0}" ${locked ? 'aria-disabled="true"' : ""} data-act="open" data-id="${p.id}">
+    <span class="num ${done ? "done" : locked ? "lock" : ""}">${done ? "✓" : i + 1}</span>
+    <span class="ptitle">${esc(p.title)}</span>
+    <span class="pstate">${locked ? `<span class="chip lock">Locked</span>` : `<span>${esc(stateText(p, st))}</span><span class="bar ${done ? "ok" : ""}"><i style="width:${fill}%"></i></span>`}</span>
+    <span class="pscore">${done ? `${st.earned}/${p.pts}` : locked ? "" : `<span class="btn sm">${action}</span>`}</span>
+    <span class="pmeta">${meta}</span>
+    ${locked ? `<span class="unlock-why">${esc(st.why)}</span>` : ""}
+  </div></li>`;
+}
+
+function courseList() {
+  const t = totals();
+  const chips = MODE_LINE[S.mode].map((x, i) => (i === 0 ? `<span class="chip">${x}</span>` : `<span>${x}</span>`)).join(" · ");
+  let summary;
+  if (S.mode === "exam" && S.moment === "mid")
+    summary = `<div><div class="lbl">Sitting clock</div><div class="big">1:02:14</div><div style="color:var(--muted);font-size:.88em">left of 1:30:00</div></div>
+      <div class="grow"><div class="lbl">Answered</div><div><b>${t.ans}</b> of ${t.q} questions, across 4 papers</div></div>
+      <button class="btn primary" data-act="noop">Submit all</button>`;
+  else if (S.moment === "end" && S.mode === "exam")
+    summary = `<div><div class="lbl">Overall</div><div class="big">${pct(t.earned, t.pts)}%</div><div style="color:var(--muted);font-size:.88em">${t.earned} of ${t.pts} points</div></div>
+      <div class="grow" style="color:var(--muted)">Each paper opens its own results and review.</div><button class="btn" data-act="noop">Download results</button>`;
+  else if (S.moment === "end")
+    summary = `<div><div class="lbl">Course</div><div class="big">4 of 4</div><div style="color:var(--muted);font-size:.88em">papers submitted</div></div>
+      <div class="grow"><div class="lbl">Points so far</div><div><b>${t.earned}</b> of ${t.pts}, ${pct(t.earned, t.pts)}%</div></div>`;
+  else
+    summary = `<div><div class="lbl">Course</div><div class="big">${t.done} of 4</div><div style="color:var(--muted);font-size:.88em">papers submitted</div></div>
+      <div class="grow"><div class="lbl">${S.mode === "level" ? "Unlocked" : "In progress"}</div><div>${S.mode === "level" ? "2 of 4 papers · the next at 80%" : "X-ray and CT, 12:40 left on its clock"}</div></div>`;
+  return `<div class="course">
+    <div><div class="part">Course</div><h1>${COURSE}</h1></div>
+    <div class="mode-line">${chips}</div>
+    <div class="summary">${summary}</div>
+    <ul class="papers">${PAPERS.map(paperRow).join("")}</ul>
+  </div>`;
+}
+
+function statusLine(p) {
+  const st = stOf(p.id), ans = st.ans ?? 0;
+  const parts = [];
+  if (S.mode === "exam") parts.push(`Sitting <b>1:02:14</b> left`, `Paper <b>${PAPERS.indexOf(p) + 1}</b> of 4`);
+  else if (st.left) parts.push(`Time left <b>${st.left}</b>`);
+  parts.push(`Question <b>${Math.min(ans + 1, p.q)}</b> of ${p.q}`);
+  const fill = Math.round((100 * ans) / p.q);
+  parts.push(`${ans} of ${p.q} answered <span class="bar"><i style="width:${fill}%"></i></span> <b>${fill}%</b>`);
+  return parts;
+}
+
+function titleControl(p) {
+  const course = S.opt === "A" || S.opt === "AB";
+  const sw = S.opt === "B" || S.opt === "AB";
+  const back = course ? `<button class="btn ghost course-btn" data-act="list" aria-label="Back to the course list">‹ Course</button>` : "";
+  const name = sw
+    ? `<button class="switch" data-act="pop" aria-haspopup="true" aria-expanded="${S.pop}"><span class="t">${esc(p.title)}</span><span class="caret">▼</span></button>`
+    : `<span class="t">${esc(p.title)}</span>`;
+  return `<span class="dock-title">${back}${name}</span>`;
+}
+
+function dock(p) {
+  const submit = S.mode === "exam" ? "Submit all" : "Submit";
+  const done = stOf(p.id).st === "done";
+  if (phone()) {
+    const line = statusLine(p).slice(0, S.mode === "exam" ? 3 : 2).map((x) => `<span>${x}</span>`).join("<span>·</span>");
+    return `<div class="dock">
+      <div class="dock-row">${titleControl(p)}<span class="dock-spacer"></span>${done ? "" : `<button class="btn primary sm">${submit}</button>`}</div>
+      ${done ? "" : `<div class="phone-line">${line}</div>`}
+    </div>`;
+  }
+  return `<div class="dock">
+    <div class="dock-row">${titleControl(p)}<span class="dock-spacer"></span>
+      <button class="btn">⛶ Focus mode</button><span class="size"><span>A−</span><span>1×</span><span>A+</span></span><button class="btn" aria-label="Appearance"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 1.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/></svg></button>
+      ${done ? "" : `<button class="btn primary">${submit}</button>`}</div>
+    ${done ? "" : `<ul class="status">${statusLine(p).map((x) => `<li>${x}</li>`).join("")}</ul>`}
+  </div>`;
+}
+
+function paperBody(p) {
+  const st = stOf(p.id);
+  if (st.st === "done")
+    return `<div class="content"><div class="part">${esc(p.title)}</div><div class="results"><div class="lbl" style="font-size:.72em;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em">Your score</div>
+      <div class="big">${pct(st.earned, p.pts)}%</div><div>${st.earned} of ${p.pts} points · the paper's normal results page and review follow</div></div></div>`;
+  if (st.st === "new" && !S.started[p.id])
+    return `<div class="content"><div class="qcard"><div class="part">Paper ${PAPERS.indexOf(p) + 1} of 4</div><p class="prompt" style="font-size:1.4em">${esc(p.title)}</p>
+      <div style="color:var(--muted)">${p.q} questions · ${p.pts} points · ${p.min} min, its own clock</div>
+      <div class="qfoot"><span></span><button class="btn primary" data-act="start" data-id="${p.id}">Start</button></div></div></div>`;
+  const ch = p.choices.map((c, i) => `<div class="choice ${i === p.pick ? "on" : ""}"><span class="dot"></span>${esc(c)}</div>`).join("");
+  return `<div class="content"><div class="qcard">
+    <div class="qhead">Question ${Math.min((st.ans ?? 0) + 1, p.q)} of ${p.q} <small>· 1 point · Choose one</small></div>
+    <p class="prompt">${esc(p.prompt)}</p>${ch}
+    <div class="qfoot"><button class="btn">Flag</button><span style="color:var(--muted);font-size:.9em">The rest of the paper scrolls below</span></div>
+  </div></div>`;
+}
+
+function switcherRows() {
+  const rows = [];
+  if (S.opt === "AB") rows.push(`<button class="row" data-act="list"><span><b>Course list</b></span><span>‹</span><span class="s">Progress, ${S.mode === "exam" ? "the sitting's clock and Submit all" : S.mode === "level" ? "what unlocks next" : "every paper's score"}</span></button><div class="sep"></div>`);
+  rows.push(`<div class="head">${COURSE}</div>`);
+  for (const p of PAPERS) {
+    const st = stOf(p.id), cur = S.view === "paper" && S.paper === p.id;
+    rows.push(`<button class="row" data-act="go" data-id="${p.id}" ${st.st === "lock" ? "disabled" : ""} aria-current="${cur}">
+      <span><b>${esc(p.title)}</b></span><span>${st.st === "done" ? "✓" : st.st === "lock" ? "🔒︎" : ""}</span><span class="s">${esc(st.st === "lock" ? st.why : stateText(p, st))}</span></button>`);
+  }
+  return rows.join("");
+}
+
+function leftBar() {
+  const t = totals();
+  const items = PAPERS.map((p) => {
+    const st = stOf(p.id), cur = S.view === "paper" && S.paper === p.id;
+    return `<li><button data-act="go" data-id="${p.id}" ${st.st === "lock" ? "disabled" : ""} aria-current="${cur}">
+      <b>${esc(p.title)}</b><span>${st.st === "done" ? `${st.earned}/${p.pts}` : st.st === "lock" ? "🔒︎" : ""}</span>
+      <span class="s">${esc(st.st === "lock" ? st.why : stateText(p, st))}</span></button></li>`;
+  }).join("");
+  const foot = S.mode === "exam" && S.moment === "mid"
+    ? `<div><div class="lbl" style="font-size:.72em;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em">Sitting</div><b style="font-size:1.4em">1:02:14</b> left</div><button class="btn primary">Submit all</button>`
+    : S.moment === "end"
+      ? `<div><b>${t.earned} of ${t.pts}</b> points, ${pct(t.earned, t.pts)}%${S.mode === "exam" ? " overall" : ""}</div>`
+      : `<div>${t.done} of 4 papers submitted</div>`;
+  return `<aside class="left"><div class="lhead"><b>${COURSE}</b><span class="mode-line"><span class="chip">${MODE_LINE[S.mode][0]}</span></span></div>
+    <ul>${items}</ul><div class="lfoot">${foot}</div></aside>`;
+}
+
+/* ---------- the frame ---------- */
+function frame() {
+  const p = P(S.paper);
+  const hasList = S.opt !== "B";
+  if (S.opt === "B" && S.view === "list") S.view = "paper";
+  let main;
+  if (S.view === "list" && hasList && S.opt !== "C") main = `<div class="main"><div class="scroll">${courseList()}</div></div>`;
+  else {
+    let dk = dock(p);
+    if (S.opt === "C" && phone()) dk = dk.replace('<span class="dock-title">', '<span class="dock-title"><button class="btn sm" data-act="pop">☰ Papers</button>');
+    main = `<div class="main">${dk}<div class="scroll">${paperBody(p)}</div></div>`;
+  }
+  let overlay = "";
+  if (S.pop && S.opt !== "C" && S.opt !== "A") {
+    overlay = phone()
+      ? `<div class="sheet-scrim" data-act="close"></div><div class="sheet" role="dialog" aria-label="Papers"><div class="grab"></div>${switcherRows()}</div>`
+      : `<div class="pop" role="dialog" aria-label="Papers" style="left:${S.opt === "AB" ? 118 : 24}px">${switcherRows()}</div>`;
+  }
+  if (S.pop && S.opt === "C" && phone()) overlay = `<div class="sheet-scrim" data-act="close"></div><div class="drawer">${leftBar()}</div>`;
+  const side = S.opt === "C" && !phone() ? leftBar() : "";
+  return `<div class="app">${side}${main}${overlay}</div>`;
+}
+
+/* ---------- controls, notes, render ---------- */
+const CTL = {
+  opt: OPTIONS.map((o) => [o.id, `${o.label}${o.rec ? ` <span class="rec">(${o.rec})</span>` : ""}`]),
+  mode: [["free", "free"], ["level", "level"], ["exam", "exam"]],
+  moment: [["mid", "Mid-way"], ["end", "Finished"]],
+  device: [["wide", "1280 × 800"], ["phone", "Phone, 390"]],
+};
+function renderControls() {
+  for (const [key, items] of Object.entries(CTL)) {
+    document.querySelector(`[data-ctl="${key}"]`).innerHTML = items
+      .map(([v, l]) => `<button type="button" data-set="${key}" data-v="${v}" aria-pressed="${S[key] === v}">${l}</button>`).join("");
+  }
+}
+function renderNotes() {
+  document.getElementById("notes").innerHTML = NOTES[S.opt]
+    .map(([h, body]) => `<section class="note"><h2>${h}</h2>${Array.isArray(body) ? `<ul>${body.map((b) => `<li>${b}</li>`).join("")}</ul>` : `<p>${body}</p>`}</section>`).join("");
+}
+function fit() {
+  const sc = document.getElementById("scaler"), fr = document.getElementById("frame");
+  sc.classList.toggle("phone", phone());
+  const w = phone() ? 390 : 1280, h = phone() ? 844 : 800;
+  const k = Math.min(1, sc.clientWidth / w);
+  fr.style.transform = `scale(${k})`;
+  sc.style.height = `${h * k}px`;
+}
+function render() {
+  renderControls();
+  renderNotes();
+  document.getElementById("frame").innerHTML = frame();
+  fit();
+}
+
+document.addEventListener("click", (e) => {
+  const set = e.target.closest("[data-set]");
+  if (set) {
+    S[set.dataset.set] = set.dataset.v;
+    S.pop = false;
+    if (set.dataset.set === "device") { try { localStorage.setItem("bundle-mock-device", S.device); } catch (err) {} }
+    if (set.dataset.set === "opt") S.view = S.opt === "B" || S.opt === "C" ? "paper" : "list";
+    if (set.dataset.set === "mode" || set.dataset.set === "moment") { S.started = {}; if (S.opt === "A" || S.opt === "AB") S.view = "list"; }
+    render();
+    return;
+  }
+  const a = e.target.closest("[data-act]");
+  if (!a || !document.getElementById("frame").contains(a)) return;
+  const act = a.dataset.act;
+  if (act === "open" || act === "go") {
+    if (a.getAttribute("aria-disabled") === "true" || a.disabled) return;
+    S.paper = a.dataset.id; S.view = "paper"; S.pop = false;
+  } else if (act === "list") { S.view = "list"; S.pop = false; }
+  else if (act === "pop") S.pop = !S.pop;
+  else if (act === "close") S.pop = false;
+  else if (act === "start") S.started[a.dataset.id] = true;
+  else return;
+  render();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && S.pop) { S.pop = false; render(); }
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches?.(".paper[role=button]")) { e.preventDefault(); e.target.click(); }
+});
+window.addEventListener("resize", fit);
+render();
+</script>
