@@ -61,7 +61,8 @@ rubric.weights            fixed    error    a criterion weight that is not a pos
 rubric.duplicate-id       fixed    error    two criteria with the same id
 review.fix                fixed    error    with `check --review`: a question the learner marked fix is unchanged since
 review.drop               fixed    error    with `check --review`: a question the learner marked drop is still in the quiz
-survey.forbidden          fixed    error    in a survey: pass_mark, pick, feedback: instant, partial or graded=
+survey.forbidden          fixed    error    in a survey: pass_mark, pick, feedback: instant, view: rapid, partial or graded=
+view.type                 fixed    error    in a `view: rapid` quiz, a question of a type the rapid view does not play: fields, ordering, matching, essay, code or scale
 ignore.invalid            fixed    error    check-ignore without because, or naming a rule that cannot be ignored
 config.ignored            fixed    info     a finding was hidden by check-ignore (shown so that nothing is silently hidden)
 choice.duplicate          quality  warning  two choices of a question say the same thing

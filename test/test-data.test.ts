@@ -83,8 +83,8 @@ function quizFiles(): string[] {
 describe("valid quizzes", () => {
   const files = quizFiles();
 
-  it("finds seven examples, the blank template and five fixtures", () => {
-    expect(files.length).toBe(13);
+  it("finds eight examples, the blank template and five fixtures", () => {
+    expect(files.length).toBe(14);
   });
 
   for (const file of files) {

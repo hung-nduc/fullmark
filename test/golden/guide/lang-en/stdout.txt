@@ -53,6 +53,7 @@ Unknown keys are an error (`syntax.unknown-key`). Only `title` is required.
 | `profile` | a check profile (section 12) | `default`, or `survey` for a survey |
 | `time_limit` | `90s`, `45m`, `1h30m`. When it runs out the page submits | untimed |
 | `feedback` | `end` or `instant`. With `instant`, each auto-graded question can be checked at once and is then locked | `end` |
+| `view` | `rapid`: one question at a time, moving on when each is answered, with no going back (see "The rapid view" below) | the normal page |
 | `pass_mark` | 0 to 100, a percent of the auto-graded points, shown as the goal | none |
 | `shuffle_questions`, `shuffle_choices` | `true` or `false` | `false` |
 | `type_order` | `none`, `by-section` or `by-quiz`: the types come in a set order | `none` |
@@ -125,6 +126,38 @@ value: true
 
 ::: explanation
 Every even number above 2 has the divisor 2.
+:::
+````
+
+### The rapid view
+
+`view: rapid` plays the quiz one question at a time, for quick drills of short questions: a question fills the screen, answering moves on, and there is no going back. The learner answers from the keyboard (`1` to `9` pick a choice by its place on screen, `Enter` moves on, a number alone never does) or by pointer, and **Skip** leaves a question unanswered. The end is the normal results page, and the score is the normal score. `feedback: instant` checks each answer before moving on; the default shows nothing until the end. Only `single`, `multi`, `truefalse`, `numeric`, `short` and `blanks` questions are played: any other is an error (`view.type`), and a survey cannot use the key. Sections, a passage, hints, materials and a time limit work as usual; keep each question answerable in a few seconds.
+
+````quiz-example
+---
+title: "Signals: quick drill"
+view: rapid
+time_limit: 5m
+---
+
+## Which property turns a shift in time into a phase factor? {type=single id=shift-property}
+
+- [ ] Linearity
+- [x] Time shift
+- [ ] Scaling
+
+::: explanation
+Shifting in time multiplies the transform by a phase factor.
+:::
+
+## What is the fundamental period, in seconds, of $sin(5pi t)$? {type=numeric id=period-sin}
+
+```answer
+value: 0.4
+```
+
+::: explanation
+The period is $2pi / 5pi = 0.4$ s.
 :::
 ````
 

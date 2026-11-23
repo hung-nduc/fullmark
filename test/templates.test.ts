@@ -49,7 +49,7 @@ describe("content.names-control over what ships", () => {
   ];
 
   it("covers every example and the blank template", () => {
-    expect(quizzes.length).toBe(8);
+    expect(quizzes.length).toBe(9);
   });
 
   for (const file of quizzes) {

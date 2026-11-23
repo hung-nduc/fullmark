@@ -496,6 +496,11 @@
       "id": "theme.unknown-font",
       "level": "error",
       "options": {}
+    },
+    {
+      "id": "view.type",
+      "level": "error",
+      "options": {}
     }
   ],
   "version": 1
