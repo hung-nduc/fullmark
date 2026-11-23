@@ -512,7 +512,14 @@
                 <div style="display: flex; flex-direction: column; gap: 12px; padding: 4px 18px 12px">
                   <div style="position: relative">
                     <button onClick="{{toggleDd}}" aria-haspopup="listbox" aria-expanded="{{ddExpanded}}" aria-label="{{ddAria}}" style="{{ddBtn}}">
-                      <sc-if value="{{hCur.ring}}" hint-placeholder-val="{{ true }}"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" style="flex-shrink: 0">
+                      <sc-if value="{{hCur.ringSeg}}" hint-placeholder-val="{{ false }}"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" style="flex-shrink: 0">
+                              <sc-for list="{{hCur.arcs}}" as="ac" hint-placeholder-count="2">
+                                <circle cx="14" cy="14" r="10" fill="none" stroke="{{t.line}}" stroke-width="3" stroke-dasharray="{{ac.tDash}}" stroke-dashoffset="{{ac.off}}" transform="rotate(-90 14 14)"></circle>
+                                <circle cx="14" cy="14" r="10" fill="none" stroke="{{t.accent}}" stroke-width="3" stroke-dasharray="{{ac.fDash}}" stroke-dashoffset="{{ac.off}}" transform="rotate(-90 14 14)"></circle>
+                              </sc-for>
+                              <circle cx="14" cy="14" r="{{hCur.discR}}" fill="{{t.accent}}"></circle>
+                              <path d="M9 14.5l3.5 3.5L19 11" fill="none" stroke="{{hCur.tickColor}}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                            </svg></sc-if><sc-if value="{{hCur.ringPlain}}" hint-placeholder-val="{{ true }}"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" style="flex-shrink: 0">
                               <circle cx="14" cy="14" r="10" fill="none" stroke="{{t.line}}" stroke-width="3"></circle>
                               <circle cx="14" cy="14" r="10" fill="none" stroke="{{t.accent}}" stroke-width="3" stroke-dasharray="{{hCur.dash}}" transform="rotate(-90 14 14)"></circle>
                               <circle cx="14" cy="14" r="{{hCur.discR}}" fill="{{t.accent}}"></circle>
@@ -528,7 +535,14 @@
                       <div role="listbox" aria-label="Papers" style="{{ddList}}">
                         <sc-for list="{{mapCards}}" as="mc" hint-placeholder-count="4">
                           <button role="option" aria-selected="{{mc.selected}}" onClick="{{mc.pick2}}" disabled="{{mc.locked}}" title="{{mc.name}}" style="{{mc.optStyle}}">
-                            <sc-if value="{{mc.ring}}" hint-placeholder-val="{{ true }}"><svg width="24" height="24" viewBox="0 0 28 28" aria-hidden="true" style="flex-shrink: 0">
+                            <sc-if value="{{mc.ringSeg}}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 28 28" aria-hidden="true" style="flex-shrink: 0">
+                              <sc-for list="{{mc.arcs}}" as="ac" hint-placeholder-count="2">
+                                <circle cx="14" cy="14" r="10" fill="none" stroke="{{t.line}}" stroke-width="3" stroke-dasharray="{{ac.tDash}}" stroke-dashoffset="{{ac.off}}" transform="rotate(-90 14 14)"></circle>
+                                <circle cx="14" cy="14" r="10" fill="none" stroke="{{t.accent}}" stroke-width="3" stroke-dasharray="{{ac.fDash}}" stroke-dashoffset="{{ac.off}}" transform="rotate(-90 14 14)"></circle>
+                              </sc-for>
+                              <circle cx="14" cy="14" r="{{mc.discR}}" fill="{{t.accent}}"></circle>
+                              <path d="M9 14.5l3.5 3.5L19 11" fill="none" stroke="{{mc.tickColor}}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                            </svg></sc-if><sc-if value="{{mc.ringPlain}}" hint-placeholder-val="{{ true }}"><svg width="24" height="24" viewBox="0 0 28 28" aria-hidden="true" style="flex-shrink: 0">
                               <circle cx="14" cy="14" r="10" fill="none" stroke="{{t.line}}" stroke-width="3"></circle>
                               <circle cx="14" cy="14" r="10" fill="none" stroke="{{t.accent}}" stroke-width="3" stroke-dasharray="{{mc.dash}}" transform="rotate(-90 14 14)"></circle>
                               <circle cx="14" cy="14" r="{{mc.discR}}" fill="{{t.accent}}"></circle>
@@ -684,7 +698,7 @@
 
       </div>
     </x-dc>
-    <script type="text/x-dc" data-dc-script data-props='{"option":{"editor":"enum","options":["A","B","C","AB"],"default":"AB"},"mode":{"editor":"enum","options":["free","level","exam"],"default":"free"},"moment":{"editor":"enum","options":["mid","end"],"default":"mid"},"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"font":{"editor":"enum","options":["system","sans","serif","readable"],"default":"system"},"phone":{"editor":"enum","options":["no","yes"],"default":"no"},"screen":{"editor":"enum","options":["list","paper"],"default":"list"},"switcherOpen":{"editor":"enum","options":["no","yes"],"default":"no"},"home":{"editor":"enum","options":["first","1","2","3"],"default":"first"},"switch":{"editor":"enum","options":["pop","map","menu","hybrid"],"default":"pop"},"paperListOpen":{"editor":"enum","options":["no","yes"],"default":"no"},"partsBar":{"editor":"enum","options":["no","yes"],"default":"no"},"scale":{"editor":"enum","options":["small","large"],"default":"small"},"paperOn":{"editor":"enum","options":["us","xr","mr","nm","rp","iq","mg","fl","fr"],"default":"xr"},"frameHeight":{"editor":"int","default":0,"min":0,"max":3000},"$preview":{"width":1280,"height":940}}'>
+    <script type="text/x-dc" data-dc-script data-props='{"option":{"editor":"enum","options":["A","B","C","AB"],"default":"AB"},"mode":{"editor":"enum","options":["free","level","exam"],"default":"free"},"moment":{"editor":"enum","options":["mid","end"],"default":"mid"},"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"font":{"editor":"enum","options":["system","sans","serif","readable"],"default":"system"},"phone":{"editor":"enum","options":["no","yes"],"default":"no"},"screen":{"editor":"enum","options":["list","paper"],"default":"list"},"switcherOpen":{"editor":"enum","options":["no","yes"],"default":"no"},"home":{"editor":"enum","options":["first","1","2","3"],"default":"first"},"switch":{"editor":"enum","options":["pop","map","menu","hybrid"],"default":"pop"},"paperListOpen":{"editor":"enum","options":["no","yes"],"default":"no"},"partsBar":{"editor":"enum","options":["no","yes"],"default":"no"},"ringParts":{"editor":"enum","options":["no","yes"],"default":"no"},"scale":{"editor":"enum","options":["small","large"],"default":"small"},"paperOn":{"editor":"enum","options":["us","xr","mr","nm","rp","iq","mg","fl","fr"],"default":"xr"},"frameHeight":{"editor":"int","default":0,"min":0,"max":3000},"$preview":{"width":1280,"height":940}}'>
       class Component extends DCLogic {
         renderVals() {
           var self = this;
@@ -1042,6 +1056,20 @@
                 fill: "display: block; height: 100%; width: " + ((100 * got) / n).toFixed(1) + "%; background: " + t.accent
               };
             });
+          });
+          var ringParts = this.props.ringParts === "yes";
+          mapCards.forEach(function (mc, i) {
+            var p = PAPERS[i], st = states[p.id], a = st.ans || 0, isDone = st.st === "done";
+            var ps = partsOf(p), L = RING10, gap = ps.length > 1 ? 2.6 : 0, at = 0;
+            mc.arcs = ps.map(function (part) {
+              var n = part.to - part.from, got = isDone ? n : Math.max(0, Math.min(a, part.to) - part.from);
+              var len = (L * n) / p.q - gap, f = len * (got / n);
+              var arc = { tDash: len.toFixed(2) + " " + (L - len).toFixed(2), fDash: f.toFixed(2) + " " + (L - f).toFixed(2), off: (-(at + gap / 2)).toFixed(2) };
+              at += (L * n) / p.q;
+              return arc;
+            });
+            mc.ringSeg = mc.ring && ringParts && !isDone;
+            mc.ringPlain = mc.ring && !(ringParts && !isDone);
           });
           var hCur = mapCards[PAPERS.indexOf(mapPaper)];
           var hybridVals = {

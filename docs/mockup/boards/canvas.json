@@ -790,6 +790,22 @@
    "h": 940,
    "is_interactive": true,
    "title": "Option: the parts bar on the large course, exam: Final review's 9 segments, Mammography's one"
+  },
+  "BundleHybridListRing.dc.html": {
+   "x": 8630,
+   "y": 41400,
+   "w": 1280,
+   "h": 940,
+   "is_interactive": true,
+   "title": "Option: the paper's ring in segments, one arc per part, each filled by its share answered (compare the bar)"
+  },
+  "BundleHybridLargeListRing.dc.html": {
+   "x": 9990,
+   "y": 41400,
+   "w": 1280,
+   "h": 940,
+   "is_interactive": true,
+   "title": "Option: segmented rings on the large course, exam: Final review's 9 arcs, one plain ring for a paper without parts"
   }
  },
  "createdOnFiles": {
@@ -908,7 +924,7 @@
    "y": 41120,
    "text": "Bundle: the hybrid, a paper list above the map",
    "kind": "title1",
-   "maxW": 8550,
+   "maxW": 11270,
    "w": 240
   }
  },
@@ -1015,7 +1031,9 @@
   "BundleHybridLargeList.dc.html",
   "BundleHybridPhone.dc.html",
   "BundleHybridListBar.dc.html",
-  "BundleHybridLargeListBar.dc.html"
+  "BundleHybridLargeListBar.dc.html",
+  "BundleHybridListRing.dc.html",
+  "BundleHybridLargeListRing.dc.html"
  ],
  "pages": [],
  "title": "fullmark themes"
