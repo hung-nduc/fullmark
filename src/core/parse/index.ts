@@ -1,4 +1,4 @@
-import type { AssetRef, FrontMatter, Question, Quiz, Section } from "../ir";
+import { type AssetRef, type FrontMatter, type Question, type Quiz, RAPID_TYPES, type Section } from "../ir";
 import type { Issue } from "../issue";
 import { parseFrontMatter } from "./front-matter";
 import { mathIssues, stringMathIssues } from "./math";
@@ -162,6 +162,18 @@ export function parse(text: string, file: string, options: ParseOptions = {}): P
         `pick=${head.pick}, but the section has ${questions.length} question${questions.length === 1 ? "" : "s"}`,
         "pick from 1 up to the number of questions",
       );
+    }
+    // the rapid view plays short questions only; a survey's own rule (`survey.forbidden`) already refuses the key
+    if (fm.view === "rapid" && fm.kind !== "survey") {
+      for (const question of questions) {
+        if ((RAPID_TYPES as readonly string[]).includes(question.type)) continue;
+        r.error(
+          "view.type",
+          question.line,
+          `a question of type \`${question.type}\` is not played in the rapid view (\`view: rapid\`)`,
+          "use single, multi, truefalse, numeric, short or blanks, or remove `view: rapid`",
+        );
+      }
     }
     sections.push({ ...head, questions });
   }

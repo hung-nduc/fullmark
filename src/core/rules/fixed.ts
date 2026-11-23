@@ -479,9 +479,17 @@ export const FIXED_RULES: FixedRule[] = [
   fixed(
     "survey.forbidden",
     "parser",
-    "in a survey: pass_mark, pick, feedback: instant, partial or graded=",
+    "in a survey: pass_mark, pick, feedback: instant, view: rapid, partial or graded=",
     file("## Q {type=single id=q}\n\n- [ ] a\n- [ ] b", "title: T\nkind: survey\npass_mark: 50"),
     "remove the key: a survey has no score",
+  ),
+  fixed(
+    "view.type",
+    "parser",
+    "in a `view: rapid` quiz, a question of a type the rapid view does not play: fields, ordering, matching, essay, code or scale",
+    file("## Q {type=essay id=q}\n\nExplain it.", "title: T\nview: rapid"),
+    "use single, multi, truefalse, numeric, short or blanks, or remove `view: rapid`; a quiz with long questions is played on the normal page",
+    "The rapid view moves on as soon as a question is answered, which a long answer, a drag or a table of fields cannot do.",
   ),
   fixed(
     "ignore.invalid",

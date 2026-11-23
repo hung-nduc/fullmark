@@ -548,5 +548,9 @@
     "rule": "math.syntax",
     "line": 5,
     "note": "line in the sheet"
+  },
+  "view-type-essay": {
+    "rule": "view.type",
+    "line": 6
   }
 }

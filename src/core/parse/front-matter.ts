@@ -16,6 +16,7 @@ const KEYS = [
   "profile",
   "time_limit",
   "feedback",
+  "view",
   "pass_mark",
   "shuffle_questions",
   "shuffle_choices",
@@ -230,6 +231,11 @@ export function parseFrontMatter(o: Outline, file: string, r: Reporter): FrontMa
       case "feedback":
         fm.feedback = oneOf(e, ["end", "instant"] as const) ?? fm.feedback;
         break;
+      case "view": {
+        const v = oneOf(e, ["rapid"] as const);
+        if (v !== undefined) fm.view = v;
+        break;
+      }
       case "pass_mark": {
         const n = readNumber(scalarText(e.value) ?? "");
         if (n === null || n < 0 || n > 100) bad(e, "a number from 0 to 100");
@@ -303,6 +309,7 @@ export function parseFrontMatter(o: Outline, file: string, r: Reporter): FrontMa
     };
     forbid("pass_mark", "pass_mark");
     forbid("partial", "partial");
+    forbid("view", "view: rapid");
     const fb = seen.get("feedback");
     if (fb && scalarText(fb.value) === "instant") {
       r.error("survey.forbidden", fb.line, "`feedback: instant` is not allowed in a survey", "remove feedback");

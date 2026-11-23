@@ -307,6 +307,9 @@ export function pageQuizOf(
     id: s.id,
     title: s.title,
     introHtml: s.intro.trim() === "" ? "" : md.block(s.intro),
+    ...(quiz.frontMatter.view === "rapid" && s.passages[0] !== undefined
+      ? { passageHtml: md.block(s.passages[0].text) }
+      : {}),
     ...(s.pick !== null ? { pick: s.pick } : {}),
     ...(s.time !== null ? { time: s.time } : {}),
     questions: s.questions.map((q) => {
@@ -332,6 +335,7 @@ export function pageQuizOf(
     ...(quiz.frontMatter.timeLimit !== null ? { timeLimit: quiz.frontMatter.timeLimit } : {}),
     ...(quiz.frontMatter.passMark !== null ? { passMark: quiz.frontMatter.passMark } : {}),
     ...(quiz.frontMatter.feedback === "instant" ? { feedback: "instant" as const } : {}),
+    ...(quiz.frontMatter.view === "rapid" ? { view: "rapid" as const } : {}),
     uiLang,
     lang: quiz.frontMatter.lang,
     sections,

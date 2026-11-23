@@ -33,6 +33,8 @@ export const FrontMatterSchema = z.object({
   /** seconds; null when untimed */
   timeLimit: z.number().positive().nullable(),
   feedback: z.enum(["end", "instant"]),
+  /** `view: rapid`: one question at a time (QUIZ_SYNTAX.md, section 2); absent for the normal page, so a quiz without the key parses as before */
+  view: z.literal("rapid").optional(),
   /** percent of auto-graded points; null when there is none */
   passMark: z.number().min(0).max(100).nullable(),
   shuffleQuestions: z.boolean(),
@@ -208,6 +210,9 @@ export const QuestionSchema = z.discriminatedUnion("type", [
 ]);
 export type Question = z.infer<typeof QuestionSchema>;
 export type QuestionType = Question["type"];
+
+/** The types the rapid view plays (`view: rapid`); any other is `view.type`. */
+export const RAPID_TYPES = ["single", "multi", "truefalse", "numeric", "short", "blanks"] as const;
 
 export const QUESTION_TYPES = [
   "single",

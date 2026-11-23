@@ -92,5 +92,6 @@
   "syntax.value",
   "syntax.yaml",
   "theme.unknown",
-  "theme.unknown-font"
+  "theme.unknown-font",
+  "view.type"
 ]
