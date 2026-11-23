@@ -475,7 +475,10 @@ test("on a phone the status line wraps between its segments, never inside one", 
   const segs = page.locator(".fm-phone-seg");
   await expect(segs.first()).toBeVisible();
   const lines = await segs.evaluateAll((els) =>
-    els.map((el) => [el.textContent, el.getBoundingClientRect().height / Number.parseFloat(getComputedStyle(el).lineHeight)]),
+    els.map((el) => [
+      el.textContent,
+      el.getBoundingClientRect().height / Number.parseFloat(getComputedStyle(el).lineHeight),
+    ]),
   );
   expect(lines.length).toBeGreaterThan(1);
   for (const [text, n] of lines) expect(Number(n), String(text)).toBeLessThan(1.5);
