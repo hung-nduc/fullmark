@@ -94,3 +94,11 @@ export function focusChip(): void {
 /** Whether the focus is inside a sidebar. */
 export const focusInSidebar = (): boolean =>
   typeof document !== "undefined" && document.activeElement?.closest(".fm-side") != null;
+
+/** The option of the paper whose map shows takes the focus (`P`, and the list opening). */
+export const focusPaper = (): void => {
+  if (typeof document === "undefined") return;
+  const el = document.querySelector<HTMLElement>(".fm-quiz:not([hidden]) .fm-plist-menu [aria-current=true]");
+  el?.scrollIntoView({ block: "nearest" });
+  el?.focus();
+};

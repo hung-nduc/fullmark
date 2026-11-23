@@ -1,17 +1,10 @@
 import { useEffect } from "preact/hooks";
 import { Icon } from "../icons";
+import { focusPaper } from "../mapdom";
 import type { PageMessages } from "../questions/shared";
 import { PaperRing } from "../Ring";
 import type { QuizState, Store } from "../store";
 import { papersOf } from "./info";
-
-/** The option of the paper whose map shows takes the focus (`P`, and the list opening). */
-export const focusPaper = (): void => {
-  if (typeof document === "undefined") return;
-  const el = document.querySelector<HTMLElement>(".fm-quiz:not([hidden]) .fm-plist-menu [aria-current=true]");
-  el?.scrollIntoView({ block: "nearest" });
-  el?.focus();
-};
 
 /**
  * The paper list at the top of a bundle's map, the hybrid ("Moving between papers", G8): a button drawn as the map's

@@ -1,7 +1,6 @@
 import { focusLookButton } from "./Appearance";
-import { focusPaper } from "./bundle/PaperList";
 import { hasMaterials, sideForm } from "./map";
-import { focusChip, focusInSidebar, focusMap, focusSidebarButton } from "./mapdom";
+import { focusChip, focusInSidebar, focusMap, focusPaper, focusSidebarButton } from "./mapdom";
 import type { Store } from "./store";
 
 /** What a key handler needs to know of the element that has the focus. */

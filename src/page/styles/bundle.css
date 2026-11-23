@@ -7,6 +7,10 @@
     display: none;
   }
 
+  .fm-page > .fm-quiz + .fm-quiz {
+    margin-top: 0;
+  }
+
   .fm-page > .fm-quiz:not([hidden]) {
     display: flex;
     flex: 1 0 auto;
@@ -40,7 +44,11 @@
     gap: 24px;
     width: min(1120px, calc(100% - 56px));
     margin: 0 auto;
-    padding-bottom: 24px;
+    padding: 24px 0;
+  }
+
+  .fm-home-main > .fm-header:first-child {
+    padding-top: 0;
   }
 
   .fm-home > .fm-foot {
