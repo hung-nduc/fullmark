@@ -18,12 +18,12 @@ As in step 8 ([archive/STEP8.md](archive/STEP8.md), Handoff): the planner writes
 | G8 boards | drawn (2026-11-23) on the Design canvas, from the row "Bundle: moving between papers" down; **G8 decided: Home 1, and A + the hybrid map with segmented rings**; edge cases (a large course) drawn for G20 | `docs/mockup/boards/Bundle*.dc.html` |
 | 9a | built (the first agent cut off; a second finished from its WIP) and **reviewed (2026-11-24)**: `npm run check` passes; rebased onto `main` and fast-forwarded into it (2026-11-24) | `6517a80b`, `a6bdf2f8`, `9bb7431c` (rebased from `3bc96f0b`, `aaebface`, `f64de4d3`) and the review |
 | 9b | built by one Opus agent and **reviewed (2026-11-24)**: `npm run check` passes; brought into `main` (2026-11-24); G29 to G34 decided as recommended | `bd7aa38b`, `d0aaf8d1`, `ff25af07`, `2a85e7bd` (rebased from `67353681`, `2119d61b`, `784f1f0e`, `4b79096e`) and the review |
-| 9c | briefed (2026-11-24): `exam`, the finished course, and G30, G32, G33 with 9b's two fixes first; **waiting on the owner's approval**, G35 and G36, and their check of the words (task 7); Opus | |
+| 9c | briefed (2026-11-24): `exam`, the finished course, and G30, G32, G33 with 9b's two fixes first; **approved (2026-11-24)** with G35 and G36 as recommended and the owner's words (Nộp toàn bộ, Để mở khóa); being built by one Opus agent in its own worktree, from `main` | |
 | 9d | outlined; briefed after 9c's review | |
 
 ### Next
 
-1. **Waiting on the owner:** approving 9c's brief, deciding G35 and G36 (in the brief) and checking its words (task 7's table). Then one Opus agent builds it in its own worktree from `main`, as 9b was. Nothing ships until 9d.
+1. **9c is being built.** When its agent reports, the planner reviews it (the check, by hand against the boards and its screenshots in `docs/screens/9c/`, the goldens) and brings the gaps to the owner. If the session ends first, the agent's worktree is under `.claude/worktrees/`; save its uncommitted work as a WIP commit and resume it with a new agent, as was done for 9a. Nothing ships until 9d.
 3. **Still waiting on the owner (from step 8):** pushing `main` and the tags `v1.1.0` to `v1.3.0` to GitHub; then the planner reads the CI run for fish's completion and Playwright on Linux.
 
 ## Goal
@@ -61,7 +61,7 @@ Step 8's rules hold ([archive/STEP8.md](archive/STEP8.md), "Rules for every slic
 
 ## Gaps
 
-G1 to G21 are decided ([STEP9-GAPS.md](STEP9-GAPS.md)), all as recommended, and written into the design: QUIZ_SYNTAX.md (section 11, `BUNDLE.yaml`; section 8a, the `bundle.*` rules), COMMANDS.md (`quiz bundle build`, `quiz bundle check`; `quiz grade` reading a sitting file; `replay` and the library refusing it), TECHNICAL_DESIGN.md (section 4, a bundle's files and the sitting file; section 7, seams 4 and 5, bundles as built and the bundle budget; section 8, the rows "Bundle home" to "Bundle materials"), USER_DESIGN.md and [proposals/multi-quiz-bundle.md](../design/proposals/multi-quiz-bundle.md). The boards are the Bundle rows on the Design canvas, copied in [docs/mockup/boards/](../mockup/README.md). Step 7's G4 (the styled guide output) stays open until that output is built. G35 and G36 are open, in 9c's brief; new gaps are added there from G37.
+G1 to G21 are decided ([STEP9-GAPS.md](STEP9-GAPS.md)), all as recommended, and written into the design: QUIZ_SYNTAX.md (section 11, `BUNDLE.yaml`; section 8a, the `bundle.*` rules), COMMANDS.md (`quiz bundle build`, `quiz bundle check`; `quiz grade` reading a sitting file; `replay` and the library refusing it), TECHNICAL_DESIGN.md (section 4, a bundle's files and the sitting file; section 7, seams 4 and 5, bundles as built and the bundle budget; section 8, the rows "Bundle home" to "Bundle materials"), USER_DESIGN.md and [proposals/multi-quiz-bundle.md](../design/proposals/multi-quiz-bundle.md). The boards are the Bundle rows on the Design canvas, copied in [docs/mockup/boards/](../mockup/README.md). Step 7's G4 (the styled guide output) stays open until that output is built. G35 and G36 are decided too. New gaps are added here from G37.
 
 G22 to G28 (from 9a's review and the owner's design rounds of 2026-11-24) are decided too, G24 by the owner's own choice and the others as recommended, and written into the design.
 
@@ -213,7 +213,7 @@ Built by one Opus agent in its own worktree (branch `worktree-agent-ac4e23c5d55c
 
 ## Slice 9c: `exam`, and the finished course
 
-**Briefed on 2026-11-24**, from G5 to G7, G13, G18, G22, G23, G27 and G29 to G34 as decided ([STEP9-GAPS.md](STEP9-GAPS.md)), all in the design, and from G35 and G36 below once the owner decides them. Built on **Opus** (G16), in its own worktree on a branch built on `main` (9b is in it). Not shipped on its own.
+**Briefed on 2026-11-24**, from G5 to G7, G13, G18, G22, G23, G27 and G29 to G34 as decided ([STEP9-GAPS.md](STEP9-GAPS.md)), all in the design, and G35 and G36. Built on **Opus** (G16), in its own worktree on a branch built on `main` (9b is in it). Not shipped on its own.
 
 ### Read first
 
@@ -222,10 +222,9 @@ Built by one Opus agent in its own worktree (branch `worktree-agent-ac4e23c5d55c
 - **The boards** (Design canvas <https://claude.ai/artifact/HPX2k7wM7ENHVQLc3zzjL5>; sources in `docs/mockup/boards/`): **BundleHomeSplitExam**; **BundleExam** and **BundlePhone** under `mode: exam`; **BundleHome3** for the finished course. All come from **Bundle** (Tweaks `switch: hybrid`, `ringParts: yes`, `home: 1`, `homeDetail: split`, and `mode: exam` with `moment: mid` or `end`). The board's own text for these moments (its `banner`, `card` and `RULES` in the script) is where task 7's words come from. Where a board and the design differ, the design wins and the difference is reported.
 - Code: 9b's `src/page/bundle/` (`Home.tsx`, `PaperList.tsx`, `logic.ts`, `info.ts`), `src/page/store.ts` (the runs, `submit`, the sitting, `go`), `src/page/App.tsx`, the Submit dialog, the results page, `src/page/status.ts`, `src/core/i18n/`, the page's build (`scripts/build-page.mjs` and `src/build/page.ts`), `e2e/bundle.spec.ts`, `e2e/screens-9b.spec.ts`, `e2e/budget.spec.ts`.
 
-### Gaps to decide before the slice starts
+### Gaps decided before the slice
 
-- **G35. What the finished course's overall card offers.** The design gives the overall card and Home 3's cards below it, but no action under `free` and `level`; the board draws "Retry <the lowest paper>". **Recommendation:** under `free` and `level` the card has no action of its own (its label "Course", the percentage, Points, "3 of 3 submitted"); under `exam` it has **Take the sitting again** (G23: from the home only), and Download results comes in 9d with the sitting file.
-- **G36. How a paper is taken again from the finished course.** Once every paper is submitted, Papers becomes Home 3's cards, so the split list and its Take again are gone. **Recommendation:** each card's head carries the paper's own actions, **Review** and, under `free` and `level`, **Take again** (which starts the paper at once, beginning a new sitting by G22, and the home returns to the split list); under `exam` only Review, the sitting being taken again from the overall card.
+G35 (what the finished course's overall card offers) and G36 (taking a paper again from the finished course) were decided by the owner on 2026-11-24, as recommended; they are in [STEP9-GAPS.md](STEP9-GAPS.md) and in TECHNICAL_DESIGN.md's "Bundle home" row, and tasks 5 and 6 build them.
 
 ### Tasks
 

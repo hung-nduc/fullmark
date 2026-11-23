@@ -209,3 +209,13 @@ The course's home itself is drawn three ways beside the first draft, each in the
 **G34. The paper list opens in place.** 9b pushes the map down instead of floating the list over it as the boards draw it. **Recommendation:** accept; the list closes on a choice. (9b)
 
 **Decided by the owner on 2026-11-24, as recommended.**
+
+## From 9c's brief (2026-11-24)
+
+**G35. What the finished course's overall card offers.** The design gave the overall card and Home 3's cards, but no action under `free` and `level`; the board drew "Retry <the lowest paper>". **Recommendation:** under `free` and `level` the card has no action of its own (its label "Course", the percentage, Points, "3 of 3 submitted"); under `exam` it has **Take the sitting again** (G23: from the home only), and Download results comes in 9d with the sitting file. (9c)
+
+**Decided by the owner on 2026-11-24, as recommended.**
+
+**G36. How a paper is taken again from the finished course.** Once every paper is submitted, Papers becomes Home 3's cards, so the split list and its Take again are gone. **Recommendation:** each card's head carries the paper's own actions, **Review** and, under `free` and `level`, **Take again** (which starts the paper at once, beginning a new sitting by G22, and the home returns to the split list); under `exam` only Review, the sitting being taken again from the overall card. (9c)
+
+**Decided by the owner on 2026-11-24, as recommended.**
