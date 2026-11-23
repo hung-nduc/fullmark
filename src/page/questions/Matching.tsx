@@ -29,7 +29,8 @@ export function Matching({ q, c }: { q: Extract<PageQuestion, { type: "matching"
             <select
               id={id}
               class="fm-select"
-              aria-labelledby={`${id}/label`}
+              aria-labelledby={q.leftLabels?.[i] ? undefined : `${id}/label`}
+              aria-label={q.leftLabels?.[i] || undefined}
               disabled={c.submitted}
               aria-invalid={hit === false ? "true" : undefined}
               value={picked === null ? "" : String(picked)}

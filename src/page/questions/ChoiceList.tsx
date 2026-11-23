@@ -48,6 +48,7 @@ export function ChoiceList({ q, c, multi }: Props) {
                 value={i}
                 checked={isPicked}
                 disabled={c.submitted}
+                aria-label={choice.label}
                 aria-keyshortcuts={c.rapid && position < 9 ? String(position + 1) : undefined}
                 onChange={() => toggle(i)}
               />
