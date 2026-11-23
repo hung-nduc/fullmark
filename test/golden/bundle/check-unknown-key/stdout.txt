@@ -1,4 +1,4 @@
-bundle/invalid/unknown-key.yaml: bundle
+bundle/invalid/unknown-key.yaml: bundle unknown-key
 bundle/invalid/unknown-key.yaml:2: error syntax.unknown-key: unknown bundle key `mod`
     fix: did you mean `mode`?
 bundle/invalid/unknown-key.yaml: 1 error, 0 warnings

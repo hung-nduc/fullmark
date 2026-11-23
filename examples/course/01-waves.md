@@ -1,5 +1,5 @@
 ---
-title: "Paper 1: Waves and signals"
+title: "Waves and signals"
 description: |
   Periods, frequencies and what a signal looks like in time. Two parts, a reading passage and a formula sheet.
 id: waves
@@ -8,7 +8,7 @@ materials: [materials/formulas.md]
 tags: [signals]
 ---
 
-# Part 1: Periods and frequencies {id=periods}
+# Periods and frequencies {id=periods}
 
 Use the formula sheet. Answer every question.
 
@@ -44,7 +44,7 @@ value: true
 Angular frequency is $\omega = 2\pi f$, so a 5 Hz sinusoid has $\omega = 10\pi$ rad/s.
 :::
 
-# Part 2: Reading a signal {id=reading}
+# Reading a signal {id=reading}
 
 Read the text, then answer the questions that follow.
 

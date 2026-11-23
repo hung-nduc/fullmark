@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { bundleHash } from "../core/bundle/hash";
 import { bundleFindings, durationText, kindOfChain, type PaperFacts } from "../core/bundle/rules";
-import { type BundleDef, parseBundle } from "../core/bundle/schema";
+import { baseName, type BundleDef, parseBundle } from "../core/bundle/schema";
 import type { Issue } from "../core/issue";
 import {
   type CheckIo,
@@ -129,7 +129,8 @@ export function describeBundle(r: BundleChecked, color: boolean): { out: string[
   for (const p of r.papers) {
     for (const line of describeOutcome(p.outcome, true, color)) (p.outcome.status === "error" ? err : out).push(line);
   }
-  out.push(r.def ? `${r.file}: bundle ${r.def.id}: ${describeDef(r.def)}` : `${r.file}: bundle`);
+  // a file that does not parse is named by its own name, as its id would default to
+  out.push(r.def ? `${r.file}: bundle ${r.def.id}: ${describeDef(r.def)}` : `${r.file}: bundle ${baseName(r.file)}`);
   for (const i of r.issues) out.push(...humanIssue(i, color));
   const errors = r.issues.filter((i) => i.level === "error").length;
   const warnings = r.issues.filter((i) => i.level === "warning").length;

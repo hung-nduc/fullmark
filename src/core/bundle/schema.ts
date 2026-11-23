@@ -28,7 +28,7 @@ export type BundleDef = {
 };
 
 /** The file's name without its folder and its `.yaml` (or `.yml`), for the default id. */
-const baseName = (file: string): string => (file.split(/[\\/]/).pop() ?? file).replace(/\.ya?ml$/i, "");
+export const baseName = (file: string): string => (file.split(/[\\/]/).pop() ?? file).replace(/\.ya?ml$/i, "");
 
 const UNLOCK = /^(\d+(?:\.\d+)?)%$/;
 

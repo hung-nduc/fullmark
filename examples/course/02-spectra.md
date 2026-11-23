@@ -1,5 +1,5 @@
 ---
-title: "Paper 2: Spectra and the Fourier transform"
+title: "Spectra and the Fourier transform"
 description: |
   What the Fourier transform shows. No parts: one list of questions, with a picture and some maths.
 id: spectra

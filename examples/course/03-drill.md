@@ -1,5 +1,5 @@
 ---
-title: "Paper 3: Quick drill"
+title: "Quick drill"
 description: |
   A drill played one question at a time, with no going back. Two parts.
 id: drill
@@ -9,7 +9,7 @@ materials: [materials/formulas.md]
 tags: [drill]
 ---
 
-# Part 1: Frequency {id=frequency}
+# Frequency {id=frequency}
 
 Pick an answer and move on; a question you cannot answer can be left blank.
 
@@ -41,7 +41,7 @@ Only the cosine repeats; the decay, the parabola and the step never do.
 One hertz is one cycle each second, which is the unit of frequency.
 :::
 
-# Part 2: Systems {id=systems}
+# Systems {id=systems}
 
 ::: passage
 A system takes an input $x(t)$ and gives an output $y(t)$. It is linear when doubling the input doubles the output, and time-invariant when delaying the input only delays the output.

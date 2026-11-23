@@ -1,4 +1,4 @@
-bundle/invalid/no-papers.yaml: bundle
+bundle/invalid/no-papers.yaml: bundle no-papers
 bundle/invalid/no-papers.yaml:1: error syntax.value: `papers` is required
     fix: add `papers: [a.md, b.md]`, at least two quiz files
 bundle/invalid/no-papers.yaml: 1 error, 0 warnings

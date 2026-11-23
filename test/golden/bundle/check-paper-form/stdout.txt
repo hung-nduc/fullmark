@@ -1,4 +1,4 @@
-bundle/invalid/paper-form.yaml: bundle
+bundle/invalid/paper-form.yaml: bundle paper-form
 bundle/invalid/paper-form.yaml:3: error syntax.value: `papers` lists paths only: the form `- file: … time: …` is not in this version
     fix: write each paper as its path, relative to this file
 bundle/invalid/paper-form.yaml:5: error syntax.value: `papers` lists paths only: the form `- file: … time: …` is not in this version
