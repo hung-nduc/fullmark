@@ -72,12 +72,20 @@ writeFileSync(
 
 const styles = join(root, "src/page/styles");
 const css = readdirSync(styles)
-  .filter((f) => f.endsWith(".css") && f !== "paper.css")
+  .filter((f) => f.endsWith(".css") && f !== "paper.css" && f !== "bundle.css")
   .sort()
   .map((f) => readFileSync(join(styles, f), "utf8"))
   .join("\n");
 const small = minifyCss(css);
 writeFileSync(join(root, "dist/page.css"), `${small}\n`);
+
+// A bundle's own styles (the course's home, the paper list) are their own file: `quiz bundle build` adds them after the
+// page's, so a single-quiz page carries none of them and stays as it was.
+writeFileSync(
+  join(root, "dist/bundle.css"),
+  `${minifyCss(readFileSync(join(styles, "bundle.css"), "utf8"))}
+`,
+);
 
 // The printed paper's styles are their own file: `quiz build --print` reads it, and the page never carries it.
 writeFileSync(join(root, "dist/paper.css"), `${minifyCss(readFileSync(join(styles, "paper.css"), "utf8"))}\n`);

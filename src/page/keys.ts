@@ -1,4 +1,5 @@
 import { focusLookButton } from "./Appearance";
+import { focusPaper } from "./bundle/PaperList";
 import { hasMaterials, sideForm } from "./map";
 import { focusChip, focusInSidebar, focusMap, focusSidebarButton } from "./mapdom";
 import type { Store } from "./store";
@@ -45,6 +46,23 @@ export function keyHandler(store: Store): (event: KeyLike) => void {
     if (event.key === "Escape" && !event.defaultPrevented && store.look.menu.value) {
       store.look.menu.value = false;
       focusLookButton();
+      return;
+    }
+    // a bundle's paper: `P` opens the sidebar at the map and its paper list, the focus on the paper shown (G28)
+    if ((event.key === "p" || event.key === "P") && store.bundle !== null) {
+      const quiz = store.sidebarTarget();
+      const state = quiz === null ? undefined : store.quizzes.get(quiz);
+      if (
+        quiz === null ||
+        state === undefined ||
+        (state.page.view === "rapid" && state.attempt.value.phase === "answering")
+      )
+        return;
+      event.preventDefault();
+      state.side.value = "questions";
+      store.sidebar(quiz, true);
+      store.paperList.value = true;
+      setTimeout(focusPaper, 0);
       return;
     }
     const isM = event.key === "m" || event.key === "M";

@@ -1,7 +1,11 @@
 import { Fragment } from "preact";
+import type { Messages } from "../core/i18n";
 import { Icon } from "./icons";
 import { tabKeys } from "./Materials";
 import type { PageMessages } from "./questions/shared";
+
+/** The popup's text: the page's, and its own (`Messages["info"]`), which only the build renders. */
+export type InfoText = PageMessages & Messages["info"];
 
 /** One package or font the page embeds. */
 export type Notice = { name: string; version: string; licence: string; copyright: string };
@@ -107,7 +111,7 @@ const Row = ({ label, value, builtAt }: { label: string; value: string; builtAt?
 );
 
 /** The Information tab, in two groups: the quiz, and how the page was built. */
-function InfoPanel({ t, info }: { t: PageMessages; info: BuildInfo }) {
+function InfoPanel({ t, info }: { t: InfoText; info: BuildInfo }) {
   // every option shows the value it used, then "(default)" when that is the default
   const orDefault = (value: string, fallback: string): string =>
     value === fallback ? `${value} (${t.infoDefault})` : value;
@@ -144,7 +148,7 @@ function InfoPanel({ t, info }: { t: PageMessages; info: BuildInfo }) {
  * The popup: two tabs, Information (build inputs) and Licences (each notice, then each distinct licence text once in a
  * scrolling area). Rendered at build, so it needs no script to be read; the runtime only switches the tabs.
  */
-export function LicencesDialog({ t, licences, info }: { t: PageMessages; licences: Licences; info: BuildInfo }) {
+export function LicencesDialog({ t, licences, info }: { t: InfoText; licences: Licences; info: BuildInfo }) {
   const names = { info: t.infoTab, licences: t.licencesTab };
   return (
     <dialog id={LICENCES_ID} class="fm-licences" aria-labelledby="fm-licences-title">

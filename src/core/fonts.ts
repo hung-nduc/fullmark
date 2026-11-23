@@ -1,3 +1,4 @@
+import { FAMILIES } from "./font-families";
 import type { FONTS } from "./ir";
 
 /**
@@ -21,8 +22,6 @@ const RANGE = {
   vietnamese:
     "U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB",
 } as const;
-/** Source Serif 4's Latin-extended subset reaches U+20C4. */
-const SERIF_LATIN_EXT = RANGE["latin-ext"].replace("U+20AD-20C0", "U+20AD-20C4");
 
 export type Subset = keyof typeof RANGE;
 export const SUBSETS: readonly Subset[] = ["latin", "latin-ext", "vietnamese"];
@@ -83,39 +82,49 @@ const variableFiles = (
 
 const stackOf = (family: string): string => `"${family}",${SYSTEM_STACK}`;
 
-export const FONT_REGISTRY: Readonly<Record<FontId, FontEntry>> = {
-  system: { id: "system", family: null, stack: SYSTEM_STACK, sizeAdjust: null, files: [], package: null },
-  sans: {
-    id: "sans",
-    family: "Be Vietnam Pro",
-    stack: stackOf("Be Vietnam Pro"),
-    sizeAdjust: 94.3,
-    files: staticFiles("@fontsource/be-vietnam-pro", ["400", "700"]),
-    package: "@fontsource/be-vietnam-pro",
-  },
-  serif: {
-    id: "serif",
-    family: "Source Serif 4",
-    stack: stackOf("Source Serif 4"),
-    sizeAdjust: 105.3,
-    files: variableFiles(
-      "@fontsource-variable/source-serif-4",
-      "source-serif-4",
-      "200 900",
-      ["normal", "italic"],
-      SERIF_LATIN_EXT,
-    ),
-    package: "@fontsource-variable/source-serif-4",
-  },
-  readable: {
-    id: "readable",
-    family: "Lexend",
-    stack: stackOf("Lexend"),
-    sizeAdjust: 95.2,
-    files: variableFiles("@fontsource-variable/lexend", "lexend", "100 900", ["normal"], RANGE["latin-ext"]),
-    package: "@fontsource-variable/lexend",
-  },
-};
+/**
+ * The registry, made by a call marked pure: the page runtime imports this module for its types and choices only, and so
+ * carries none of it (the 64 KB budget).
+ */
+export const FONT_REGISTRY: Readonly<Record<FontId, FontEntry>> = /* @__PURE__ */ registry();
+
+function registry(): Record<FontId, FontEntry> {
+  /** Source Serif 4's Latin-extended subset reaches U+20C4. */
+  const serifLatinExt = RANGE["latin-ext"].replace("U+20AD-20C0", "U+20AD-20C4");
+  return {
+    system: { id: "system", family: null, stack: SYSTEM_STACK, sizeAdjust: null, files: [], package: null },
+    sans: {
+      id: "sans",
+      family: FAMILIES.sans,
+      stack: stackOf(FAMILIES.sans),
+      sizeAdjust: 94.3,
+      files: staticFiles("@fontsource/be-vietnam-pro", ["400", "700"]),
+      package: "@fontsource/be-vietnam-pro",
+    },
+    serif: {
+      id: "serif",
+      family: FAMILIES.serif,
+      stack: stackOf(FAMILIES.serif),
+      sizeAdjust: 105.3,
+      files: variableFiles(
+        "@fontsource-variable/source-serif-4",
+        "source-serif-4",
+        "200 900",
+        ["normal", "italic"],
+        serifLatinExt,
+      ),
+      package: "@fontsource-variable/source-serif-4",
+    },
+    readable: {
+      id: "readable",
+      family: FAMILIES.readable,
+      stack: stackOf(FAMILIES.readable),
+      sizeAdjust: 95.2,
+      files: variableFiles("@fontsource-variable/lexend", "lexend", "100 900", ["normal"], RANGE["latin-ext"]),
+      package: "@fontsource-variable/lexend",
+    },
+  };
+}
 
 /** The embeddable fonts, in the order the menu shows them. */
 export const EMBEDDABLE: readonly FontId[] = ["sans", "serif", "readable"];

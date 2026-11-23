@@ -1,5 +1,5 @@
 import type { Attempt } from "../core/attempt";
-import { en, vi } from "../core/i18n";
+import { enPage, viPage } from "../core/i18n";
 import type { PageQuiz } from "./data";
 import { currentOf } from "./map";
 import { limitOf } from "./results";
@@ -7,7 +7,7 @@ import { clockText } from "./store";
 
 /** One segment of the status line. `progress` carries the bar and its percentage. */
 export type Segment =
-  | { kind: "time" | "part" | "question" | "flags" | "submitted" | "taken" | "used" | "clock"; text: string }
+  | { kind: "time" | "paper" | "part" | "question" | "flags" | "submitted" | "taken" | "used" | "clock"; text: string }
   | { kind: "progress"; text: string; value: number; max: number; percent: number };
 
 export type StatusInput = {
@@ -27,6 +27,8 @@ export type StatusInput = {
   rapid?: boolean;
   /** the rapid view while answering: the questions committed or skipped; only committed ones count as answered */
   moved?: readonly string[];
+  /** a bundle's paper: its segment ("Paper 2 of 4, X-ray and CT"); the line then names the part even when it is untimed */
+  paper?: string;
 };
 
 /** How far an attempt has got: the one count the status line and the Submit dialog both read. */
@@ -55,7 +57,7 @@ export function attemptCounts(attempt: Pick<Attempt, "plan" | "state">, moved?: 
   };
 }
 
-const pageText = (page: PageQuiz) => (page.uiLang === "vi" ? vi : en).page;
+const pageText = (page: PageQuiz) => (page.uiLang === "vi" ? viPage : enPage);
 
 /** `26 Oct, 14:32`'s parts from a zoneless stamp (`2026-10-26T14:32:00`), read as written: no `toLocaleString`. */
 export function stampParts(stamp: string): { day: number; month: number; time: string } | null {
@@ -77,14 +79,19 @@ export function statusFor({
   fullscreenClock,
   replay = false,
   moved,
+  paper,
 }: StatusInput): Segment[] {
   const t = pageText(page);
   const plan = attempt.plan.questions;
   const total = plan.length;
   const limit = limitOf(page, attempt);
   const segments: Segment[] = [];
+  const named = (): void => {
+    if (paper !== undefined) segments.push({ kind: "paper", text: paper });
+  };
 
   if (attempt.phase === "submitted") {
+    named();
     const stamp = attempt.state.submittedAt === null ? null : stampParts(attempt.state.submittedAt);
     if (stamp !== null) {
       segments.push({
@@ -128,6 +135,7 @@ export function statusFor({
           ? t.timeLeft(clockText(limit - elapsed))
           : t.timeUp,
   });
+  named();
 
   const currentId = currentOf(plan, current);
   const owner = new Map<string, number>();
@@ -156,6 +164,8 @@ export function statusFor({
       text:
         left > 0 ? t.partTimeLeft(n, parts.length, title, clockText(left)) : t.partTimePassed(n, parts.length, title),
     });
+  } else if (paper !== undefined && parts.length > 1 && at !== undefined && attempt.plan.source !== "retry") {
+    segments.push({ kind: "part", text: t.bundle.partOf(parts.indexOf(at) + 1, parts.length, section?.title ?? null) });
   }
 
   if (currentId !== null) {

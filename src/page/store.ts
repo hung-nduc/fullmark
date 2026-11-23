@@ -1,11 +1,13 @@
 import { computed, type ReadonlySignal, type Signal, signal } from "@preact/signals";
 import type { Attempt, Plan } from "../core/attempt";
 import { resultsOf } from "../core/attempt/serialise";
-import { FONT_REGISTRY, type FontId } from "../core/fonts";
+import { FAMILIES } from "../core/font-families";
+import type { FontId } from "../core/fonts";
 import { type Graded, type GradedQuestion, grade } from "../core/grade";
-import { en, vi } from "../core/i18n";
+import { enPage, viPage } from "../core/i18n";
 import { planFor } from "../core/plan";
 import { type Choice, isChoice, shownTheme, type ThemeName } from "../core/themes";
+import { fragmentOf, isOpen, opens, paperOfFragment } from "./bundle/logic";
 import { type KeyBlob, openKey, type PageBundle, type PageData, type PageQuiz, type PageReplay } from "./data";
 import { createEvents, type Events } from "./events";
 import { DEFAULT_SIZE, sizeOf, stepSize } from "./look";
@@ -16,14 +18,17 @@ import { replayAttempt } from "./replay";
 import { limitOf, missedIds } from "./results";
 import {
   attemptKey,
+  bundleKey,
   isReplayKey,
   lookKey,
   quizPrefix,
+  readList,
   readLook,
   readSaved,
   replayAttemptKey,
   type Saved,
   type Saver,
+  SITTING,
   saverOver,
   saveText,
   sidebarKey,
@@ -87,6 +92,8 @@ export type QuizState = {
   shelf: Signal<boolean>;
   /** a served page: whether the server took the submitted attempt (the module says so through `sent` and `send-failed`) */
   delivery: Signal<"waiting" | "sent" | "failed">;
+  /** a bundle's paper: the sitting its attempt began in (G22), which its export carries; null before Start */
+  sitting: string | null;
 };
 
 /** The browser's screen, for Focus mode: set once the page is running, never at build */
@@ -164,10 +171,30 @@ export type Store = {
   /** the papers are one bundle (`PageData.bundle`); null on a page of one quiz */
   bundle: PageBundle | null;
   /**
-   * What a bundle's export carries (`results-v2`'s `bundle`): the bundle's hash and the sitting, minted here if the
-   * page has none yet (a first Start mints it; an attempt kept from before has the stored one). Null outside a bundle.
+   * What a paper's export carries (`results-v2`'s `bundle`): the bundle's hash and the sitting the paper's attempt began
+   * in (the current one, minted here if the page has none yet). Null outside a bundle.
    */
-  bundleStamp(): { hash: string; sitting: string } | null;
+  bundleStamp(quizId: string): { hash: string; sitting: string } | null;
+  /** a bundle page: the paper on show, or null for the course's home ("Moving between papers") */
+  paper: Signal<string | null>;
+  /** the home: the paper chosen in the list (null: the open paper, else the first not started) */
+  chosen: Signal<string | null>;
+  /** the sidebar's paper list is open */
+  paperList: Signal<boolean>;
+  /** the paper whose map the sidebar shows; null: the paper on show */
+  mapPaper: Signal<string | null>;
+  /** `level`: the papers whose submit opened the next one, kept in the page's storage */
+  reached: Signal<string[]>;
+  /** the paper last shown, for the home's banner; null before any */
+  last: string | null;
+  /**
+   * Shows a paper, or the home (null), and writes the fragment (`#<quiz id>`, G25). A paper not started, or locked,
+   * shows as the home's chosen paper: it has no start screen of its own (G24). `write` false: the fragment is the
+   * browser's (Back), and one that names no paper to show is replaced, not added to the history.
+   */
+  go(paper: string | null, write?: boolean): void;
+  /** `level`: whether a paper can be opened (always under the other modes) */
+  unlocked(quizId: string): boolean;
   dispatch(quizId: string, action: Action): void;
   /** Start: draws a seed and the plan (the whole quiz, or the one `part`). A `Date` stands for `{ now }`. */
   start(quizId: string, options?: StartOptions | Date): void;
@@ -215,6 +242,8 @@ export type Deps = {
   bytes?: (n: number) => Uint8Array;
   /** the window width, for the sidebar's first state; the default is `window.innerWidth` */
   width?: () => number;
+  /** a bundle page's fragment; the default is the window's `location` */
+  location?: { hash: string; replace(url: string): void };
 };
 
 const pad = (n: number): string => String(n).padStart(2, "0");
@@ -342,7 +371,7 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
         // under `look: locked` the stored theme is ignored (not deleted); the size is applied
         if (!locked && isChoice(stored.theme)) chosen.value = stored.theme;
         // a stored font the page no longer offers is ignored (the quiz's font stands in); kept in storage
-        if (!locked && typeof stored.font === "string" && stored.font in FONT_REGISTRY) {
+        if (!locked && typeof stored.font === "string" && stored.font in FAMILIES) {
           const id = stored.font as FontId;
           if (fonts.includes(id) && id !== quizFont) chosenFont.value = id;
         }
@@ -371,11 +400,15 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
       : null;
   const saver: Saver | null = grader ? null : stored;
 
-  for (const page of data.quizzes) {
+  // a bundle has one set of materials (G19), carried once, by its first paper: every paper shows it, at one sheet
+  const sheet = signal(0);
+  for (const given of data.quizzes) {
+    const page = bundle === null || first.materials === undefined ? given : { ...given, materials: first.materials };
     const ids = page.sections.flatMap((s) => s.questions.map((q) => q.id));
     sectionOf.set(page.id, new Map(page.sections.flatMap((s) => s.questions.map((q) => [q.id, s.id] as const))));
     quizzes.set(page.id, {
       page,
+      sitting: null,
       // before Start the plan is a stand-in: every question, in the data's order
       attempt: signal(newAttempt(page.hash, { source: "full", questions: ids })),
       graded: signal(null),
@@ -397,25 +430,48 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
       mapOpen: signal({}),
       miniPart: signal(null),
       side: signal("questions"),
-      sheet: signal(0),
+      sheet: bundle === null ? signal(0) : sheet,
       shelf: signal(false),
       delivery: signal("waiting"),
     });
   }
-  /** a bundle's sitting: an id minted when any paper first starts, kept in the page's storage (`results-v2`'s `bundle`) */
+  const ids = data.quizzes.map((q) => q.id);
+  const paper = signal<string | null>(null);
+  const chosen = signal<string | null>(null);
+  const paperList = signal(false);
+  const mapPaper = signal<string | null>(null);
+  const reached = signal<string[]>([]);
+  /**
+   * A bundle's sitting (section 4, G22): an id kept in the page's storage. Under `free` and `level` a new one begins
+   * when every paper has been submitted in the current one and the learner starts a paper again; a paper retaken
+   * before then keeps it. `done` is the papers submitted in the current sitting.
+   */
   let sitting: string | null = null;
-  const sittingOf = (): string | null => {
-    if (bundle === null) return null;
-    if (sitting === null && saver !== null) {
-      const stored = saver.get(sittingKey(bundle.id));
-      if (stored !== null && /^[a-z0-9]{16}$/.test(stored)) sitting = stored;
-    }
-    if (sitting === null) {
-      sitting = `${drawSeed(bytes)}${drawSeed(bytes)}`;
-      saver?.set(sittingKey(bundle.id), sitting);
-    }
+  let done: string[] | null = null;
+  const doneList = (): string[] => {
+    done ??= bundle === null ? [] : readList(saver?.get(bundleKey(bundle.id, "submitted")) ?? null);
+    return done;
+  };
+  const setDone = (list: string[]): void => {
+    done = list;
+    if (bundle !== null) saver?.set(bundleKey(bundle.id, "submitted"), JSON.stringify(list));
+  };
+  const mint = (): string => {
+    sitting = `${drawSeed(bytes)}${drawSeed(bytes)}`;
+    if (bundle !== null) saver?.set(sittingKey(bundle.id), sitting);
+    done = [];
+    if (bundle !== null) saver?.remove(bundleKey(bundle.id, "submitted"));
     return sitting;
   };
+  const current = (): string => {
+    if (sitting === null && bundle !== null) {
+      const stored = saver?.get(sittingKey(bundle.id)) ?? null;
+      if (stored !== null && SITTING.test(stored)) sitting = stored;
+    }
+    return sitting ?? mint();
+  };
+  const unlocked = (quizId: string): boolean =>
+    bundle === null || isOpen(bundle, ids, reached.value, ids.indexOf(quizId));
   const need = (quizId: string): QuizState => {
     const state = quizzes.get(quizId);
     if (!state) throw new Error(`no quiz "${quizId}" on this page`);
@@ -434,14 +490,27 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
     const attempt = state.attempt.value;
     // the replayed attempt is never saved: it is already a file
     if (saver === null || attempt.phase === "start" || state.replay.value !== null) return;
-    saver.set(attemptKeyOf(state), saveText(state.startedAt, attempt, state.moved.value));
+    saver.set(attemptKeyOf(state), saveText(state.startedAt, attempt, state.moved.value, state.sitting));
   };
 
   const grading = (state: QuizState, attempt: Attempt): void => {
     // the key is decoded only now: the page grades with the one grader, `core/grade`
     const key = keyOf(state);
     // a replay's grades file gives the essay and code marks; any other attempt has none
-    state.graded.value = grade(key.quiz, attempt, state.replay.value?.grades?.marks ?? {});
+    const graded = grade(key.quiz, attempt, state.replay.value?.grades?.marks ?? {});
+    state.graded.value = graded;
+    // `level`: a submit of the whole paper that opens the next one is kept for good (a lower retake never relocks)
+    const id = state.page.id;
+    const source = attempt.plan.source;
+    if (
+      bundle?.mode === "level" &&
+      (source === "full" || source === "bank") &&
+      opens(bundle.unlock, graded.questions) &&
+      !reached.value.includes(id)
+    ) {
+      reached.value = [...reached.value, id];
+      saver?.set(bundleKey(bundle.id, "unlock"), JSON.stringify(reached.value));
+    }
   };
 
   /** The result of each checked question, graded alone by core's `grade` on the attempt cut down to that question. */
@@ -469,7 +538,8 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
     if (limit !== undefined) {
       target = Math.max(0, Math.floor((at - run.startMs) / 1000));
     } else {
-      if (run.visible) run.ms += Math.max(0, at - run.lastMs);
+      // inside a bundle an untimed paper counts only while it is the one on show
+      if (run.visible && (bundle === null || paper.value === state.page.id)) run.ms += Math.max(0, at - run.lastMs);
       run.lastMs = at;
       target = Math.floor(run.ms / 1000);
     }
@@ -498,8 +568,9 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
     // a deadline submits as of the deadline, not as of the moment the page noticed
     const when = timedOut && run && limit !== undefined ? run.startMs + limit * 1000 : at;
     runs.delete(id);
-    // Submit leaves Focus mode, so results and review open in the normal layout
-    store.fullscreen(false);
+    // Submit leaves Focus mode, so results and review open in the normal layout; a bundle's paper that times out
+    // while another is on show leaves it as it is
+    if (bundle === null || paper.value === id) store.fullscreen(false);
     store.dispatch(id, {
       type: "submit",
       at: localIso(new Date(when)),
@@ -685,9 +756,32 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
     screen,
     quizzes,
     bundle,
-    bundleStamp() {
-      const id = sittingOf();
-      return bundle === null || id === null ? null : { hash: bundle.hash, sitting: id };
+    bundleStamp(quizId) {
+      return bundle === null ? null : { hash: bundle.hash, sitting: quizzes.get(quizId)?.sitting ?? current() };
+    },
+    paper,
+    chosen,
+    paperList,
+    mapPaper,
+    reached,
+    last: null,
+    unlocked,
+    go(id, write = true) {
+      const state = id === null ? undefined : quizzes.get(id);
+      const shown = state !== undefined && state.attempt.value.phase !== "start" && unlocked(state.page.id) ? id : null;
+      if (state !== undefined) chosen.value = id;
+      if (shown !== null) store.last = shown;
+      paper.value = shown;
+      mapPaper.value = null;
+      paperList.value = false;
+      const place = deps.location ?? (typeof location === "undefined" ? undefined : location);
+      const want = fragmentOf(shown);
+      if (place !== undefined && place.hash !== want) {
+        // a paper shown is a step in the browser's history, so Back returns to the home (G25)
+        if (write) place.hash = want;
+        else place.replace(want || "#");
+      }
+      if (typeof scrollTo === "function") scrollTo(0, 0);
     },
     dispatch(quizId, action) {
       const state = need(quizId);
@@ -701,7 +795,12 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
         if (run && section !== undefined) run.section = section;
         state.current.value = action.question;
       }
-      if (action.type === "submit") grading(state, after);
+      if (action.type === "submit") {
+        grading(state, after);
+        if (bundle !== null && state.sitting === current() && !doneList().includes(quizId)) {
+          setDone([...doneList(), quizId]);
+        }
+      }
       if (action.type === "check") gradeChecks(state);
       save(state);
       events.emit("progress", { quizId, attempt: after });
@@ -710,7 +809,10 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
     start(quizId, options = {}) {
       const state = need(quizId);
       if (state.attempt.value.phase !== "start") return;
-      sittingOf();
+      if (bundle !== null) {
+        const kept = current();
+        state.sitting = ids.every((id) => doneList().includes(id)) ? mint() : kept;
+      }
       state.shelf.value = false;
       const o = options instanceof Date ? { now: options } : options;
       const at = o.now?.getTime() ?? now();
@@ -736,7 +838,7 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
       store.dispatch(quizId, { type: "check", question: questionId });
       const result = state.checks.value[questionId];
       if (result === undefined) return;
-      const t = (state.page.uiLang === "vi" ? vi : en).page;
+      const t = state.page.uiLang === "vi" ? viPage : enPage;
       const number = state.attempt.value.plan.questions.indexOf(questionId) + 1;
       state.said.value = t.checkedSaid(number, t.status[result.status]);
     },
@@ -797,12 +899,17 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
       if (run && section !== undefined) run.section = section;
     },
     sidebar(quizId, open) {
-      const state = need(quizId);
-      const want = open ?? !state.sidebar.value;
-      state.sidebar.value = want;
-      saver?.set(sidebarKey(keyed(state.page)), want ? "open" : "closed");
+      const want = open ?? !need(quizId).sidebar.value;
+      // inside a bundle the sidebar is one, open or closed on every paper
+      for (const state of quizzes.values()) {
+        if (bundle === null && state.page.id !== quizId) continue;
+        state.sidebar.value = want;
+        saver?.set(sidebarKey(keyed(state.page)), want ? "open" : "closed");
+      }
+      if (!want) paperList.value = false;
     },
     sidebarTarget() {
+      if (bundle !== null) return paper.value;
       for (const state of quizzes.values()) if (state.attempt.value.phase !== "start") return state.page.id;
       return null;
     },
@@ -832,6 +939,7 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
       // the probe: a browser that refuses to save says so now, not at the first answer
       saver.set("fullmark:v1:probe", "1");
       saver.remove("fullmark:v1:probe");
+      if (bundle !== null) reached.value = readList(saver.get(bundleKey(bundle.id, "unlock")));
       const at = now();
       for (const state of quizzes.values()) {
         const page = state.page;
@@ -859,7 +967,10 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
           if (text !== null) saver.remove(mine);
           continue;
         }
+        state.sitting = saved.s ?? null;
         offerSaved(state, saved, at);
+        // inside a bundle a paper has no start screen: an attempt in progress goes on, its clock with it (G4, G24)
+        if (bundle !== null && state.resume.value !== null) store.continueAttempt(page.id);
       }
     },
     continueAttempt(quizId) {
@@ -898,9 +1009,13 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
       const state = need(quizId);
       saver?.remove(attemptKeyOf(state));
       state.resume.value = null;
+      // a bundle's paper in progress is discarded where it stands, and the home offers it afresh
+      if (bundle !== null) store.newAttempt(quizId);
     },
     newAttempt(quizId) {
       resetState(need(quizId));
+      // a bundle's paper has no start screen: Take again, or New attempt on its results, leads to the home, on it
+      if (bundle !== null) store.go(quizId);
     },
     fullscreen(on) {
       if (typeof document === "undefined" || !document.fullscreenEnabled) return;
@@ -956,7 +1071,18 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
       };
       document.addEventListener("visibilitychange", onVisibility);
       window.addEventListener("pagehide", onLeave);
+      // a bundle's fragment names the paper on show: a link opens it, Back returns to the home (G25)
+      const onHash = (): void => {
+        const id = paperOfFragment(location.hash, ids);
+        // the page's own step has already shown it
+        if (id !== paper.value || location.hash !== fragmentOf(id)) store.go(id, false);
+      };
+      if (bundle !== null) {
+        window.addEventListener("hashchange", onHash);
+        if (location.hash !== "") onHash();
+      }
       return () => {
+        window.removeEventListener("hashchange", onHash);
         clearInterval(timer);
         narrow?.removeEventListener("change", onNarrow);
         document.removeEventListener("fullscreenchange", onFullscreen);
@@ -969,7 +1095,7 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
 }
 
 const announcement = (page: PageQuiz, minutes: number): string =>
-  (page.uiLang === "vi" ? vi : en).page.timeLeftSaid(minutes);
+  (page.uiLang === "vi" ? viPage : enPage).timeLeftSaid(minutes);
 
 /** The export: `<quiz id>-results-<stamp>.json` and its text (`results-v2`). */
 export function exportFor(

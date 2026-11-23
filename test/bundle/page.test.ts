@@ -67,6 +67,8 @@ describe("a bundle page: the storage keys", () => {
       [
         `fullmark:v1:course/a:${a.hash}:attempt`,
         `fullmark:v1:course/a:${a.hash}:sidebar`,
+        // the sidebar is one for the whole bundle (9b): closing it on one paper closes it on every paper
+        `fullmark:v1:course/b:${b.hash}:sidebar`,
         "fullmark:v1:course/:sitting",
       ].sort(),
     );
@@ -89,8 +91,9 @@ describe("a bundle page: the storage keys", () => {
     const again = open(memory, [a], null);
     const resumed = again.quizzes.get("a")?.resume.value;
     expect(resumed?.attempt.state.answers).toEqual({ closest: { choice: 0 } });
-    const bundled = open(memory, [a, b], bundle).quizzes.get("a")?.resume.value;
-    expect(Object.keys(bundled?.attempt.state.answers ?? {}).sort()).toEqual(["closest", "star"]);
+    // inside a bundle an attempt in progress goes on at once (9b): there is no start screen to continue it from
+    const bundled = open(memory, [a, b], bundle).quizzes.get("a")?.attempt.value;
+    expect(Object.keys(bundled?.state.answers ?? {}).sort()).toEqual(["closest", "star"]);
   });
 
   it("the keys of a single-quiz page do not change", () => {
@@ -113,9 +116,10 @@ describe("a bundle page: the sitting and the export", () => {
     expect(sitting).toMatch(/^[a-z0-9]{16}$/);
     store.start("a");
     expect(memory.getItem("fullmark:v1:course/:sitting")).toBe(sitting);
-    expect(store.bundleStamp()).toEqual({ hash: bundle.hash, sitting });
+    expect(store.bundleStamp("a")).toEqual({ hash: bundle.hash, sitting });
+    expect(store.bundleStamp("b")).toEqual({ hash: bundle.hash, sitting });
     // a second visit reads it back
-    expect(open(memory, [a, b], bundle).bundleStamp()).toEqual({ hash: bundle.hash, sitting });
+    expect(open(memory, [a, b], bundle).bundleStamp("a")).toEqual({ hash: bundle.hash, sitting });
   });
 
   it("writes the bundle field into every export: hash and sitting", () => {
@@ -127,7 +131,7 @@ describe("a bundle page: the sitting and the export", () => {
     const files = ["a", "b"].map((id) => {
       const state = store.quizzes.get(id);
       if (!state) throw new Error(id);
-      return exportFor(state, new Date(2026, 10, 23, 10, 0, 0), store.bundleStamp());
+      return exportFor(state, new Date(2026, 10, 23, 10, 0, 0), store.bundleStamp(id));
     });
     const read = files.map((f) => {
       const r = parseResults(f.text);
@@ -143,10 +147,10 @@ describe("a bundle page: the sitting and the export", () => {
     const store = open(new Memory(), [a], null);
     answer(store, "a");
     store.submit("a");
-    expect(store.bundleStamp()).toBeNull();
+    expect(store.bundleStamp("a")).toBeNull();
     const state = store.quizzes.get("a");
     if (!state) throw new Error("a");
-    const file = exportFor(state, new Date(), store.bundleStamp());
+    const file = exportFor(state, new Date(), store.bundleStamp("a"));
     expect(Object.keys(JSON.parse(file.text))).not.toContain("bundle");
   });
 });

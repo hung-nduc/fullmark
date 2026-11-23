@@ -1,4 +1,5 @@
 import type { Graded } from "../core/grade";
+import { PaperList } from "./bundle/PaperList";
 import type { PageQuiz } from "./data";
 import { Icon } from "./icons";
 import { Sheets, tabKeys } from "./Materials";
@@ -14,13 +15,13 @@ import {
   partOpen,
   type ResultCell,
   resultsMap,
-  ringOf,
   sideForm,
   singleRow,
 } from "./map";
 import { clickToggle, focusSidebarButton, jumpTo } from "./mapdom";
 import type { PageMessages } from "./questions/shared";
 import { Points } from "./ResultsCard";
+import { Ring } from "./Ring";
 import { missedIds, num, percentOf, type ResultState } from "./results";
 import type { QuizState, Store } from "./store";
 
@@ -340,45 +341,6 @@ function ResultsMap({
   );
 }
 
-/** The completion ring of a part tab: the arc for the share answered; every question answered, a disc with the tick cut out. */
-function Ring({ answered, total }: { answered: number; total: number }) {
-  const { dash, done } = ringOf(answered, total);
-  return (
-    <svg
-      class="fm-ring"
-      width="28"
-      height="28"
-      viewBox="0 0 28 28"
-      aria-hidden="true"
-      data-done={done ? "true" : undefined}
-    >
-      <circle cx="14" cy="14" r="10" fill="none" stroke="var(--line)" stroke-width="3" />
-      <circle
-        class="fm-ring-arc"
-        cx="14"
-        cy="14"
-        r="10"
-        fill="none"
-        stroke="var(--accent)"
-        stroke-width="3"
-        stroke-dasharray={dash}
-        transform="rotate(-90 14 14)"
-      />
-      {done ? <circle cx="14" cy="14" r="12" fill="var(--accent)" /> : null}
-      {done ? (
-        <path
-          d="M9 14.5l3.5 3.5L19 11"
-          fill="none"
-          stroke="var(--card)"
-          stroke-width="2.5"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-      ) : null}
-    </svg>
-  );
-}
-
 /** The map while answering, for a quiz with materials: the parts as a vertical tablist, the chosen part's grid beside it. */
 function StackedMap({
   t,
@@ -496,19 +458,37 @@ export function Sidebar({ t, state, store }: { t: PageMessages; state: QuizState
   // on a page of several papers each sidebar is named for its paper, so that no two landmarks share a name
   const side = store.bundle === null ? t.sidebarAria : `${t.sidebarAria}: ${state.page.title}`;
   const attempt = state.attempt.value;
-  const graded = state.graded.value;
   const phone = store.screen.phone.value;
-  // on a phone a tapped cell first closes the sidebar (the questions show again), then the card is reached
+  // a bundle's map is the hybrid: the paper list, and under it the map of the paper chosen there (this one at first)
+  const bundle = store.bundle !== null;
+  const shown =
+    (bundle && store.mapPaper.value !== null ? store.quizzes.get(store.mapPaper.value) : undefined) ?? state;
+  const quiz = shown.page.id;
+  // on a phone a tapped cell first closes the sidebar (the questions show again), then the card is reached; a square of
+  // another paper opens its question in that paper (one not started opens the home, on it)
   const onJump = (id: string, smooth = false): void => {
-    if (!phone) {
-      jumpTo(store, state.page.id, id, smooth);
+    if (quiz !== state.page.id) {
+      store.go(quiz);
+      if (store.paper.value !== quiz) return;
+    } else if (!phone) {
+      jumpTo(store, quiz, id, smooth);
       return;
     }
-    store.sidebar(state.page.id, false);
-    setTimeout(() => jumpTo(store, state.page.id, id, smooth), 0); // after the render that shows the questions again
+    if (phone) store.sidebar(state.page.id, false);
+    setTimeout(() => jumpTo(store, quiz, id, smooth), 0); // after the render that shows the questions again
   };
   const form = sideForm(state.page, attempt.phase, phone);
-  const results = attempt.phase === "submitted" && graded;
+  const done = shown.graded.value;
+  const list = bundle ? <PaperList t={t} store={store} here={state} /> : null;
+  /** the map of the paper shown: its results after Submit, else as the form has it (the tabs hold none while answering) */
+  const map = (stacked: boolean) =>
+    shown.attempt.value.phase === "submitted" && done ? (
+      <ResultsMap t={t} state={shown} graded={done} onJump={onJump} />
+    ) : stacked ? (
+      <StackedMap t={t} state={shown} onJump={onJump} />
+    ) : form === "tabs" && !bundle && !phone ? null : (
+      <AnsweringMap t={t} state={shown} onJump={onJump} />
+    );
   const tab = state.side.value;
   if (phone) {
     const here = currentOf(attempt.plan.questions, state.current.value);
@@ -564,11 +544,8 @@ export function Sidebar({ t, state, store }: { t: PageMessages; state: QuizState
           <Sheets t={t} state={state} />
         ) : (
           <div class="fm-side-body">
-            {results ? (
-              <ResultsMap t={t} state={state} graded={graded} onJump={onJump} />
-            ) : (
-              <AnsweringMap t={t} state={state} onJump={onJump} />
-            )}
+            {list}
+            {map(false)}
           </div>
         )}
       </aside>
@@ -593,7 +570,8 @@ export function Sidebar({ t, state, store }: { t: PageMessages; state: QuizState
             <h2 class="fm-side-title">{t.sidebarLabel}</h2>
             <CloseButton t={t} state={state} store={store} />
           </div>
-          <StackedMap t={t} state={state} onJump={onJump} />
+          {list}
+          {map(true)}
         </div>
         <h2 class="fm-side-materials">{t.materialsLabel}</h2>
         <Sheets t={t} state={state} />
@@ -628,7 +606,8 @@ export function Sidebar({ t, state, store }: { t: PageMessages; state: QuizState
           <Sheets t={t} state={state} />
         ) : (
           <div class="fm-side-body">
-            {results ? <ResultsMap t={t} state={state} graded={graded} onJump={onJump} /> : null}
+            {list}
+            {map(false)}
           </div>
         )}
       </aside>
@@ -641,11 +620,8 @@ export function Sidebar({ t, state, store }: { t: PageMessages; state: QuizState
         <CloseButton t={t} state={state} store={store} />
       </div>
       <div class="fm-side-body">
-        {results ? (
-          <ResultsMap t={t} state={state} graded={graded} onJump={onJump} />
-        ) : (
-          <AnsweringMap t={t} state={state} onJump={onJump} />
-        )}
+        {list}
+        {map(false)}
       </div>
     </aside>
   );

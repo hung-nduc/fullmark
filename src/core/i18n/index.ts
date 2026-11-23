@@ -1,3 +1,3 @@
 export type { Messages } from "./en";
-export { en } from "./en";
-export { vi } from "./vi";
+export { en, enPage } from "./en";
+export { vi, viPage } from "./vi";

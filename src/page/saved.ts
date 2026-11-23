@@ -118,7 +118,27 @@ export function readLook(text: string | null): Record<string, unknown> {
  * `[a-z0-9]`). The `/` keeps it out of every quiz's prefix (`fullmark:v1:<quiz id>:`) and every paper's
  * (`fullmark:v1:<bundle id>/<quiz id>:`).
  */
-export const sittingKey = (bundleId: string): string => `fullmark:v1:${bundleId}/:sitting`;
+export const sittingKey = (bundleId: string): string => bundleKey(bundleId, "sitting");
+
+/**
+ * `fullmark:v1:<bundle id>/:<name>`: what a bundle page keeps beside its papers: `sitting`, `submitted` (the papers
+ * submitted in the current sitting, a JSON list of quiz ids) and `unlock` (under `level`, the papers whose submit opened
+ * the next one, a JSON list).
+ */
+export const bundleKey = (bundleId: string, name: string): string => `fullmark:v1:${bundleId}/:${name}`;
+
+/** A stored JSON list of strings; anything else is an empty list. */
+export function readList(text: string | null): string[] {
+  try {
+    const value: unknown = JSON.parse(text ?? "[]");
+    return Array.isArray(value) ? value.filter((v): v is string => typeof v === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+/** A sitting's id: 16 characters of `[a-z0-9]`. */
+export const SITTING = /^[a-z0-9]{16}$/;
 
 /** The window width from which the sidebar starts open when nothing is stored. */
 export const SIDEBAR_WIDE = 1100;
@@ -132,10 +152,15 @@ export const sidebarStart = (stored: string | null, width: number): boolean =>
  * give. `moved` is the rapid view's own record, beside the attempt and never in it (so never in `results-v2`): the
  * questions committed or skipped, which an answer alone cannot say (a skipped question has none).
  */
-export type Saved = { v: 1; startMs: number | null; attempt: Attempt; moved?: string[] };
+export type Saved = { v: 1; startMs: number | null; attempt: Attempt; moved?: string[]; s?: string };
 
-export const saveText = (startMs: number | null, attempt: Attempt, moved: readonly string[] = []): string =>
-  JSON.stringify({ v: 1, startMs, attempt, ...(moved.length > 0 ? { moved } : {}) });
+/** `s`: inside a bundle, the sitting the attempt began in (G22), which its export carries. */
+export const saveText = (
+  startMs: number | null,
+  attempt: Attempt,
+  moved: readonly string[] = [],
+  s: string | null = null,
+): string => JSON.stringify({ v: 1, startMs, attempt, ...(moved.length > 0 ? { moved } : {}), ...(s ? { s } : {}) });
 
 const isObject = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
 const isStrings = (x: unknown): x is string[] => Array.isArray(x) && x.every((s) => typeof s === "string");
@@ -191,6 +216,7 @@ export function readSaved(text: string | null, quiz: PageQuiz): Saved | null {
     if (raw.moved !== undefined && !isStrings(raw.moved)) return null;
     return {
       v: 1,
+      ...(typeof raw.s === "string" && SITTING.test(raw.s) ? { s: raw.s } : {}),
       ...(raw.moved !== undefined
         ? { moved: (raw.moved as string[]).filter((id) => (plan.questions as string[]).includes(id)) }
         : {}),

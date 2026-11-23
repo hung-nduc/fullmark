@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { bundleHash } from "../core/bundle/hash";
 import { bundleFindings, durationText, kindOfChain, type PaperFacts } from "../core/bundle/rules";
-import { baseName, type BundleDef, parseBundle } from "../core/bundle/schema";
+import { type BundleDef, baseName, parseBundle } from "../core/bundle/schema";
 import type { Issue } from "../core/issue";
 import {
   type CheckIo,

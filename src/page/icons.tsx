@@ -60,6 +60,10 @@ const PATHS = {
     </>
   ),
   back: <path d="M15 5l-7 7 7 7" />,
+  /** a bundle: a locked paper, the papers, the paper list's chevron */
+  lock: <path d="M7 11V7a5 5 0 0 1 10 0v4M5 11h14v10H5z" />,
+  papers: <path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h3" />,
+  chevron: <path d="M6 9l6 6 6-6" />,
   dot: <circle cx="12" cy="12" r="2.5" fill="currentColor" />,
 } satisfies Record<string, ComponentChildren>;
 

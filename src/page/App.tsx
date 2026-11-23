@@ -1,13 +1,15 @@
 import { type ComponentChildren, Fragment } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { en, vi } from "../core/i18n";
+import { enPage, viPage } from "../core/i18n";
 import { AppearanceButton, AppearanceMenu, TextSize } from "./Appearance";
+import { Home } from "./bundle/Home";
 import type { PageQuestion, PageQuiz, PageSection } from "./data";
 import { watchDock } from "./dock";
 import { Icon, type IconName } from "./icons";
 import { LicencesButton } from "./Licences";
 import { MaterialsButton, MaterialsPanel } from "./Materials";
 import { currentOf, sideForm } from "./map";
+import { Over, Picker, StartBar } from "./Picker";
 import { type Api, QuestionCard } from "./questions/Card";
 import { Html, messagesFor, type PageMessages, Passage } from "./questions/shared";
 import { RapidView } from "./RapidView";
@@ -17,7 +19,7 @@ import { dayOf } from "./replay";
 import { limitOf, missedIds, num } from "./results";
 import { Sidebar, SidebarButton } from "./Sidebar";
 import { SubmitDialog } from "./SubmitDialog";
-import { mixedPoints, quizCount, quizPoints, sectionPoints, wholeTime } from "./start";
+import { quizCount, quizPoints } from "./start";
 import { compactParts, stampParts, statusFor } from "./status";
 import { clockText, download, exportFor, type QuizState, type Store } from "./store";
 
@@ -208,70 +210,6 @@ function Rules({
   );
 }
 
-/** The part picker (the whole quiz pinned first, then the titled sections in a list of 5 visible rows). */
-function Picker({ t, state }: { t: PageMessages; state: QuizState }) {
-  const page = state.page;
-  const parts = page.sections.filter((s) => s.title !== null);
-  const chosen = state.part.value;
-  const pick = (id: string | null) => {
-    state.part.value = id;
-  };
-  if (parts.length === 0) return null;
-  const time = wholeTime(page);
-  const wholePoints = quizPoints(page);
-  const many = parts.length > 5;
-  return (
-    <fieldset class="fm-parts">
-      <legend>{t.choosePart}</legend>
-      <label class="fm-part fm-part-whole" data-checked={chosen === null}>
-        <input type="radio" name={`${page.id}/part`} value="" checked={chosen === null} onChange={() => pick(null)} />
-        <span class="fm-part-text">
-          <span class="fm-part-name">
-            <strong>{t.wholeQuiz}</strong> <span class="fm-recommend">{t.recommended}</span>
-          </span>
-          <span class="fm-part-meta">
-            {[
-              t.partsCount(parts.length),
-              t.partQuestions(null, quizCount(page)),
-              ...(wholePoints === undefined ? [] : [t.pointsLabel(num(wholePoints, page.uiLang))]),
-            ].join(" · ")}
-          </span>
-        </span>
-        {time !== undefined ? <span class="fm-part-time">{t.duration(time)}</span> : null}
-      </label>
-      <div class="fm-part-head">
-        <span>{t.orOnePart}</span>
-        {many ? <span>{t.partsScroll(parts.length)}</span> : null}
-      </div>
-      <div class={many ? "fm-part-scroll fm-part-scroll-many" : "fm-part-scroll"}>
-        <div class="fm-part-list">
-          {parts.map((s, i) => (
-            <label class="fm-part" key={s.id} data-checked={chosen === s.id}>
-              <input
-                type="radio"
-                name={`${page.id}/part`}
-                value={s.id}
-                checked={chosen === s.id}
-                onChange={() => pick(s.id)}
-              />
-              <span class="fm-part-text">
-                <strong>{t.partTitle(i + 1, s.title ?? "")}</strong>
-                <span class="fm-part-meta">
-                  {[
-                    t.partQuestions(s.pick ?? null, s.questions.length),
-                    ...(mixedPoints(s) ? [] : [t.pointsLabel(num(sectionPoints(s), page.uiLang))]),
-                  ].join(" · ")}
-                </span>
-              </span>
-              {s.time !== undefined ? <span class="fm-part-time">{t.suggestedTime(minutes(t, s.time))}</span> : null}
-            </label>
-          ))}
-        </div>
-      </div>
-    </fieldset>
-  );
-}
-
 /** "Started 26 Oct · 13 of 32 answered · 21:18 left on the clock", or "... · 18:00 used" when untimed. */
 function resumeLine(t: PageMessages, page: PageQuiz, resume: NonNullable<QuizState["resume"]["value"]>): string {
   const stamp = stampParts(resume.attempt.state.startedAt ?? "");
@@ -312,26 +250,7 @@ function Resume({ t, state, store }: { t: PageMessages; state: QuizState; store:
           {replaying ? t.continueRetry : t.continue}
         </button>
       </div>
-      <dialog ref={dialog} class="fm-dialog" aria-labelledby={`${id}/over-title`}>
-        <h2 id={`${id}/over-title`}>{t.startOverQuestion}</h2>
-        <p>{t.startOverBody}</p>
-        <div class="fm-dialog-actions">
-          <button
-            type="button"
-            class="fm-button fm-primary"
-            data-action="confirm-start-over"
-            onClick={() => {
-              dialog.current?.close();
-              store.startOver(id);
-            }}
-          >
-            {t.startOver}
-          </button>
-          <button type="button" class="fm-button" data-action="cancel" onClick={() => dialog.current?.close()}>
-            {t.cancel}
-          </button>
-        </div>
-      </dialog>
+      <Over t={t} id={id} box={dialog} onYes={() => store.startOver(id)} />
     </div>
   );
 }
@@ -364,6 +283,12 @@ function StatusLine({ t, state, store }: { t: PageMessages; state: QuizState; st
     fullscreenClock: screen.fullscreen.value ? screen.clock.value : null,
     replay: state.replay.value !== null,
     ...(isRapid(state.page, state.attempt.value.phase) ? { moved: state.moved.value } : {}),
+    // a bundle's paper: "Paper 2 of 4, X-ray and CT", and its part named whether timed or not
+    ...(store.bundle === null
+      ? {}
+      : {
+          paper: `${t.bundle.paperOf([...store.quizzes.keys()].indexOf(state.page.id) + 1, store.quizzes.size)}, ${state.page.title}`,
+        }),
   });
   return (
     <ul class="fm-status" aria-label={t.statusLabel}>
@@ -392,29 +317,6 @@ function StatusLine({ t, state, store }: { t: PageMessages; state: QuizState; st
         </li>
       ))}
     </ul>
-  );
-}
-
-/**
- * The start screen's bar (the Start board's `<header>`): the version on the left, A− / A+ and Appearance on the right.
- * The same controls and menu as the docked top bar, on the same look. Under `look: locked` there is no Appearance
- * and no menu; A− / A+ stay. It scrolls with the page: it is not docked. The board's "Practice quiz" is not carried
- * by the page, so the line holds only the version.
- */
-function StartBar({ t, state, store }: { t: PageMessages; state: QuizState; store: Store }) {
-  return (
-    <div class="fm-startbar-wrap">
-      <div class="fm-startbar" data-startbar>
-        <span class="fm-startbar-line">
-          {t.replayVersion} <code>{state.page.hash.slice(0, 4)}</code>
-        </span>
-        <div class="fm-startbar-actions">
-          <TextSize t={t} store={store} />
-          {store.look.locked ? null : <AppearanceButton t={t} store={store} labelled />}
-        </div>
-      </div>
-      {store.look.locked ? null : <AppearanceMenu t={t} store={store} size={false} />}
-    </div>
   );
 }
 
@@ -505,6 +407,20 @@ function Dock({
     <div class="fm-dock" data-dock data-phone={phone ? "true" : undefined} ref={dock}>
       {grader ? null : (
         <div class="fm-topbar">
+          {store.bundle === null ? null : (
+            // a bundle's paper: back to the course's home, at the bar's left; the attempt keeps its place
+            <button
+              type="button"
+              class={phone ? "fm-button fm-icon-button fm-course" : "fm-button fm-course"}
+              data-action="course"
+              aria-label={phone ? t.bundle.course : undefined}
+              title={phone ? t.bundle.course : undefined}
+              onClick={() => store.go(null)}
+            >
+              <Icon name="back" size={18} stroke={2.4} />
+              {phone ? null : t.bundle.course}
+            </button>
+          )}
           {phone ? (
             <>
               <h1 class="fm-sr">{state.page.title}</h1>
@@ -664,9 +580,17 @@ function QuizView({
       : null;
   const shown = (id: string): boolean =>
     filter === "all" || (filter === "missed" ? missed.has(id) : flaggedIds.has(id));
+  // a bundle's paper has no start screen of its own (G24): the course's home carries it, and only the paper on show shows
+  const solo = store.bundle === null;
 
   return (
-    <section class="fm-quiz" id={page.id} data-phase={attempt.phase} data-quiz={page.id}>
+    <section
+      class="fm-quiz"
+      id={page.id}
+      data-phase={attempt.phase}
+      data-quiz={page.id}
+      hidden={!solo && store.paper.value !== page.id}
+    >
       {started ? (
         <Dock t={t} state={state} store={store} api={api}>
           {state.replay.value !== null ? <ReplayBanner t={t} state={state} /> : null}
@@ -675,7 +599,7 @@ function QuizView({
           ) : null}
         </Dock>
       ) : null}
-      {!started && first ? <StartBar t={t} state={state} store={store} /> : null}
+      {!started && first ? <StartBar t={t} hash={page.hash} store={store} /> : null}
       <div class="fm-body" data-side={started && sidebarOpen ? "open" : "closed"} data-wide={wide ? "true" : undefined}>
         <div
           class="fm-main"
@@ -683,20 +607,20 @@ function QuizView({
           inert={covered}
           aria-hidden={covered ? "true" : undefined}
         >
-          {attempt.phase === "start" || state.replay.value !== null ? (
+          {(attempt.phase === "start" && solo) || state.replay.value !== null ? (
             <Resume t={t} state={state} store={store} />
           ) : null}
-          {!started ? (
+          {!started && solo ? (
             <header class="fm-header">
               <h1>{page.title}</h1>
               {page.descriptionHtml !== null ? <Html html={page.descriptionHtml} class="fm-description" /> : null}
             </header>
           ) : null}
-          {attempt.phase === "start" ? (
+          {attempt.phase === "start" && solo ? (
             <>
               {store.plan !== undefined ? (
                 <p class="fm-plan" data-plan={store.plan.source}>
-                  <strong>{(page.uiLang === "vi" ? vi : en).report.source.missed}</strong>
+                  <strong>{(page.uiLang === "vi" ? viPage : enPage).planMissed}</strong>
                   {` · ${store.plan.questions.length}`}
                 </p>
               ) : null}
@@ -736,7 +660,7 @@ function QuizView({
                   state={state}
                   graded={graded}
                   onDownload={() => {
-                    const file = exportFor(state, new Date(), store.bundleStamp());
+                    const file = exportFor(state, new Date(), store.bundleStamp(page.id));
                     download(file.name, file.text);
                   }}
                   onNew={() => store.newAttempt(page.id)}
@@ -798,15 +722,19 @@ function QuizView({
         {/* the page's foot, after the last question; Focus mode shows nothing but the quiz: no button, no tab stop */}
         {last && !store.screen.fullscreen.value ? <LicencesButton t={t} /> : null}
         {started && sidebarOpen ? <Sidebar t={t} state={state} store={store} /> : null}
-        {attempt.phase === "start" && materials && state.shelf.value ? <MaterialsPanel t={t} state={state} /> : null}
+        {attempt.phase === "start" && solo && materials && state.shelf.value ? (
+          <MaterialsPanel t={t} state={state} />
+        ) : null}
       </div>
     </section>
   );
 }
 
 export function App({ store }: { store: Store }) {
+  const bundle = store.bundle !== null;
   return (
     <main class="fm-page">
+      {bundle && store.paper.value === null ? <Home store={store} /> : null}
       {[...store.quizzes.values()].map((state, index, all) => {
         const id = state.page.id;
         const api: Api = {
@@ -831,8 +759,8 @@ export function App({ store }: { store: Store }) {
             state={state}
             api={api}
             store={store}
-            first={index === 0}
-            last={index === all.length - 1}
+            first={index === 0 && !bundle}
+            last={bundle || index === all.length - 1}
           />
         );
       })}

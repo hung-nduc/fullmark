@@ -490,7 +490,7 @@ export function buildPage(quizzes: readonly BuildQuiz[], options: PageOptions): 
   const mathCss = data.quizzes.some((q) => q.hasMath) ? (maths?.css() ?? null) : null;
   const licencesHtml = renderToString(
     h(LicencesDialog, {
-      t: messagesFor(first),
+      t: { ...messagesFor(first), ...(first.uiLang === "vi" ? vi : en).info },
       licences: licencesFor({ fonts: embedded, maths: mathCss !== null }),
       info: infoFor({
         version: options.version,

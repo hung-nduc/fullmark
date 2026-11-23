@@ -1,6 +1,6 @@
 import type { Answer } from "../../core/attempt";
 import type { GradedQuestion } from "../../core/grade";
-import { en, type Messages, vi } from "../../core/i18n";
+import { enPage, type Messages, viPage } from "../../core/i18n";
 import type { Question } from "../../core/ir";
 import type { PageGradeDetail, PageQuiz } from "../data";
 import { Icon, type IconName } from "../icons";
@@ -8,7 +8,7 @@ import { decimal, num } from "../results";
 
 export type PageMessages = Messages["page"];
 
-export const messagesFor = (quiz: PageQuiz): PageMessages => (quiz.uiLang === "vi" ? vi.page : en.page);
+export const messagesFor = (quiz: PageQuiz): PageMessages => (quiz.uiLang === "vi" ? viPage : enPage);
 
 /** What a question's body gets: the stored answer, how to change it, and (after Submit) the grader's word. */
 export type Ctx = {

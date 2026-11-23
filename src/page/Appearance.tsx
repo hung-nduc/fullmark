@@ -1,5 +1,6 @@
 import { useEffect } from "preact/hooks";
-import { FONT_REGISTRY, type FontId } from "../core/fonts";
+import { FAMILIES } from "../core/font-families";
+import type { FontId } from "../core/fonts";
 import { type Choice, THEME_NAMES } from "../core/themes";
 import { Icon } from "./icons";
 import { DEFAULT_SIZE, SIZES, sizeFactor } from "./look";
@@ -164,7 +165,7 @@ export function AppearanceMenu({ t, store, size }: { t: PageMessages; store: Loo
               type="button"
               class={`fm-pill fm-font-${id}`}
               data-font-pick={id}
-              title={FONT_REGISTRY[id].family ?? undefined}
+              title={FAMILIES[id] ?? undefined}
               aria-pressed={id === look.font.value}
               onClick={() => look.pickFont(id)}
             >
