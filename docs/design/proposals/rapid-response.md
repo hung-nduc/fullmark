@@ -30,7 +30,7 @@ The one-question view is answered from the keyboard as well as by pointer. On th
 
 1. A front matter key, `view: rapid`, so `check` can refuse the long types (`view.type`).
 2. Only the quiz's `time_limit`; no limit per question.
-3. No Focus mode in the rapid view.
+3. Focus mode works in the rapid view as everywhere (full screen with the materials sidebar closed), so a learner used to it finds it.
 
 ## Cost
 

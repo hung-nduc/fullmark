@@ -453,7 +453,7 @@ Every rule below is a **fixed rule**: an error that no profile can change or ign
 | `code.language` | a `code` question without `language` |
 | `rubric.*` | the rubric rules of TECHNICAL_DESIGN.md, section 6 |
 | `view.type` | in a `view: rapid` quiz, a question of a type the rapid view does not play: `fields`, `ordering`, `matching`, `essay`, `code` or `scale` (at the question's line; one finding per question) |
-| `survey.forbidden` | in a survey: `pass_mark`, `pick`, `feedback: instant`, `partial` or `graded=` (an `[x]` is `question.ungraded-key`) |
+| `survey.forbidden` | in a survey: `pass_mark`, `pick`, `feedback: instant`, `view: rapid`, `partial` or `graded=` (an `[x]` is `question.ungraded-key`) |
 | `ignore.invalid` | `check-ignore` without `because`, `because` without `check-ignore`, or naming a fixed or unknown rule |
 
 One quality rule belongs here because the syntax raises it: `question.points-ignored` (warning) for `points=` on an ungraded question.
