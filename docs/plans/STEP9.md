@@ -17,13 +17,13 @@ As in step 8 ([archive/STEP8.md](archive/STEP8.md), Handoff): the planner writes
 | plan | rewritten (2026-11-23) after the owner's direction: **a bundle must do what separate files cannot** (unlocking, one shared clock, one sitting), and everything ships as **1.4.0**. **G1 to G21 decided** (2026-11-23) and written into the design | this file, [STEP9-GAPS.md](STEP9-GAPS.md) |
 | G8 boards | drawn (2026-11-23) on the Design canvas, from the row "Bundle: moving between papers" down; **G8 decided: Home 1, and A + the hybrid map with segmented rings**; edge cases (a large course) drawn for G20 | `docs/mockup/boards/Bundle*.dc.html` |
 | 9a | built (the first agent cut off; a second finished from its WIP) and **reviewed (2026-11-24)**: `npm run check` passes; rebased onto `main` and fast-forwarded into it (2026-11-24) | `6517a80b`, `a6bdf2f8`, `9bb7431c` (rebased from `3bc96f0b`, `aaebface`, `f64de4d3`) and the review |
-| 9b | briefed (2026-11-24) from G1 to G28; **approved with its words as written (2026-11-24)**; being built by one Opus agent in its own worktree, from `main` | |
+| 9b | built by one Opus agent and **reviewed (2026-11-24)**: `npm run check` passes; on its branch, not yet in `main`; G29 to G34 wait for the owner | `67353681`, `2119d61b`, `784f1f0e`, `4b79096e` and the review |
 | 9c, 9d | outlined; briefed in turn after each review | |
 
 ### Next
 
-1. **9b is being built.** When its agent reports, the planner reviews it (the check, by hand against the boards and its screenshots in `docs/screens/9b/`, the goldens) and brings the gaps to the owner. If the session ends first, the agent's worktree is under `.claude/worktrees/`; save its uncommitted work as a WIP commit and resume it with a new agent, as was done for 9a.
-2. Then 9c (the exam sitting, Opus) is briefed; nothing ships until 9d.
+1. **Waiting on the owner:** G29 to G34 (the Gaps section), and bringing 9b's branch into `main` (rebased onto `main`, fast-forwarded).
+2. Then 9c (the exam sitting, Opus) is briefed, its first tasks the decided gaps and the two fixes from 9b's review; nothing ships until 9d.
 3. **Still waiting on the owner (from step 8):** pushing `main` and the tags `v1.1.0` to `v1.3.0` to GitHub; then the planner reads the CI run for fish's completion and Playwright on Linux.
 
 ## Goal
@@ -64,6 +64,15 @@ Step 8's rules hold ([archive/STEP8.md](archive/STEP8.md), "Rules for every slic
 G1 to G21 are decided ([STEP9-GAPS.md](STEP9-GAPS.md)), all as recommended, and written into the design: QUIZ_SYNTAX.md (section 11, `BUNDLE.yaml`; section 8a, the `bundle.*` rules), COMMANDS.md (`quiz bundle build`, `quiz bundle check`; `quiz grade` reading a sitting file; `replay` and the library refusing it), TECHNICAL_DESIGN.md (section 4, a bundle's files and the sitting file; section 7, seams 4 and 5, bundles as built and the bundle budget; section 8, the rows "Bundle home" to "Bundle materials"), USER_DESIGN.md and [proposals/multi-quiz-bundle.md](../design/proposals/multi-quiz-bundle.md). The boards are the Bundle rows on the Design canvas, copied in [docs/mockup/boards/](../mockup/README.md). Step 7's G4 (the styled guide output) stays open until that output is built. New gaps are added here from G29.
 
 G22 to G28 (from 9a's review and the owner's design rounds of 2026-11-24) are decided too, G24 by the owner's own choice and the others as recommended, and written into the design.
+
+**Open, from 9b's review (2026-11-24), for the owner:**
+
+- **G29. Words used in 9b that the approved table did not have.** "Review" / "Xem lại"; `unlock: done`'s course rule "In turn: a paper opens when you submit the one before it." / "Lần lượt: một đề mở khi bạn đã nộp đề trước."; the status line's "Part n of m, title" / "Phần n trên m, title" (the design's own text); the pending note "points waiting for a grader do not count" / "không tính điểm đang chờ chấm". *Recommendation:* accept as written.
+- **G30. The home's fourth tile.** The design names four tiles, the fourth "Time in all, To unlock or Time limit by mode"; the brief's words table had no words for it, so 9b shows "Time" (the papers' time added) only when a paper is timed, and nothing otherwise. *Recommendation:* build the design's tile in 9c with new words: under `free`, "Time in all" / "Tổng thời gian" (a dash when no paper is timed); under `level`, "To unlock" / "Điều kiện mở" with "80%" or "Submit" / "Nộp bài"; under `exam`, the existing "Time limit".
+- **G31. What unlocks the next paper.** Only a submit of the whole paper (or of its bank draw) unlocks; a one-part attempt and Retry missed do not. *Recommendation:* keep it so, and say it in the design's "Unlocking (`level`)" row.
+- **G32. The runtime is at its limit:** 64,784 bytes gzipped of 65,536 after 9b trimmed it (the CLI's report text out of the page, the licences text rendered by the build only). 9c's sitting code will not fit. *Recommendation:* 9c's first task ships only the page's own language catalog in each page, as TECHNICAL_DESIGN.md, section 9 already says; it changes every page's runtime once more.
+- **G33. A score's colour on the home.** Under `level`, a paper submitted at 33% (below its 80% to unlock) shows "Submitted · 33%" in the pass colour. *Recommendation:* the pass colour only when the paper reaches its `pass_mark` or, under `level`, the share that unlocks the next; otherwise the neutral text colour, as a single quiz without a pass mark shows its score.
+- **G34. The paper list opens in place,** pushing the map down, instead of floating over it as the boards draw it (the stacked sidebar scrolls and would clip a floating list). With the materials stacked below, the map is left a short band while the list is open. *Recommendation:* accept: the list closes on a choice and the map comes back whole.
 
 ## Slices
 
@@ -190,6 +199,24 @@ No gap from the agent. G22 to G28 above come from the planner's reading and the 
 ### Report
 
 What was done per task; anything done differently and why (where the build differs from the boards, and why); the changed goldens; the counts and times and the budgets; the screenshots' paths; the commits; any new gap from G29 with a recommendation.
+
+### Review (2026-11-24)
+
+Built by one Opus agent in its own worktree (branch `worktree-agent-ac4e23c5d55c29087`), from `main` at `42160b21`, in four commits: `67353681` (9a's nits), `2119d61b` (the page), `784f1f0e` (browser tests and screenshots), `4b79096e` (goldens).
+
+**The check.** My run, `npm run build && npm run check` with nothing else running, passes in 7 min 25 s: typecheck, Biome and knip clean; startup tests 4 of 4; Vitest 4191 passed, 3 skipped, in 176 files; Playwright 977 passed and 607 skipped by design. Budgets, Chromium / Firefox: 300 questions 353 / 608 ms; ten-paper bundle 238 / 421 ms; large course 251 / 422 ms (limit 1000 ms). The page runtime is 64,784 bytes gzipped (the agent's count; limit 65,536): see G32.
+
+**Goldens.** 34 changed in the page commit, 15 in the nits commit. I compared the 25 single-quiz pages with `main` with the runtime script and the `script-src` hash set aside: all 25 are identical, so the bundle's styles (a separate `dist/bundle.css`, added by `bundle build` only) leave single-quiz pages alone. The four byte-size goldens move with the runtime; the library's git hash with its fixture; the bundle goldens with the page and with the course's titles losing "Paper N:" and "Part N:".
+
+**By hand.** `examples/course/level.yaml` built and opened in Chromium: a link to a locked paper (`#spectra`) opens the course's home and replaces the fragment; Start goes straight into the first paper (`#waves`); `P` opens the paper list; Back returns to the home. The 32 screenshots in `docs/screens/9b/` match the split and hybrid boards in layout and language.
+
+**Done differently** (from the report, all accepted unless a gap says otherwise): the page imports only the page catalogs; the licences text moved to `info`; the font names to `core/font-families.ts`; bundle styles in `dist/bundle.css`; "Paper N:" dropped from the course's titles; course rules shown title over body; the paper list in place (G34); no Focus mode checkbox on the home; a link to a paper not started or locked opens the home on it; New attempt on a paper's results leads to the home; the phone's top bar wraps to two rows; the home's rings use the accent disc for a finished paper (G21); the fourth tile (G30).
+
+**Found in review, to fix in 9c:**
+- On the large course, the open list's last row ("Paper 9 … you are here") wraps to a third line and is cut by the list's height (`wide-light-large-list.png`); the row should keep its two lines, cutting the details with an ellipsis like the title.
+- `bundle-build.ts` reads `dist/bundle.css` with the real `readFileSync`, not through the injected `io` as the runtime is read; it should go through `runtimeReaders`.
+
+**Verdict:** 9b does what its brief asks and passes the check; it can come into `main`. G29 to G34 wait for the owner.
 
 ## Slices 9c and 9d (outline)
 
