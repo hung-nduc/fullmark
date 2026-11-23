@@ -14,14 +14,14 @@ As in step 8 ([archive/STEP8.md](archive/STEP8.md), Handoff): the planner writes
 
 | Slice | State | Commits |
 |---|---|---|
-| plan | rewritten (2026-11-23) after the owner's direction: **a bundle must do what separate files cannot** (unlocking, one shared clock, one sitting), and everything ships as **1.4.0**. G1 to G19 open, each with a recommendation; the sample course moved into 9a | this file |
-| G8 boards | drawn (2026-11-23) on the Design canvas: moving between papers (A, B, C, A + B), then three homes; **Home 1 chosen**; G18 asks where Home 3 goes | `docs/mockup/boards/Bundle*.dc.html` |
+| plan | rewritten (2026-11-23) after the owner's direction: **a bundle must do what separate files cannot** (unlocking, one shared clock, one sitting), and everything ships as **1.4.0**. G8 decided; G1 to G7 and G9 to G20 open, each with a recommendation; the sample course moved into 9a | this file |
+| G8 boards | drawn (2026-11-23) on the Design canvas, from the row "Bundle: moving between papers" down; **G8 decided: Home 1, and A + the map**; edge cases (a large course) drawn for G20 | `docs/mockup/boards/Bundle*.dc.html` |
 | 9a | briefed on the recommendations; waits on G1 to G3, G10 to G16 | |
 | 9b, 9c, 9d | outlined; briefed in turn after each review | |
 
 ### Next
 
-1. **Waiting on the owner:** the rest of G8 (A + the map, recommended), G18 and G19 (the Bundle boards on the [Design canvas](https://claude.ai/artifact/HPX2k7wM7ENHVQLc3zzjL5), copied in [docs/mockup/boards/](../mockup/README.md)). Then the other gaps.
+1. **Waiting on the owner:** G1 to G7 and G9 to G20. G8 is decided ([STEP9-GAPS.md](STEP9-GAPS.md)); its boards, and G20's large course, are on the [Design canvas](https://claude.ai/artifact/HPX2k7wM7ENHVQLc3zzjL5) and copied in [docs/mockup/boards/](../mockup/README.md).
 2. **Then:** the decisions go into the design (COMMANDS.md, `quiz bundle build` and `check`, and `quiz grade` reading a sitting file; TECHNICAL_DESIGN.md, section 5, the `bundle.*` rules, section 7, the seams, section 8, the bundle page; QUIZ_SYNTAX.md, `BUNDLE.yaml`; the proposal marked "accepted for 1.4"). 9a's brief is revised to match and handed over.
 3. **Still waiting on the owner (from step 8):** pushing `main` and the tags `v1.1.0` to `v1.3.0` to GitHub; then the planner reads the CI run for fish's completion and Playwright on Linux.
 
@@ -60,7 +60,7 @@ Step 8's rules hold ([archive/STEP8.md](archive/STEP8.md), "Rules for every slic
 
 ## Gaps
 
-Open. Each one has a recommendation; the owner decides. New gaps are added from G20.
+Open. Each one has a recommendation; the owner decides. New gaps are added from G21.
 
 **The modes and the file**
 
@@ -109,21 +109,7 @@ Open. Each one has a recommendation; the owner decides. New gaps are added from 
 
 **Moving between papers**
 
-- **G8. How the learner moves between papers.** The page already has a docked top bar and the right-hand sidebar (the map, the materials). Three ways, and the recommended mix, are drawn as the Bundle boards on the Design canvas (row "Bundle: moving between papers"; [docs/mockup/README.md](../mockup/README.md)), each in the three modes, wide and on a phone:
-  - **A**, a course list: the page opens on a list of the papers, and a **Course** button in the top bar goes back to it.
-  - **B**, a paper switcher in the top bar: a pop-up naming the papers, with each one's state.
-  - **C**, the proposal's permanent left bar.
-
-  The course's home itself is drawn three ways beside the first draft, each in the language of a screen the page already has: Home 1 the start screen, Home 2 the results card, Home 3 the map (row "Bundle: the course's home, three options").
-
-  **The home is chosen: Home 1** (the owner, 2026-11-23). How the learner moves between papers is still open. The owner asked for an A + B in the page's own language, so two more are drawn (row "Bundle: moving between papers, A + B in the page's own language"; the Bundle board's `switch` Tweak):
-  - **map:** the papers are the left column of the sidebar's compact map, each with its ring (a lock under `level`). Beside them, the chosen paper's parts, each with its heading, its count and its squares, as a single quiz's map shows parts; a square opens that question. "Questions & materials" opens it as on a single quiz.
-  - **menu:** a **Papers** button, styled like the top bar's other buttons, opens a panel of Home 1's rows; the open paper's row lists its parts, the current one marked, and the course's home is at its foot.
-  - **Both are the sidebar** (the owner's correction, 2026-11-23): docked under the full-width top bar, never beside it or over it; on a phone each takes the screen below the bar, with "Back to question N", as MaterialsPhone does. A paper's parts show in the status line ("Paper 2 of 4, X-ray and CT · Part 2 of 2, Computed tomography") and above the question, as a single quiz's parts do.
-
-  **Recommendation now: A + the map.** It adds no new control: a learner who knows the map of parts knows the map of papers, and the sidebar is already where the page's navigation lives. The menu is the fallback if a paper of many parts makes the map too deep.
-
-  **Earlier recommendation (superseded by the map above): A with B's switcher.** The list is the home screen: it holds the progress and score of every paper, the locks, the sitting's Start and the overall result. The top bar's paper name opens the switcher, for moving straight from paper to paper, which matters most under `exam`. C costs a third column at 1280 px and has no place on a phone.
+- **G8. How the learner moves between papers:** decided (the course's home is Home 1; moving between papers is A + the map, a sidebar under the top bar); see [STEP9-GAPS.md](STEP9-GAPS.md). The boards are on the Design canvas, from the row "Bundle: moving between papers" down.
 - **G9. Unlocking under `level`.** **Recommendation:**
   - `unlock: done` unlocks the next paper when this one is submitted.
   - `unlock: 80%` unlocks it when a submit scores at least 80% of the automatically graded points. Pending points are left out of both sides, and the list says so.
@@ -167,6 +153,11 @@ Open. Each one has a recommendation; the owner decides. New gaps are added from 
   - **Not in the `exam` Submit all dialog:** it keeps the single quiz's counts and "Go to the first", so the two dialogs say the same thing the same way.
   - **Retry missed across the course (1.5)** picks its questions on the same grid.
 - **G19. One set of materials for every paper.** A quiz's `materials` are its own today (QUIZ_SYNTAX.md, section 2). In one page, each paper keeping its own sheets makes the sidebar's Materials change as the learner switches paper, and showing every paper's sheets together puts a sheet in view during papers it was not written for, though a sheet can give an answer away. **Recommendation** (the owner's suggestion): the fixed rule `bundle.mixed-materials`. Every paper lists the same sheets, with the same content in the same order, or none does; a paper with none beside papers with some is refused too, for the same reason. The bundle page has one Materials panel, the same on every paper and on the course's home, and it carries each sheet once. The fix is to list the shared sheets in every paper. A `materials:` key in `BUNDLE.yaml` is not needed while papers carry them.
+- **G20. A large course.** Nothing limits the number of papers (G2 sets at least two), and a paper may have many parts. The canvas's row "Bundle: edge cases, a large course" draws one: nine papers, 219 questions, long titles, one paper of 72 questions in 9 parts, papers with and without parts. **Recommendation:**
+  - **No maximum** on papers or parts. The limits that bite are the page's size (G11) and its speed (G12); the budget test also builds this large course, beside the ten papers of 30.
+  - **The map's two columns scroll on their own** (the papers, and the chosen paper's parts), each to a fixed height, and open with the current paper and part in view.
+  - **Long names** are cut with an ellipsis in the map's paper column and in Home 1's rows when they pass the width, with the whole name in the accessible name and a tooltip. The status line never cuts a name: it wraps between segments, as 8a's fix made it.
+  - **Home 1 lists every paper**, with no paging or folding.
 
 ## Slices
 
@@ -222,7 +213,7 @@ Open. Each one has a recommendation; the owner decides. New gaps are added from 
 
 ### Report
 
-What was done per task, anything done differently and why, the changed goldens, the counts and times, the budgets, the commits, and any new gap (from G20) with a recommendation.
+What was done per task, anything done differently and why, the changed goldens, the counts and times, the budgets, the commits, and any new gap (from G21) with a recommendation.
 
 ## Slices 9b to 9d (outline)
 

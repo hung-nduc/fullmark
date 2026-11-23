@@ -702,6 +702,38 @@
    "h": 844,
    "is_interactive": true,
    "title": "Menu on a phone: the panel takes the screen, with Back"
+  },
+  "BundleLargeMap.dc.html": {
+   "x": 0,
+   "y": 39280,
+   "w": 1280,
+   "h": 940,
+   "is_interactive": true,
+   "title": "Large course, exam: nine papers, the map open on Final review (72 questions in 9 parts); each column scrolls on its own"
+  },
+  "BundleLargeLevel.dc.html": {
+   "x": 1360,
+   "y": 39280,
+   "w": 1280,
+   "h": 940,
+   "is_interactive": true,
+   "title": "Large course, level: seven of nine papers locked in the map, each saying what opens it"
+  },
+  "BundleLargeHome.dc.html": {
+   "x": 2720,
+   "y": 39280,
+   "w": 1280,
+   "h": 1600,
+   "is_interactive": true,
+   "title": "Large course, free: Home 1 with nine papers, long titles, papers with and without parts"
+  },
+  "BundleLargeMapPhone.dc.html": {
+   "x": 4080,
+   "y": 39280,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true,
+   "title": "Large course on a phone: the map below the bar, both columns scrolling"
   }
  },
  "createdOnFiles": {
@@ -722,7 +754,8 @@
   "rapidView",
   "bundleView",
   "bundleHome",
-  "bundleSwitch"
+  "bundleSwitch",
+  "bundleLarge"
  ],
  "notes": {
   "cliLibrary": {
@@ -803,6 +836,14 @@
    "text": "Bundle: moving between papers, A + B in the page's own language",
    "kind": "title1",
    "maxW": 3580,
+   "w": 240
+  },
+  "bundleLarge": {
+   "x": 0,
+   "y": 39000,
+   "text": "Bundle: edge cases, a large course (nine papers, many parts)",
+   "kind": "title1",
+   "maxW": 4470,
    "w": 240
   }
  },
@@ -898,7 +939,11 @@
   "BundleSwitchMap.dc.html",
   "BundleSwitchMenu.dc.html",
   "BundleSwitchMapPhone.dc.html",
-  "BundleSwitchMenuPhone.dc.html"
+  "BundleSwitchMenuPhone.dc.html",
+  "BundleLargeMap.dc.html",
+  "BundleLargeLevel.dc.html",
+  "BundleLargeHome.dc.html",
+  "BundleLargeMapPhone.dc.html"
  ],
  "pages": [],
  "title": "fullmark themes"
