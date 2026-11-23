@@ -245,8 +245,8 @@ Built by one Opus agent in its own worktree (branch `worktree-agent-ac4e23c5d55c
 
    | English | Vietnamese |
    |---|---|
-   | Submit all | Nộp tất cả |
-   | Submit every paper? (the dialog's title) | Nộp tất cả các đề? |
+   | Submit all | Nộp toàn bộ |
+   | Submit every paper? (the dialog's title) | Nộp toàn bộ các đề? |
    | The sitting is running | Lượt thi đang diễn ra |
    | 42:10 left of 1:30:00 · 17 of 40 answered across 4 papers | Còn 42:10 trên 1:30:00 · đã trả lời 17 trên 40 câu ở 4 đề |
    | Sitting 42:10 left (the status line) | Lượt thi còn 42:10 |
@@ -258,9 +258,9 @@ Built by one Opus agent in its own worktree (branch `worktree-agent-ac4e23c5d55c
    | Course (the card's label under `free` and `level`) | Khóa học |
    | Take the sitting again | Thi lại |
    | Time in all (the tile) | Tổng thời gian |
-   | To unlock (the tile) | Điều kiện mở |
+   | To unlock (the tile) | Để mở khóa |
    | One clock: 90 minutes for all 4 papers. Spend them as you like. | Một đồng hồ: 90 phút cho cả 4 đề, dùng tùy bạn. |
-   | One Submit: Submit all ends the sitting. Until then every answer can change. | Nộp một lần: Nộp tất cả sẽ kết thúc lượt thi. Trước đó, mọi câu trả lời đều sửa được. |
+   | One Submit: Submit all ends the sitting. Until then every answer can change. | Nộp một lần: Nộp toàn bộ sẽ kết thúc lượt thi. Trước đó, mọi câu trả lời đều sửa được. |
    | When time runs out: every paper is submitted as it is. | Khi hết giờ: mọi đề được nộp như hiện có. |
    | Feedback after the sitting: answers and explanations appear once the sitting is submitted. (the paper's rule cell) | Phản hồi sau lượt thi: đáp án và lời giải hiện ra khi lượt thi đã được nộp. |
    | One clock: the sitting's clock runs for every paper. (the paper's rule cell) | Một đồng hồ: đồng hồ lượt thi tính cho mọi đề. |

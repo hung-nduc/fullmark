@@ -190,7 +190,7 @@ The course's home itself is drawn three ways beside the first draft, each in the
 
 **Decided by the owner on 2026-11-24, as recommended.**
 
-**G30. The home's fourth tile.** 9b showed "Time" only when a paper is timed, for want of words. **Recommendation:** the design's tile, by mode: under `free` "Time in all" / "Tổng thời gian" (a dash when no paper is timed); under `level` "To unlock" / "Điều kiện mở" with "80%" or "Submit" / "Nộp bài"; under `exam` the existing "Time limit". (9c)
+**G30. The home's fourth tile.** 9b showed "Time" only when a paper is timed, for want of words. **Recommendation:** the design's tile, by mode: under `free` "Time in all" / "Tổng thời gian" (a dash when no paper is timed); under `level` "To unlock" / "Để mở khóa" (the owner's word, 9c's brief) with "80%" or "Submit" / "Nộp bài"; under `exam` the existing "Time limit". (9c)
 
 **Decided by the owner on 2026-11-24, as recommended.**
 
