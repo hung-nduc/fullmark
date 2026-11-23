@@ -774,6 +774,22 @@
    "h": 844,
    "is_interactive": true,
    "title": "The hybrid on a phone: below the bar, with Back"
+  },
+  "BundleHybridListBar.dc.html": {
+   "x": 5910,
+   "y": 41400,
+   "w": 1280,
+   "h": 940,
+   "is_interactive": true,
+   "title": "Option: the paper list with a parts bar under each paper, one segment per part (compare BundleHybridList)"
+  },
+  "BundleHybridLargeListBar.dc.html": {
+   "x": 7270,
+   "y": 41400,
+   "w": 1280,
+   "h": 940,
+   "is_interactive": true,
+   "title": "Option: the parts bar on the large course, exam: Final review's 9 segments, Mammography's one"
   }
  },
  "createdOnFiles": {
@@ -892,7 +908,7 @@
    "y": 41120,
    "text": "Bundle: the hybrid, a paper list above the map",
    "kind": "title1",
-   "maxW": 5830,
+   "maxW": 8550,
    "w": 240
   }
  },
@@ -997,7 +1013,9 @@
   "BundleHybridList.dc.html",
   "BundleHybridLarge.dc.html",
   "BundleHybridLargeList.dc.html",
-  "BundleHybridPhone.dc.html"
+  "BundleHybridPhone.dc.html",
+  "BundleHybridListBar.dc.html",
+  "BundleHybridLargeListBar.dc.html"
  ],
  "pages": [],
  "title": "fullmark themes"

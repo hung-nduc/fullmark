@@ -538,6 +538,13 @@
                             <span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
                               <span style="font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{mc.label}} · {{mc.name}}</span>
                               <span style="font-size: 0.85em; color: {{t.muted}}">{{mc.sub}}</span>
+                              <sc-if value="{{partsBar}}" hint-placeholder-val="{{ false }}">
+                                <span aria-hidden="true" style="display: flex; gap: 2px; height: 6px; margin-top: 5px; width: 100%">
+                                  <sc-for list="{{mc.segs}}" as="sg" hint-placeholder-count="3">
+                                    <span title="{{sg.title}}" style="{{sg.track}}"><span style="{{sg.fill}}"></span></span>
+                                  </sc-for>
+                                </span>
+                              </sc-if>
                             </span>
                           </button>
                         </sc-for>
@@ -677,7 +684,7 @@
 
       </div>
     </x-dc>
-    <script type="text/x-dc" data-dc-script data-props='{"option":{"editor":"enum","options":["A","B","C","AB"],"default":"AB"},"mode":{"editor":"enum","options":["free","level","exam"],"default":"free"},"moment":{"editor":"enum","options":["mid","end"],"default":"mid"},"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"font":{"editor":"enum","options":["system","sans","serif","readable"],"default":"system"},"phone":{"editor":"enum","options":["no","yes"],"default":"no"},"screen":{"editor":"enum","options":["list","paper"],"default":"list"},"switcherOpen":{"editor":"enum","options":["no","yes"],"default":"no"},"home":{"editor":"enum","options":["first","1","2","3"],"default":"first"},"switch":{"editor":"enum","options":["pop","map","menu","hybrid"],"default":"pop"},"paperListOpen":{"editor":"enum","options":["no","yes"],"default":"no"},"scale":{"editor":"enum","options":["small","large"],"default":"small"},"paperOn":{"editor":"enum","options":["us","xr","mr","nm","rp","iq","mg","fl","fr"],"default":"xr"},"frameHeight":{"editor":"int","default":0,"min":0,"max":3000},"$preview":{"width":1280,"height":940}}'>
+    <script type="text/x-dc" data-dc-script data-props='{"option":{"editor":"enum","options":["A","B","C","AB"],"default":"AB"},"mode":{"editor":"enum","options":["free","level","exam"],"default":"free"},"moment":{"editor":"enum","options":["mid","end"],"default":"mid"},"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"font":{"editor":"enum","options":["system","sans","serif","readable"],"default":"system"},"phone":{"editor":"enum","options":["no","yes"],"default":"no"},"screen":{"editor":"enum","options":["list","paper"],"default":"list"},"switcherOpen":{"editor":"enum","options":["no","yes"],"default":"no"},"home":{"editor":"enum","options":["first","1","2","3"],"default":"first"},"switch":{"editor":"enum","options":["pop","map","menu","hybrid"],"default":"pop"},"paperListOpen":{"editor":"enum","options":["no","yes"],"default":"no"},"partsBar":{"editor":"enum","options":["no","yes"],"default":"no"},"scale":{"editor":"enum","options":["small","large"],"default":"small"},"paperOn":{"editor":"enum","options":["us","xr","mr","nm","rp","iq","mg","fl","fr"],"default":"xr"},"frameHeight":{"editor":"int","default":0,"min":0,"max":3000},"$preview":{"width":1280,"height":940}}'>
       class Component extends DCLogic {
         renderVals() {
           var self = this;
@@ -1025,9 +1032,21 @@
             var on = p.id === mapPaper.id;
             mc.optStyle = "font: inherit; color: " + t.text + "; width: 100%; text-align: left; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 10px; border-radius: 8px; box-sizing: border-box; cursor: " + (mc.locked ? "default" : "pointer") + "; opacity: " + (mc.locked ? "0.7" : "1") + "; border: " + (on ? "2px solid " + t.accent : "1px solid transparent") + "; background: " + (on ? t.surface : "transparent");
           });
+          mapCards.forEach(function (mc, i) {
+            var p = PAPERS[i], st = states[p.id], a = st.ans || 0, isDone = st.st === "done", locked = st.st === "lock";
+            mc.segs = partsOf(p).map(function (part) {
+              var n = part.to - part.from, got = isDone ? n : Math.max(0, Math.min(a, part.to) - part.from);
+              return {
+                title: (part.name ? part.title + ": " : "") + got + " of " + n + " answered",
+                track: "flex: " + n + " 1 0; min-width: 6px; height: 100%; border-radius: 3px; overflow: hidden; background: " + (locked ? "transparent" : t.sunken) + "; box-sizing: border-box; border: " + (locked ? "1px dashed " + t.line : "0"),
+                fill: "display: block; height: 100%; width: " + ((100 * got) / n).toFixed(1) + "%; background: " + t.accent
+              };
+            });
+          });
           var hCur = mapCards[PAPERS.indexOf(mapPaper)];
           var hybridVals = {
             showHybrid: pop && hasSw && sw === "hybrid",
+            partsBar: this.props.partsBar === "yes",
             ddOpen: ddOpen, ddExpanded: ddOpen ? "true" : "false", ddChevron: ddOpen ? "rotate(180deg)" : "none",
             ddAria: "Paper: " + mapPaper.title + ". Choose another paper",
             toggleDd: function () { self.setState({ dd: !ddOpen, pop: true }); },
