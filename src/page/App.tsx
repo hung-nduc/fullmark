@@ -347,6 +347,7 @@ function StatusLine({ t, state, store }: { t: PageMessages; state: QuizState; st
     current: state.current.value,
     fullscreenClock: screen.fullscreen.value ? screen.clock.value : null,
     replay: state.replay.value !== null,
+    ...(isRapid(state.page, state.attempt.value.phase) ? { moved: state.moved.value } : {}),
   });
   return (
     <ul class="fm-status" aria-label={t.statusLabel}>
@@ -481,6 +482,7 @@ function Dock({
         fullscreenClock: screen.fullscreen.value ? screen.clock.value : null,
         replay: state.replay.value !== null,
         rapid: isRapid(state.page, state.attempt.value.phase),
+        ...(isRapid(state.page, state.attempt.value.phase) ? { moved: state.moved.value } : {}),
       })
     : [];
   return (

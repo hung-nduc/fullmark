@@ -32,7 +32,15 @@ import {
 import { drawSeed } from "./seed";
 
 /** An autosaved attempt that can be continued: how far it got, for the start screen. */
-export type Resume = { attempt: Attempt; startMs: number | null; answered: number; total: number; used: number };
+export type Resume = {
+  attempt: Attempt;
+  startMs: number | null;
+  answered: number;
+  total: number;
+  used: number;
+  /** the rapid view: the questions committed or skipped */
+  moved: string[];
+};
 
 /** One quiz on the page: its data, its Attempt and, after Submit, its score. Nothing here is global (seam 2). */
 export type QuizState = {
@@ -60,6 +68,8 @@ export type QuizState = {
   filter: Signal<"all" | "missed" | "flagged">;
   /** the question the learner last focused or answered; null before any (the status line then names the first) */
   current: Signal<string | null>;
+  /** the rapid view: the questions committed or skipped, in order. Saved beside the attempt, never in it. */
+  moved: Signal<string[]>;
   /** seconds spent in each section so far, as the clock counts them (the attempt's copy is saved every 5 seconds) */
   sectionSeconds: Signal<Record<string, number>>;
   /** the sidebar is open (the question map) */
@@ -365,6 +375,7 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
       checks: signal({}),
       filter: signal("all"),
       current: signal(null),
+      moved: signal([]),
       sectionSeconds: signal({}),
       sidebar: signal(false),
       mapOpen: signal({}),
@@ -393,7 +404,7 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
     const attempt = state.attempt.value;
     // the replayed attempt is never saved: it is already a file
     if (saver === null || attempt.phase === "start" || state.replay.value !== null) return;
-    saver.set(attemptKeyOf(state), saveText(state.startedAt, attempt));
+    saver.set(attemptKeyOf(state), saveText(state.startedAt, attempt, state.moved.value));
   };
 
   const grading = (state: QuizState, attempt: Attempt): void => {
@@ -469,13 +480,23 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
   };
 
   /** What the resume banner says of a saved attempt: how far it got and the clock (a timed one counts from its start). */
-  const resumeOf = (page: PageQuiz, attempt: Attempt, startMs: number): NonNullable<QuizState["resume"]["value"]> => {
+  const resumeOf = (
+    page: PageQuiz,
+    attempt: Attempt,
+    startMs: number,
+    moved?: string[],
+  ): NonNullable<QuizState["resume"]["value"]> => {
     const plan = attempt.plan.questions;
     const limit = limitOf(page, attempt);
-    const answered = plan.filter((id) => attempt.state.answers[id] != null).length;
+    // a save with no record of the rapid view's moves (an older one, a served file): what has an answer was committed
+    const done = moved ?? plan.filter((id) => attempt.state.answers[id] != null);
+    const answered =
+      page.view === "rapid"
+        ? plan.filter((id) => done.includes(id) && attempt.state.answers[id] != null).length
+        : plan.filter((id) => attempt.state.answers[id] != null).length;
     const used =
       limit !== undefined ? Math.min(limit, Math.floor((now() - startMs) / 1000)) : Math.floor(attempt.state.timeUsed);
-    return { attempt, startMs, answered, total: plan.length, used };
+    return { attempt, startMs, answered, total: plan.length, used, moved: done };
   };
 
   const beginRun = (state: QuizState, startMs: number, at: number): void => {
@@ -548,6 +569,7 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
     state.checks.value = {};
     state.filter.value = "all";
     state.current.value = null;
+    state.moved.value = [];
     state.sectionSeconds.value = {};
     state.mapOpen.value = {};
   };
@@ -602,7 +624,7 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
       finish(state, at, true);
       return;
     }
-    state.resume.value = resumeOf(page, attempt, started);
+    state.resume.value = resumeOf(page, attempt, started, saved.moved);
   };
 
   /** The rapid view's open question: the one the store calls current (the plan's first before any). */
@@ -616,6 +638,8 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
   const moveOn = (state: QuizState, id: string): void => {
     const plan = state.attempt.value.plan.questions;
     const next = plan[plan.indexOf(id) + 1];
+    if (!state.moved.value.includes(id)) state.moved.value = [...state.moved.value, id];
+    save(state);
     if (next === undefined) finish(state, now(), false);
     else store.focus(state.page.id, next);
   };
@@ -783,7 +807,7 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
           const kept = readSaved(own, page);
           if (kept === null) {
             if (own !== null) saver.remove(replayAttemptKey(page));
-          } else state.resume.value = resumeOf(page, kept.attempt, kept.startMs ?? at);
+          } else state.resume.value = resumeOf(page, kept.attempt, kept.startMs ?? at, kept.moved);
           continue;
         }
         const mine = attemptKey(page);
@@ -828,7 +852,8 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
       gradeChecks(state);
       // the rapid view opens on the first question still to be answered (committed ones stay final)
       if (state.page.view === "rapid") {
-        state.current.value = firstOpen(state.page, resume.attempt, (qid) => questionOf(state, qid));
+        state.moved.value = resume.moved;
+        state.current.value = firstOpen(resume.attempt.plan.questions, resume.moved);
       }
       beginRun(state, resume.startMs ?? at, at);
       store.tick(at);

@@ -120,11 +120,15 @@ export const SIDEBAR_WIDE = 1100;
 export const sidebarStart = (stored: string | null, width: number): boolean =>
   stored === "open" ? true : stored === "closed" ? false : width >= SIDEBAR_WIDE;
 
-/** What the page saves: the Attempt and the absolute start time, in milliseconds, which `startedAt` (zoneless) cannot give. */
-export type Saved = { v: 1; startMs: number | null; attempt: Attempt };
+/**
+ * What the page saves: the Attempt and the absolute start time, in milliseconds, which `startedAt` (zoneless) cannot
+ * give. `moved` is the rapid view's own record, beside the attempt and never in it (so never in `results-v2`): the
+ * questions committed or skipped, which an answer alone cannot say (a skipped question has none).
+ */
+export type Saved = { v: 1; startMs: number | null; attempt: Attempt; moved?: string[] };
 
-export const saveText = (startMs: number | null, attempt: Attempt): string =>
-  JSON.stringify({ v: 1, startMs, attempt } satisfies Saved);
+export const saveText = (startMs: number | null, attempt: Attempt, moved: readonly string[] = []): string =>
+  JSON.stringify({ v: 1, startMs, attempt, ...(moved.length > 0 ? { moved } : {}) });
 
 const isObject = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
 const isStrings = (x: unknown): x is string[] => Array.isArray(x) && x.every((s) => typeof s === "string");
@@ -177,8 +181,12 @@ export function readSaved(text: string | null, quiz: PageQuiz): Saved | null {
     }
     if (!isStrings(state.flagged) || !isStrings(state.checked) || typeof state.timedOut !== "boolean") return null;
     if (a.phase === "submitted" && state.submittedAt === null) return null;
+    if (raw.moved !== undefined && !isStrings(raw.moved)) return null;
     return {
       v: 1,
+      ...(raw.moved !== undefined
+        ? { moved: (raw.moved as string[]).filter((id) => (plan.questions as string[]).includes(id)) }
+        : {}),
       startMs: startMs ?? null,
       attempt: {
         quizHash: a.quizHash,

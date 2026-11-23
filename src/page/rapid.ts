@@ -16,22 +16,11 @@ export const checkable = (page: Pick<PageQuiz, "feedback">, question: PageQuesti
   page.feedback === "instant" && question.graded && question.type !== "essay" && question.type !== "code";
 
 /**
- * The first question of the plan still to be answered, for Continue and a fresh start: one with no answer; under
- * `feedback: instant`, also one answered but not yet checked (the answer stays in its controls). A skipped question has
- * no answer, so it comes round again after a reload: the attempt holds no record of a skip.
+ * The first question of the plan neither committed nor skipped (`moved`, the record the page keeps beside the attempt),
+ * for Continue; when every question has moved on, the last. A checked question not yet moved on stays open, locked.
  */
-export function firstOpen(
-  page: PageQuiz,
-  attempt: Pick<Attempt, "plan" | "state">,
-  find: (id: string) => PageQuestion | undefined,
-): string | null {
-  const { plan, state } = attempt;
-  const open = plan.questions.find((id) => {
-    if (state.answers[id] == null) return true;
-    const question = find(id);
-    return question !== undefined && checkable(page, question) && !state.checked.includes(id);
-  });
-  return open ?? plan.questions.at(-1) ?? null;
+export function firstOpen(plan: readonly string[], moved: readonly string[]): string | null {
+  return plan.find((id) => !moved.includes(id)) ?? plan.at(-1) ?? null;
 }
 
 /** A key of the rapid view, once the page has decided whether it is for it. */

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { pageQuizOf } from "../../src/build/page";
 import { firstOpen, numberTarget, rapidKey } from "../../src/page/rapid";
+import { statusFor } from "../../src/page/status";
+import { createStore, type QuizState } from "../../src/page/store";
 import { build, setup } from "../helpers/page";
 
 const SOURCE = (front = "view: rapid") =>
@@ -52,6 +54,8 @@ const open = (front?: string) => {
   return t;
 };
 type T = ReturnType<typeof open>;
+const answer2 = (t: { store: ReturnType<typeof createStore> }, question: string, a: unknown) =>
+  t.store.dispatch("drill", { type: "answer", question, answer: a } as never);
 const answer = (t: T, question: string, a: unknown) =>
   t.store.dispatch(t.id, { type: "answer", question, answer: a } as never);
 
@@ -240,23 +244,106 @@ describe("rapid view: what is on the page", () => {
 });
 
 describe("firstOpen", () => {
-  const page = pageQuizOf(build(SOURCE()));
-  const all = page.sections.flatMap((s) => s.questions);
-  const find = (id: string) => all.find((q) => q.id === id);
-  const attempt = (answers: Record<string, unknown>) =>
-    ({
-      plan: { source: "full", questions: ["a1", "a2"] },
-      state: { answers, checked: [] },
-    }) as never;
+  it("is the first question neither committed nor skipped, else the last", () => {
+    const plan = ["a1", "a2", "b1"];
+    expect(firstOpen(plan, [])).toBe("a1");
+    expect(firstOpen(plan, ["a1"])).toBe("a2");
+    expect(firstOpen(plan, ["a1", "a2"])).toBe("b1");
+    expect(firstOpen(plan, ["a2"])).toBe("a1");
+    expect(firstOpen(plan, plan)).toBe("b1");
+  });
+});
 
-  it("is the first question without an answer, else the last", () => {
-    expect(firstOpen(page, attempt({}), find)).toBe("a1");
-    expect(firstOpen(page, attempt({ a1: { choice: 0 } }), find)).toBe("a2");
-    expect(firstOpen(page, attempt({ a1: { choice: 0 }, a2: { value: true } }), find)).toBe("a2");
+/** A `Storage` in memory, which a second store can share, as a second visit to the page does. */
+class Memory {
+  items = new Map<string, string>();
+  get length() {
+    return this.items.size;
+  }
+  key(i: number) {
+    return [...this.items.keys()][i] ?? null;
+  }
+  getItem(k: string) {
+    return this.items.get(k) ?? null;
+  }
+  setItem(k: string, v: string) {
+    this.items.set(k, v);
+  }
+  removeItem(k: string) {
+    this.items.delete(k);
+  }
+}
+
+describe("rapid view: the committed and skipped questions are saved (G11)", () => {
+  const visit = (memory: Memory, front?: string) => {
+    const page = pageQuizOf(build(SOURCE(front)));
+    const store = createStore({ version: 1, quizzes: [page] }, { storage: () => memory as unknown as Storage });
+    store.restore();
+    return { store, state: () => store.quizzes.get("drill") as QuizState };
+  };
+  const keyOf = (memory: Memory) => [...memory.items.keys()].find((k) => k.endsWith(":attempt")) ?? "";
+
+  it("a skip survives a reload: Continue opens the next question, and the record is not in the attempt", () => {
+    const memory = new Memory();
+    const first = visit(memory);
+    first.store.start("drill", { seed: "s" });
+    first.store.skip("drill");
+    answer2(first, "a2", { value: true });
+    first.store.advance("drill");
+    const saved = JSON.parse(memory.getItem(keyOf(memory)) as string);
+    expect(saved.moved).toEqual(["a1", "a2"]);
+    expect(JSON.stringify(saved.attempt)).not.toContain("moved");
+    const second = visit(memory);
+    expect(second.state().resume.value?.answered).toBe(1);
+    second.store.continueAttempt("drill");
+    expect(second.state().current.value).toBe("b1");
+    expect(second.state().moved.value).toEqual(["a1", "a2"]);
   });
 
-  it("under instant, an answered but unchecked question is still open", () => {
-    const instant = { ...page, feedback: "instant" as const };
-    expect(firstOpen(instant, attempt({ a1: { choice: 0 } }), find)).toBe("a1");
+  it("a pick not committed is not counted, and is still scored at Submit", () => {
+    const memory = new Memory();
+    const { store, state } = visit(memory);
+    store.start("drill", { seed: "s" });
+    store.dispatch("drill", { type: "answer", question: "a1", answer: { choice: 0 } } as never);
+    const input = {
+      page: state().page,
+      attempt: state().attempt.value,
+      elapsed: 0,
+      sectionSeconds: {},
+      current: null,
+      fullscreenClock: null,
+    };
+    const text = (moved: string[]) =>
+      statusFor({ ...input, moved })
+        .map((x) => x.text)
+        .join("|");
+    expect(text([])).toContain("0 of 4 answered");
+    expect(text(["a1"])).toContain("1 of 4 answered");
+    store.submit("drill");
+    expect(state().graded.value?.total.earned).toBe(1);
+  });
+
+  it("a save with no record (an older one, a served file) counts what has an answer as committed", () => {
+    const memory = new Memory();
+    const first = visit(memory);
+    first.store.start("drill", { seed: "s" });
+    first.store.dispatch("drill", { type: "answer", question: "a1", answer: { choice: 0 } } as never);
+    const key = keyOf(memory);
+    const saved = JSON.parse(memory.getItem(key) as string);
+    delete saved.moved;
+    memory.setItem(key, JSON.stringify(saved));
+    const second = visit(memory);
+    second.store.continueAttempt("drill");
+    expect(second.state().current.value).toBe("a2");
+  });
+
+  it("a new attempt forgets the record", () => {
+    const memory = new Memory();
+    const { store, state } = visit(memory);
+    store.start("drill", { seed: "s" });
+    store.skip("drill");
+    store.submit("drill");
+    store.newAttempt("drill");
+    expect(state().moved.value).toEqual([]);
   });
 });

@@ -15,12 +15,12 @@ const focusSubmit = (): void => document.querySelector<HTMLElement>("[data-actio
  */
 export function submitSummary(
   t: PageMessages,
-  state: Pick<QuizState, "page" | "attempt" | "elapsed">,
+  state: Pick<QuizState, "page" | "attempt" | "elapsed" | "moved">,
 ): { text: string; kind: "answered" | "unanswered" | "flagged" | "clock"; first?: string }[] {
   const attempt = state.attempt.value;
   // the rapid view has no going back: the lines say what is left, with no "Go to the first"
   const rapid = state.page.view === "rapid";
-  const counts = attemptCounts(attempt);
+  const counts = attemptCounts(attempt, rapid ? state.moved.value : undefined);
   const limit = limitOf(state.page, attempt);
   const lines: ReturnType<typeof submitSummary> = [
     { kind: "answered", text: t.submitAnswered(counts.answered, counts.total) },

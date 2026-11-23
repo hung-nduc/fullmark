@@ -25,6 +25,8 @@ export type StatusInput = {
   replay?: boolean;
   /** the rapid view while answering: the phone's line names the question instead of the progress (the board's) */
   rapid?: boolean;
+  /** the rapid view while answering: the questions committed or skipped; only committed ones count as answered */
+  moved?: readonly string[];
 };
 
 /** How far an attempt has got: the one count the status line and the Submit dialog both read. */
@@ -38,15 +40,17 @@ export type Counts = {
 };
 
 /** Answered, flagged and the first of each, over the plan (a `feedback: instant` question is answered once checked). */
-export function attemptCounts(attempt: Pick<Attempt, "plan" | "state">): Counts {
+export function attemptCounts(attempt: Pick<Attempt, "plan" | "state">, moved?: readonly string[]): Counts {
   const plan = attempt.plan.questions;
-  const answered = plan.filter((id) => attempt.state.answers[id] != null);
+  // the rapid view counts committed questions only: a pick not yet committed is not answered (it is still scored)
+  const has = (id: string): boolean => attempt.state.answers[id] != null && (moved === undefined || moved.includes(id));
+  const answered = plan.filter(has);
   const flagged = plan.filter((id) => attempt.state.flagged.includes(id));
   return {
     total: plan.length,
     answered: answered.length,
     flagged: flagged.length,
-    firstUnanswered: plan.find((id) => attempt.state.answers[id] == null) ?? null,
+    firstUnanswered: plan.find((id) => !has(id)) ?? null,
     firstFlagged: flagged[0] ?? null,
   };
 }
@@ -72,6 +76,7 @@ export function statusFor({
   current,
   fullscreenClock,
   replay = false,
+  moved,
 }: StatusInput): Segment[] {
   const t = pageText(page);
   const plan = attempt.plan.questions;
@@ -157,7 +162,7 @@ export function statusFor({
     segments.push({ kind: "question", text: t.questionOf(plan.indexOf(currentId) + 1, total) });
   }
 
-  const { answered, flagged: flags } = attemptCounts(attempt);
+  const { answered, flagged: flags } = attemptCounts(attempt, moved);
   segments.push({
     kind: "progress",
     text: t.answeredOf(answered, total),
