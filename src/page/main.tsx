@@ -1,6 +1,6 @@
 import { hydrate } from "preact";
-import { enPage, viPage } from "../core/i18n";
 import { App } from "./App";
+import { pageCatalog } from "./catalog";
 import type { PageData } from "./data";
 import { installKeys } from "./keys";
 import { applyLook } from "./look";
@@ -22,7 +22,7 @@ if (dataElement && root) {
   // first: the theme, so the page never shows another one than the learner's
   if (!grader) applyLook(store);
   hydrate(<App store={store} />, root);
-  focusScrollingCode(root, (data.quizzes[0]?.uiLang === "vi" ? viPage : enPage).codeBlock);
+  focusScrollingCode(root, pageCatalog(data.quizzes[0]?.uiLang).codeBlock);
   (window as unknown as { fullmark: unknown }).fullmark = { events: store.events, autosave: store.autosave };
   // after hydration, so the first render is the one the build made: then a saved attempt is restored over it
   const start = (): void => {

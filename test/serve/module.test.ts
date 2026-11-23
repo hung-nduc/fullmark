@@ -11,7 +11,7 @@ import { build } from "../helpers/page";
  */
 const root = resolve(import.meta.dirname, "..", "..");
 const dist = join(root, "dist");
-const runtime = readFileSync(join(dist, "page.js"), "utf8");
+const runtime = readFileSync(join(dist, "page.en.js"), "utf8");
 const css = readFileSync(join(dist, "page.css"), "utf8");
 const serveModule = readFileSync(join(dist, "serve.js"), "utf8");
 const options: PageOptions = { runtime, css, builtAt: "2026-10-28T10:00:00+07:00", version: "1.0.0-test" };

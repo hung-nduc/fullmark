@@ -1,8 +1,8 @@
 import { type ComponentChildren, Fragment } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { enPage, viPage } from "../core/i18n";
 import { AppearanceButton, AppearanceMenu, TextSize } from "./Appearance";
 import { Home } from "./bundle/Home";
+import { pageCatalog } from "./catalog";
 import type { PageQuestion, PageQuiz, PageSection } from "./data";
 import { watchDock } from "./dock";
 import { Icon, type IconName } from "./icons";
@@ -620,7 +620,7 @@ function QuizView({
             <>
               {store.plan !== undefined ? (
                 <p class="fm-plan" data-plan={store.plan.source}>
-                  <strong>{(page.uiLang === "vi" ? viPage : enPage).planMissed}</strong>
+                  <strong>{pageCatalog(page.uiLang).planMissed}</strong>
                   {` · ${store.plan.questions.length}`}
                 </p>
               ) : null}

@@ -77,7 +77,7 @@ describe("the brief form's page", () => {
   });
 
   it("carries no page runtime, no server module and no quiz", () => {
-    const runtime = readFileSync(join(dist, "page.js"), "utf8");
+    const runtime = readFileSync(join(dist, "page.en.js"), "utf8");
     expect(html).not.toContain(runtime.slice(0, 200));
     expect(html).not.toContain('id="fm-licences"');
     expect(html).not.toContain('id="fm-quiz"');
@@ -104,7 +104,7 @@ describe("the form's bundle and its words", () => {
   });
 
   it("is not in the page runtime, and carries neither zod nor the YAML parser (the question file is data)", () => {
-    const page = readFileSync(join(dist, "page.js"), "utf8");
+    const page = readFileSync(join(dist, "page.en.js"), "utf8");
     expect(page).not.toContain("Write the brief");
     expect(script).toContain("Write the brief");
     expect(script).not.toContain("ZodError");

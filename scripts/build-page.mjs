@@ -1,19 +1,32 @@
-// Builds the page runtime beside the CLI bundle: dist/page.js (one minified IIFE) and dist/page.css (the page's styles
+// Builds the page runtime beside the CLI bundle: dist/page.en.js and dist/page.vi.js (one minified IIFE per interface language) and dist/page.css (the page's styles
 // in a fixed order). `quiz build` reads both when it runs, so CLI startup does not grow with them.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { build } from "esbuild";
-import { BRIEF_BUNDLE, GRADE_BUNDLE, PAGE_BUNDLE, RELOAD_BUNDLE, REVIEW_BUNDLE, SERVE_BUNDLE } from "./bundles.mjs";
+import {
+  BRIEF_BUNDLE,
+  GRADE_BUNDLE,
+  PAGE_BUNDLE,
+  PAGE_LANGS,
+  pageCatalog,
+  RELOAD_BUNDLE,
+  REVIEW_BUNDLE,
+  SERVE_BUNDLE,
+} from "./bundles.mjs";
 import { minifyCss } from "./minify-css.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 
-await build({
-  ...PAGE_BUNDLE,
-  entryPoints: [join(root, "src/page/main.tsx")],
-  outfile: join(root, "dist/page.js"),
-  logLevel: "warning",
-});
+// One runtime per interface language, each with its own catalog alone; `quiz build` reads the page's.
+for (const lang of PAGE_LANGS) {
+  await build({
+    ...PAGE_BUNDLE,
+    entryPoints: [join(root, "src/page/main.tsx")],
+    outfile: join(root, `dist/page.${lang}.js`),
+    plugins: [pageCatalog(lang)],
+    logLevel: "warning",
+  });
+}
 
 // The server module for served pages (`quiz serve`): read by src/serve/ only, so `quiz build` never reads it.
 await build({

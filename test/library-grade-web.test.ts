@@ -42,7 +42,8 @@ const dirs = (t: T) => {
 function runtimeIn(t: T): string {
   const runtime = join(t.dir, "runtime");
   mkdirSync(runtime, { recursive: true });
-  for (const f of ["grade.js", "page.js", "page.css", "grade.css"]) writeFileSync(join(runtime, f), `/* ${f} */`);
+  for (const f of ["grade.js", "page.en.js", "page.vi.js", "page.css", "grade.css"])
+    writeFileSync(join(runtime, f), `/* ${f} */`);
   return runtime;
 }
 

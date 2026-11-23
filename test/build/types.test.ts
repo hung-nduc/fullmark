@@ -18,7 +18,7 @@ import { wantsPoint } from "../../src/page/questions/shared";
 import { createStore } from "../../src/page/store";
 
 const root = resolve(import.meta.dirname, "..", "..");
-const runtime = readFileSync(join(root, "dist", "page.js"), "utf8");
+const runtime = readFileSync(join(root, "dist", "page.en.js"), "utf8");
 const css = readFileSync(join(root, "dist", "page.css"), "utf8");
 const options: PageOptions = { runtime, css, builtAt: "2026-10-28T10:00:00+07:00", version: "1.0.0-test" };
 

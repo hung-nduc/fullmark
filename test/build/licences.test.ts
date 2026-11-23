@@ -9,7 +9,7 @@ import { FONT_REGISTRY, type FontId } from "../../src/core/fonts";
 
 const root = resolve(import.meta.dirname, "..", "..");
 const options: PageOptions = {
-  runtime: readFileSync(join(root, "dist", "page.js"), "utf8"),
+  runtime: readFileSync(join(root, "dist", "page.en.js"), "utf8"),
   css: readFileSync(join(root, "dist", "page.css"), "utf8"),
   builtAt: "2026-10-28T10:00:00+07:00",
   version: "1.0.0-test",

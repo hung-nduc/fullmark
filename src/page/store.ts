@@ -4,10 +4,10 @@ import { resultsOf } from "../core/attempt/serialise";
 import { FAMILIES } from "../core/font-families";
 import type { FontId } from "../core/fonts";
 import { type Graded, type GradedQuestion, grade } from "../core/grade";
-import { enPage, viPage } from "../core/i18n";
 import { planFor } from "../core/plan";
 import { type Choice, isChoice, shownTheme, type ThemeName } from "../core/themes";
 import { fragmentOf, isOpen, opens, paperOfFragment } from "./bundle/logic";
+import { pageCatalog } from "./catalog";
 import { type KeyBlob, openKey, type PageBundle, type PageData, type PageQuiz, type PageReplay } from "./data";
 import { createEvents, type Events } from "./events";
 import { DEFAULT_SIZE, sizeOf, stepSize } from "./look";
@@ -838,7 +838,7 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
       store.dispatch(quizId, { type: "check", question: questionId });
       const result = state.checks.value[questionId];
       if (result === undefined) return;
-      const t = state.page.uiLang === "vi" ? viPage : enPage;
+      const t = pageCatalog(state.page.uiLang);
       const number = state.attempt.value.plan.questions.indexOf(questionId) + 1;
       state.said.value = t.checkedSaid(number, t.status[result.status]);
     },
@@ -1094,8 +1094,7 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
   return store;
 }
 
-const announcement = (page: PageQuiz, minutes: number): string =>
-  (page.uiLang === "vi" ? viPage : enPage).timeLeftSaid(minutes);
+const announcement = (page: PageQuiz, minutes: number): string => pageCatalog(page.uiLang).timeLeftSaid(minutes);
 
 /** The export: `<quiz id>-results-<stamp>.json` and its text (`results-v2`). */
 export function exportFor(

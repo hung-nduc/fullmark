@@ -103,7 +103,7 @@ describe("every component has a licence file and a licence on the allow-list", (
 
 describe("the page runtime", () => {
   it("has a notice, marked for the page, for every package its bundle names", async () => {
-    // the same options the shipped dist/page.js is built with (scripts/bundles.mjs)
+    // the same options the shipped dist/page.<lang>.js are built with (scripts/bundles.mjs)
     const built = await build({
       ...PAGE_BUNDLE,
       entryPoints: [join(root, "src/page/main.tsx")],
@@ -214,7 +214,7 @@ describe("the built CLI", () => {
   const dist = join(root, "dist");
   it("has a notice for every package esbuild bundled into a chunk", () => {
     const bundled = new Set<string>();
-    for (const file of readdirSync(dist).filter((f) => f.endsWith(".js") && f !== "page.js")) {
+    for (const file of readdirSync(dist).filter((f) => f.endsWith(".js") && !/^page\.\w+\.js$/.test(f))) {
       for (const m of readFileSync(join(dist, file), "utf8").matchAll(
         /^\/\/ node_modules\/((?:@[^/\n]+\/)?[^/\n]+)\//gm,
       )) {

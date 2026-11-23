@@ -15,7 +15,7 @@ import { build } from "../helpers/page";
  */
 const root = resolve(import.meta.dirname, "..", "..");
 const dist = join(root, "dist");
-const runtime = readFileSync(join(dist, "page.js"), "utf8");
+const runtime = readFileSync(join(dist, "page.en.js"), "utf8");
 const css = readFileSync(join(dist, "page.css"), "utf8");
 const serveModule = readFileSync(join(dist, "serve.js"), "utf8");
 const reload = readFileSync(join(dist, "reload.js"), "utf8");

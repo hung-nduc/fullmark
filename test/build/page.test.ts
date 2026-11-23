@@ -17,7 +17,7 @@ import { createStore, exportFor, localStamp } from "../../src/page/store";
 
 const root = resolve(import.meta.dirname, "..", "..");
 const dist = join(root, "dist");
-const runtime = readFileSync(join(dist, "page.js"), "utf8");
+const runtime = readFileSync(join(dist, "page.en.js"), "utf8");
 const css = readFileSync(join(dist, "page.css"), "utf8");
 const options: PageOptions = { runtime, css, builtAt: "2026-10-28T10:00:00+07:00", version: "1.0.0-test" };
 
@@ -111,10 +111,34 @@ describe("build page: the CSP", () => {
 });
 
 describe("page runtime budget", () => {
-  it("is under 64 KB gzipped", () => {
-    const size = gzipSync(Buffer.from(runtime)).length;
-    console.log(`page runtime: ${runtime.length} bytes, ${size} bytes gzipped (limit ${64 * 1024})`);
-    expect(size).toBeLessThan(64 * 1024);
+  for (const lang of ["en", "vi"] as const) {
+    it(`each language's runtime is under 64 KB gzipped: ${lang}`, () => {
+      const script = readFileSync(join(dist, `page.${lang}.js`), "utf8");
+      const size = gzipSync(Buffer.from(script)).length;
+      console.log(`page runtime (${lang}): ${script.length} bytes, ${size} bytes gzipped (limit ${64 * 1024})`);
+      expect(size).toBeLessThan(64 * 1024);
+    });
+  }
+});
+
+describe("one catalog per page (TECHNICAL_DESIGN.md, section 9)", () => {
+  const en = readFileSync(join(dist, "page.en.js"), "utf8");
+  const vi = readFileSync(join(dist, "page.vi.js"), "utf8");
+
+  it("each runtime carries its own catalog alone", () => {
+    // "Choose all that apply" and its Vietnamese, as esbuild writes it (escaped)
+    expect(en).toContain("Choose all that apply");
+    expect(vi).not.toContain("Choose all that apply");
+    expect(vi).toContain("Ch\\u1ECDn t\\u1EA5t c\\u1EA3");
+    expect(en).not.toContain("Ch\\u1ECDn t\\u1EA5t c\\u1EA3");
+  });
+
+  it("a page takes the runtime of its interface language", () => {
+    const both = { ...options, runtime: { en, vi } };
+    expect(buildPage([singles], both)).toContain(`<script>${en}</script>`);
+    const shownVi = buildPage([{ ...singles, uiLang: "vi" }], both);
+    expect(shownVi).toContain(`<script>${vi}</script>`);
+    expect(shownVi).not.toContain(en);
   });
 });
 

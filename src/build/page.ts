@@ -61,9 +61,15 @@ export type BuildQuiz = {
   replay?: ReplayData;
 };
 
+/** The page runtime of each interface language: each carries its own catalog alone (section 9). */
+export type PageRuntimes = Readonly<Record<"en" | "vi", string>>;
+
 export type PageOptions = {
-  /** the runtime (`dist/page.js`) and the styles (`dist/page.css`), read by the CLI */
-  runtime: string;
+  /**
+   * the runtime and the styles (`dist/page.css`), read by the CLI: one runtime per interface language
+   * (`dist/page.en.js`, `dist/page.vi.js`), the page taking its own; a string is used whatever the language
+   */
+  runtime: string | PageRuntimes;
   css: string;
   /** an ISO time, written into the generator meta; the CLI reads the clock, never this module */
   builtAt: string;
@@ -430,7 +436,6 @@ export const escapeAttr = (text: string): string =>
  */
 export function buildPage(quizzes: readonly BuildQuiz[], options: PageOptions): string {
   if (quizzes.length === 0) throw new Error("a page needs at least one quiz");
-  if (options.runtime.toLowerCase().includes("</script")) throw new Error("the runtime holds a closing script tag");
   if (options.serveModule?.toLowerCase().includes("</script"))
     throw new Error("the server module holds a closing script tag");
   const maths = options.math?.start();
@@ -486,6 +491,8 @@ export function buildPage(quizzes: readonly BuildQuiz[], options: PageOptions): 
   const fontCss = embedded.length === 0 ? null : fontFaceCss(embedded, options.fontData ?? fontDataUri);
   const tree = renderToString(h(App, { store: createStore(data) }));
   const first = data.quizzes[0] as PageQuiz;
+  const runtime = typeof options.runtime === "string" ? options.runtime : options.runtime[first.uiLang];
+  if (runtime.toLowerCase().includes("</script")) throw new Error("the runtime holds a closing script tag");
   // KaTeX's styles and fonts, once, and only for a page that has maths
   const mathCss = data.quizzes.some((q) => q.hasMath) ? (maths?.css() ?? null) : null;
   const licencesHtml = renderToString(
@@ -509,7 +516,7 @@ export function buildPage(quizzes: readonly BuildQuiz[], options: PageOptions): 
   );
   const csp = [
     "default-src 'none'",
-    `script-src ${[options.runtime, ...(options.serveModule === undefined ? [] : [options.serveModule])].map(sha256Source).join(" ")}`,
+    `script-src ${[runtime, ...(options.serveModule === undefined ? [] : [options.serveModule])].map(sha256Source).join(" ")}`,
     `style-src ${[css, ...(fontCss === null ? [] : [fontCss]), ...(mathCss === null ? [] : [mathCss])].map(sha256Source).join(" ")}`,
     "img-src data:",
     "media-src data:",
@@ -538,7 +545,7 @@ export function buildPage(quizzes: readonly BuildQuiz[], options: PageOptions): 
     `<div id="fm-root">${tree}</div>`,
     licencesHtml,
     `<script type="application/json" id="fm-data">${scriptJson(data)}</script>`,
-    `<script>${options.runtime}</script>`,
+    `<script>${runtime}</script>`,
     ...(options.serveModule === undefined ? [] : [`<script>${options.serveModule}</script>`]),
     "</body>",
     "</html>",

@@ -1,3 +1,5 @@
+import { resolve } from "node:path";
+
 // The esbuild options of the two bundles fullmark ships, in one place: tsup.config.ts (the CLI), scripts/build-page.mjs
 // (the page runtime) and scripts/notices.mjs (which reads the packages out of the same bundles, so the notices are made
 // from what ships) all import them (TECHNICAL_DESIGN.md, section 3, "Licences").
@@ -36,6 +38,25 @@ export const PAGE_BUNDLE = {
   legalComments: "none",
   ...JSX,
 };
+
+/**
+ * The page runtime is built once per interface language: this plugin swaps `src/page/catalog.ts` (both catalogs, as
+ * the CLI needs them) for `catalog-<lang>.ts`, so each runtime carries its own catalog alone (TECHNICAL_DESIGN.md,
+ * section 9, "Only the chosen catalog is bundled").
+ */
+export const pageCatalog = (lang) => ({
+  name: "page-catalog",
+  setup(build) {
+    build.onResolve({ filter: /(^|\/)catalog$/ }, (args) => {
+      const target = resolve(args.resolveDir, args.path);
+      if (target !== resolve(import.meta.dirname, "../src/page/catalog")) return undefined;
+      return { path: `${target}-${lang}.ts` };
+    });
+  },
+});
+
+/** The interface languages a page runtime is built for: `dist/page.<lang>.js`. */
+export const PAGE_LANGS = ["en", "vi"];
 
 /**
  * The browser half of `src/serve/` (`dist/serve.js`): a second IIFE beside the page runtime, added only to a page built

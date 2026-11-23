@@ -2,6 +2,7 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": [
     "src/page/main.tsx",
+    "src/page/catalog-{en,vi}.ts",
     "src/review/main.tsx",
     "src/grade-form/main.tsx",
     "src/brief-form/main.tsx",

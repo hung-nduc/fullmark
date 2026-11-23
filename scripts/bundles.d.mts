@@ -26,3 +26,5 @@ export const RELOAD_BUNDLE: typeof PAGE_BUNDLE;
 export const REVIEW_BUNDLE: typeof PAGE_BUNDLE;
 export const GRADE_BUNDLE: typeof PAGE_BUNDLE;
 export const BRIEF_BUNDLE: typeof PAGE_BUNDLE;
+export const PAGE_LANGS: readonly ("en" | "vi")[];
+export const pageCatalog: (lang: "en" | "vi") => import("esbuild").Plugin;

@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, extname, join, resolve } from "node:path";
 import { languagesUsed, loadHighlighter } from "../build/highlight";
-import { buildPage, type ReplayData } from "../build/page";
+import { buildPage, type PageRuntimes, type ReplayData } from "../build/page";
 import { buildPaper } from "../build/paper";
 import { katexTools } from "../build/tex";
 import { ISO_TIME } from "../core/config/build-file";
@@ -135,7 +135,7 @@ export type RunContext = {
   /** `--watch`: told what each file's quiz covers, from the load, good or failed */
   onLoaded?: (job: Job, loaded: LoadedQuiz) => void;
 };
-type Runtime = { runtime: string; css: string };
+type Runtime = { runtime: PageRuntimes; css: string };
 
 /** Where a file's page goes: `-o` (a file for one input, a folder for several), else beside the source. */
 function targetOf(file: string, opts: BuildOptions, io: BuildIo, several: boolean): string {
@@ -266,7 +266,7 @@ export async function buildOne(job: Job, c: RunContext): Promise<FileResult> {
     if (opts.strict) return failedWith(out);
   }
 
-  // `--print` writes the paper, which has no runtime; the page needs `page.js`
+  // `--print` writes the paper, which has no runtime; the page needs `page.<lang>.js`
   const paperCss = opts.print ? c.paperCss() : null;
   const runtime = opts.print ? null : c.runtime();
   if (opts.print ? paperCss === null : runtime === null) {
@@ -403,18 +403,26 @@ export async function buildOne(job: Job, c: RunContext): Promise<FileResult> {
   return written;
 }
 
+/** The page runtime of each interface language (`dist/page.en.js`, `dist/page.vi.js`); throws when one is missing. */
+export const readPageRuntimes = (folder: string): PageRuntimes => ({
+  en: readFileSync(join(folder, "page.en.js"), "utf8"),
+  vi: readFileSync(join(folder, "page.vi.js"), "utf8"),
+});
+
 /**
- * What a build reads from `dist/`: the page runtime and styles, read once, when the first file needs them, and the
- * paper's styles. `null` when they are missing next to the program.
+ * What a build reads from `dist/`: the page runtime and styles, read once, when the first file needs them, the
+ * paper's styles and a bundle's. `null` when they are missing next to the program.
  */
-export function runtimeReaders(io: BuildIo): Pick<RunContext, "runtime" | "paperCss"> {
+export function runtimeReaders(
+  io: BuildIo,
+): Pick<RunContext, "runtime" | "paperCss"> & { bundleCss: () => string | null } {
   let loaded: Runtime | null | undefined;
   const runtime = (): Runtime | null => {
     if (loaded !== undefined) return loaded;
     const folder = io.runtimeDir ?? runtimeFolder();
     try {
       loaded = {
-        runtime: readFileSync(join(folder, "page.js"), "utf8"),
+        runtime: readPageRuntimes(folder),
         css: readFileSync(join(folder, "page.css"), "utf8"),
       };
     } catch {
@@ -429,7 +437,15 @@ export function runtimeReaders(io: BuildIo): Pick<RunContext, "runtime" | "paper
       return null;
     }
   };
-  return { runtime, paperCss };
+  // a bundle's own styles (`dist/bundle.css`), which `quiz bundle build` adds after the page's
+  const bundleCss = (): string | null => {
+    try {
+      return readFileSync(join(io.runtimeDir ?? runtimeFolder(), "bundle.css"), "utf8");
+    } catch {
+      return null;
+    }
+  };
+  return { runtime, paperCss, bundleCss };
 }
 
 /** `quiz build FILE...` (COMMANDS.md): each file is checked as `check` does, then written as one page; nothing on errors. */

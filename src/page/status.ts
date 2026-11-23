@@ -1,5 +1,5 @@
 import type { Attempt } from "../core/attempt";
-import { enPage, viPage } from "../core/i18n";
+import { pageCatalog } from "./catalog";
 import type { PageQuiz } from "./data";
 import { currentOf } from "./map";
 import { limitOf } from "./results";
@@ -57,7 +57,7 @@ export function attemptCounts(attempt: Pick<Attempt, "plan" | "state">, moved?: 
   };
 }
 
-const pageText = (page: PageQuiz) => (page.uiLang === "vi" ? viPage : enPage);
+const pageText = (page: PageQuiz) => pageCatalog(page.uiLang);
 
 /** `26 Oct, 14:32`'s parts from a zoneless stamp (`2026-10-26T14:32:00`), read as written: no `toLocaleString`. */
 export function stampParts(stamp: string): { day: number; month: number; time: string } | null {

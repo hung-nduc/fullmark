@@ -162,7 +162,7 @@ describe("the review form's page", () => {
   });
 
   it("is built with no page runtime and no server code: only the form's script", () => {
-    const runtime = readFileSync(join(dist, "page.js"), "utf8");
+    const runtime = readFileSync(join(dist, "page.en.js"), "utf8");
     expect(html).not.toContain(runtime.slice(0, 200));
     expect(html).not.toContain('id="fm-licences"');
   });
@@ -211,7 +211,7 @@ describe("the form's bundle and its words", () => {
   });
 
   it("is not in the page runtime, and the page runtime's words are not in it twice", () => {
-    const page = readFileSync(join(dist, "page.js"), "utf8");
+    const page = readFileSync(join(dist, "page.en.js"), "utf8");
     expect(page).not.toContain("Mark them Keep and finish");
     expect(page).not.toContain("Answer key wrong");
     expect(script).toContain("Mark them Keep and finish");

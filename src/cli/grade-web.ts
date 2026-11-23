@@ -24,7 +24,7 @@ import {
 } from "../core/rubric/grades";
 import { type ServerOutcome, type SubmitRead, startServer } from "../serve/server";
 import { writeFileAtomic } from "./atomic";
-import { runtimeFolder, systemOpen } from "./build";
+import { readPageRuntimes, runtimeFolder, systemOpen } from "./build";
 import { loadConfig, realMachine } from "./config";
 import { EXIT, type ExitCode } from "./exit-codes";
 import { fail } from "./fail";
@@ -264,7 +264,13 @@ export async function runGradeWeb(
   };
   const script = read("grade.js");
   const pageCss = read("page.css");
-  const pageJs = read("page.js");
+  const pageJs = (() => {
+    try {
+      return readPageRuntimes(folder);
+    } catch {
+      return null;
+    }
+  })();
   const gradeCss = read("grade.css");
   if (script === null || pageCss === null || gradeCss === null || pageJs === null) {
     fail(io, opts.json, "the page runtime is missing next to the program: run `npm run build`");

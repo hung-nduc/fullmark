@@ -14,7 +14,7 @@ import { createAutosaver } from "../serve/autosave";
 import { readServeModule } from "../serve/module-file";
 import { type ServerOutcome, startServer } from "../serve/server";
 import { removeStaleTemps, writeFileAtomic } from "./atomic";
-import { type BuildIo, runtimeFolder, systemOpen } from "./build";
+import { type BuildIo, readPageRuntimes, runtimeFolder, systemOpen } from "./build";
 import { checkFile, describeOutcome, issueJson } from "./check";
 import { loadConfig, realMachine } from "./config";
 import { EXIT, type ExitCode } from "./exit-codes";
@@ -255,7 +255,7 @@ export async function serveLoaded(
   const runtime = (() => {
     try {
       return {
-        runtime: readFileSync(join(folder, "page.js"), "utf8"),
+        runtime: readPageRuntimes(folder),
         css: readFileSync(join(folder, "page.css"), "utf8"),
       };
     } catch {

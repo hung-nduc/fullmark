@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { languagesUsed, loadHighlighter } from "../build/highlight";
 import { type BuildQuiz, buildPage } from "../build/page";
@@ -9,7 +8,7 @@ import type { Quiz } from "../core/ir";
 import type { Issue } from "../core/issue";
 import type { PageBundle } from "../page/data";
 import { type WriteError, writeFileAtomic } from "./atomic";
-import { type BuildIo, megabytes, runtimeFolder, runtimeReaders } from "./build";
+import { type BuildIo, megabytes, runtimeReaders } from "./build";
 import { type BundleChecked, checkBundle, describeBundle, exitOf, type PaperResult } from "./bundle-check";
 import { humanIssue, issueJson } from "./check";
 import { UI_LANGS } from "./choices";
@@ -99,12 +98,10 @@ export async function runBundleBuild(file: string, opts: BundleBuildOptions, io:
   for (const { o } of papers) for (const issue of o.issues) out.push(...humanIssue(issue, false));
 
   // the page runtime sits next to the program
-  const runtime = runtimeReaders(io).runtime();
+  const readers = runtimeReaders(io);
+  const runtime = readers.runtime();
   // a bundle's own styles, after the page's (`dist/bundle.css`): a single-quiz page carries none of them
-  let bundleCss: string | null = null;
-  try {
-    bundleCss = readFileSync(join(io.runtimeDir ?? runtimeFolder(), "bundle.css"), "utf8");
-  } catch {}
+  const bundleCss = readers.bundleCss();
   if (runtime === null || bundleCss === null) {
     return refuse("the page runtime is missing next to the program: run `npm run build`");
   }
