@@ -22,8 +22,9 @@ As in step 8 ([archive/STEP8.md](archive/STEP8.md), Handoff): the planner writes
 ### Next
 
 1. **9a interrupted:** a new Sonnet agent resumes it from the WIP commit `3bc96f0b`, in the same worktree (`.claude/worktrees/agent-a89af465c184f09b2`), finishes the tasks, runs the check and reports; then the planner reviews it. Already seen in the WIP: every `build` golden changed. The brief said none would, but the bundle code in the shared page runtime changes every page's runtime script and its CSP hash, as the rapid view did in 1.3.0; the review checks that nothing else differs.
-2. **Then:** 9a's review; 9b is briefed from G4, G8, G9, G19 to G21 and the BundleHome1 and BundleHybrid boards, for Opus.
-3. **Still waiting on the owner (from step 8):** pushing `main` and the tags `v1.1.0` to `v1.3.0` to GitHub; then the planner reads the CI run for fish's completion and Playwright on Linux.
+2. **Owner's choices waiting for gap numbers** (numbered after 9a's own new gaps, from G22): **no start screen per paper inside a bundle**; the home carries each paper instead, as **split** (the list on the left, the chosen paper on the right with only what it alone has; on a phone, expand). Boards: BundleHomeSplit and its variants, row "Bundle: the home carries each paper's start screen". With them, six more gaps the planner raised for 9b and 9c: when a sitting begins and ends under `free` and `level`; retakes after an exam sitting; Back and a URL fragment per paper; unlocking a paper with nothing graded automatically; no overall pass mark in 1.4; the Vietnamese wording and a `P` key for the paper list.
+3. **Then:** 9a's review; 9b is briefed from G4, G8, G9, G19 to G21 and the BundleHome1 and BundleHybrid boards, for Opus.
+4. **Still waiting on the owner (from step 8):** pushing `main` and the tags `v1.1.0` to `v1.3.0` to GitHub; then the planner reads the CI run for fish's completion and Playwright on Linux.
 
 ## Goal
 

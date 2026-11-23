@@ -845,7 +845,7 @@
    "w": 1280,
    "h": 1400,
    "is_interactive": true,
-   "title": "Home 1, split: the papers on the left, the chosen paper's details on the right (wide screens; a phone falls back to expand)"
+   "title": "Home 1, split (the owner's choice): the papers on the left; the chosen paper on the right with only what it alone has: three tiles (parts, time, pass mark), What to take, two rules (its feedback, its clock or view), Start"
   },
   "BundleHomeExpandPhone.dc.html": {
    "x": 6800,
@@ -886,6 +886,30 @@
    "h": 2100,
    "is_interactive": true,
    "title": "Start on a phone: the paper button and list of the hybrid map, the start screen under it"
+  },
+  "BundleHomeSplitOpen.dc.html": {
+   "x": 11820,
+   "y": 42860,
+   "w": 1280,
+   "h": 1400,
+   "is_interactive": true,
+   "title": "Split, an open paper: its parts with \"you are here\", Continue and Start over"
+  },
+  "BundleHomeSplitExam.dc.html": {
+   "x": 13180,
+   "y": 42860,
+   "w": 1280,
+   "h": 1400,
+   "is_interactive": true,
+   "title": "Split under exam: the parts as information, the sitting's feedback and clock"
+  },
+  "BundleHomeSplitLevel.dc.html": {
+   "x": 14540,
+   "y": 42860,
+   "w": 1280,
+   "h": 1400,
+   "is_interactive": true,
+   "title": "Split under level, a locked paper: what opens it, and what comes"
   }
  },
  "createdOnFiles": {
@@ -1013,7 +1037,7 @@
    "y": 42580,
    "text": "Bundle: the home carries each paper's start screen (no start screen per paper)",
    "kind": "title1",
-   "maxW": 11740,
+   "maxW": 15820,
    "w": 240
   }
  },
@@ -1132,7 +1156,10 @@
   "BundleHomeStart.dc.html",
   "BundleHomeStartLevel.dc.html",
   "BundleHomeStartExam.dc.html",
-  "BundleHomeStartPhone.dc.html"
+  "BundleHomeStartPhone.dc.html",
+  "BundleHomeSplitOpen.dc.html",
+  "BundleHomeSplitExam.dc.html",
+  "BundleHomeSplitLevel.dc.html"
  ],
  "pages": [],
  "title": "fullmark themes"
