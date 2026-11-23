@@ -15,11 +15,11 @@ As in step 7 ([archive/STEP7.md](archive/STEP7.md), Handoff): the planner writes
 | Slice | State | Commits |
 |---|---|---|
 | plan | written (2026-11-23); G1 to G10 decided (G3 reversed, G10 otherwise) and written into the design; the boards Rapid, RapidInstant and RapidPhone drawn on the Design canvas | this file |
-| 8a | briefed (below); waits for the owner's yes to delegate | |
+| 8a | built and reviewed (2026-11-24): everything passes but the page-runtime budget (G13); G11 to G14 wait for the owner, then a fix round | `604e4132` to `c8226949` and the review |
 
 ### Next
 
-1. **Now:** the owner looks at the boards and approves 8a's brief; then 8a goes to one implementing agent.
+1. **Now:** the owner decides G11 to G14 (8a's review); then a fix round by the same agent: G11 to G14, the `quiz grade` test, the phone status line; then `npm run check` whole.
 2. **Waiting on the owner:** pushing `main` and the tags `v1.1.0` to `v1.2.2` (`git -C D:/coding-projects/fullmark push origin main v1.1.0 v1.1.1 v1.2.0 v1.2.1 v1.2.2`); then the planner reads the CI run for fish's completion and Playwright on Linux (step 7, 7b's review).
 3. **Then:** 8a reviewed, `1.3.0` shipped (`main` fast-forwarded, tagged, packed from the worktree, installed).
 
@@ -33,7 +33,7 @@ Step 7's rules hold ([archive/STEP7.md](archive/STEP7.md), "Rules for every slic
 
 ## Gaps
 
-G1 to G10 are decided ([STEP8-GAPS.md](STEP8-GAPS.md)) and written into the design. G3 was reversed on 2026-11-23: Focus mode works in the rapid view. G10 was decided otherwise: the boards **Rapid**, **RapidInstant** and **RapidPhone** on the Design canvas. Step 7's G4 (the styled guide output) stays open until that output is built. New gaps are added here from G11.
+G1 to G10 are decided ([STEP8-GAPS.md](STEP8-GAPS.md)) and written into the design. G3 was reversed on 2026-11-23: Focus mode works in the rapid view. G10 was decided otherwise: the boards **Rapid**, **RapidInstant** and **RapidPhone** on the Design canvas. Step 7's G4 (the styled guide output) stays open until that output is built. Open: G11 to G14 (8a's review, below). New gaps are added here from G15.
 
 ## Slices
 
@@ -69,3 +69,24 @@ G1 to G10 are decided ([STEP8-GAPS.md](STEP8-GAPS.md)) and written into the desi
 ### Report
 
 What was done per task, anything done differently and why (task 3's choice for screen readers; where the build differs from the boards, and why), the changed goldens, the counts and times, the screenshots' paths, and any new gap (from G11) with a recommendation.
+
+### Review (2026-11-24)
+
+The agent's report and the planner's review. The machine shut down mid-slice; the agent was resumed with its context, found its work intact and uncommitted, and committed it. Six commits, nothing pushed: `604e4132` (the key and the rules), `dcb98fcd` (the view), `95bc1cbe` (example, guide, skill, boards, screenshots), `e04d9f04` (version), `7bd64480` and `c8226949` (goldens).
+
+- **Done as briefed:** `view: rapid` and `view.type` (with an invalid fixture and 8 parse tests), `survey.forbidden` for `view`; the view in `src/page/RapidView.tsx` and `src/page/rapid.ts` on the existing reducer (`state.current` is the open question; `Attempt` and `results-v2` unchanged); the keyboard; Focus mode; the materials-only sidebar (`M`); `examples/rapid/` (7 questions, two sections, a passage); the guide's "The rapid view" and a line in the skill; the three boards copied into `docs/mockup/boards/`; 19 Playwright tests per browser, 18 unit tests; screenshots in `docs/screens/8a/`; version `1.3.0`.
+- **Checks (the agent's, run in parts):** typecheck, Biome and knip pass; the startup tests pass alone; Vitest 4039 passed, 8 failed: 7 golden hashes fixed in `c8226949` (then `test/golden` and `test/library-history.test.ts` 800 of 800), and the budget (G13); Playwright 922 passed in both browsers, 16.3 min. The 300-question budget passes. **`npm run check` does not pass as a whole: it stops at the budget.**
+- **Goldens, 84 files, each explained:** 13 `build` pages and `replay/good` (version, runtime, style, CSP hashes); 39 `library` (the new rule in registered versions' `check.json`, the pages, share's size 252 to 262 KB, commit hashes that follow from `check.json`); 17 `rules` (the new row, `survey.forbidden`'s summary); `check/broken-every-fixture-json` (one more fixture, `view` among the valid keys); 5 `guide`; `top/version`. Five `check.json` files of `test/fixtures/library-history/lib` were refreshed the same way.
+- **Planner, by hand and on the screenshots:** they match the boards (number badges, Skip and Next with the Enter chip in the card's foot, the part and intro above the card, Check then the result and the explanation under `instant`). The budget figure is confirmed: 62,125 bytes gzipped against 61,440. **G12 is confirmed on the installed 1.2.2**: a section's `::: passage` is dropped from a normal page, though QUIZ_SYNTAX.md, section 3, says it renders above the section's questions; no example had a passage, so no test saw it.
+- **Done differently, accepted unless the owner says otherwise:** the component is `RapidView.tsx` (`Rapid.tsx` and `rapid.ts` collide on Windows); the focus goes to the new question's first control and the question is announced in the dock's polite live region; the main button reads Check, Next, Next question or Finish by state, and Skip hides once a question is checked; a start-screen rule cell for the rapid view (not briefed); the keys line is not shown on a phone; the passage reaches the page data for rapid quizzes only, so normal pages stay as they were (see G12).
+- **Missed from the brief:** no test that `quiz grade` on the exported results gives the page's score (the Goal's "Done when"). A task in the fix round.
+- **Nits seen on the screenshots:** on a phone the status line wraps inside a segment ("Question 1" / "of 7"); while a pick is not yet committed, the status line already counts it as answered ("1 of 7 answered" on question 1). Both go with G11.
+
+**Gaps (open):**
+
+- **G11. Skip and the committed questions are not saved.** With nothing added to the saved attempt, a skipped question cannot be told from one not yet reached, so Continue after a reload brings it round again; and a pick not yet committed counts as answered (in the status line, and Continue passes over it). This falls short of the design (Continue opens the first question "not yet committed or skipped"). **Recommendation:** keep the rapid view's position (the committed and skipped questions) in the page's saved state beside the attempt, never in `results-v2`; the status line counts committed questions only; a pick never committed is still the learner's answer at Submit, as on the normal page. In the fix round.
+- **G12. `::: passage` never renders on a normal page** (from 1.0.0 on; a bug against QUIZ_SYNTAX.md, section 3). **Recommendation:** fix it in 1.3.0, since the rapid view already renders it: the passage above the section's questions on a normal page, styled as in the rapid view; a passage in an existing example so a golden covers it. Normal pages with a passage change; others change only as the runtime does.
+- **G13. The page runtime is over its budget**: 62,125 bytes gzipped against 60 KB (59,209 before 8a; the view costs 2.9 KB, and G11 and G12 add a little). Cutting 0.7 KB means dropping parts of the view that the boards show. **Recommendation:** raise the budget to 64 KB in TECHNICAL_DESIGN.md, section 7, and `test/build/page.test.ts`, with this reason; the 300-question budget, which a learner feels, is unchanged.
+- **G14. axe flags a choice whose text is only maths** (no accessible name from KaTeX's visual copy); the agent reworded the example's choices and suspects a normal page has it too. **Recommendation:** in the fix round, build a normal page with a maths-only choice and run axe; if it fails, the choice takes its name from KaTeX's MathML text, on both views.
+
+New gaps are added here from G15.
