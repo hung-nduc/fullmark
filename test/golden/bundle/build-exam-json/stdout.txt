@@ -1,1 +1,1 @@
-{"status":"built","output":"bundle/valid/exam.html","bytes":268535,"errors":[],"warnings":[]}
+{"status":"built","output":"bundle/valid/exam.html","bytes":286061,"errors":[],"warnings":[]}
