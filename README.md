@@ -20,7 +20,7 @@ An example: [biomed-quizzes](https://hung-nduc.github.io/biomed-quizzes/), a she
 | Learn the syntax | `guide` (the authoring guide), `agent-guide` (the rules for AI agents); the Claude Code skill is `skill/SKILL.md` |
 | Complete with Tab | `shell-init SHELL` prints the script for PowerShell, bash, zsh or fish; one line in the shell's start-up file, and Tab completes commands, flags, values and the library's quiz names |
 
-Steps 1 to 6 are done, the library and the move from 0.x included (the plans: [docs/plans/archive/](docs/plans/archive/)); step 7, the guides, is in [docs/plans/STEP7.md](docs/plans/STEP7.md).
+Steps 1 to 6 are done, the library and the move from 0.x included (the plans: [docs/plans/archive/](docs/plans/archive/)); step 7 (the guides, Tab completion) is done too; step 8, rapid response, is in [docs/plans/STEP8.md](docs/plans/STEP8.md).
 
 ## Try it from source
 

@@ -1,6 +1,6 @@
 # Proposal: rapid response
 
-**Status: proposal, not in v1 scope.** Raised on 2026-10-28. It needs no new seam: it is another view over the same `Attempt` reducer, plan and grader ([TECHNICAL_DESIGN.md](../TECHNICAL_DESIGN.md), section 4).
+**Status: accepted for 1.3, built in step 8 ([../../plans/STEP8.md](../../plans/STEP8.md)).** Raised on 2026-10-28. The design is now in QUIZ_SYNTAX.md (section 2, `view`; section 8a, `view.type`) and TECHNICAL_DESIGN.md (section 8, "Rapid view"), which win over this page. It needs no new seam: it is another view over the same `Attempt` reducer, plan and grader ([TECHNICAL_DESIGN.md](../TECHNICAL_DESIGN.md), section 4).
 
 ## The idea
 
@@ -26,11 +26,11 @@ The one-question view is answered from the keyboard as well as by pointer. On th
 - No points for speed, no streaks, no power-ups, no leaderboard. The score depends only on the source and the answers, as everywhere else.
 - No multiplayer and no shared screen: that needs a live server, and fullmark pages are offline files.
 
-## Open questions
+## Open questions, answered
 
-1. How a quiz asks for it: a front matter key (`view: rapid`?) or a choice on the start screen. A front matter key lets `check` refuse the long types; a start-screen choice needs no syntax but must hide itself when the quiz has them.
-2. A per-question time limit, or only the quiz's `time_limit`. A per-question limit is a new timer rule and a new reason for an unanswered question.
-3. How it sits with Focus mode, which was decided as having no one-question view.
+1. A front matter key, `view: rapid`, so `check` can refuse the long types (`view.type`).
+2. Only the quiz's `time_limit`; no limit per question.
+3. No Focus mode in the rapid view.
 
 ## Cost
 

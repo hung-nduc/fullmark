@@ -1,12 +1,16 @@
 # Step 7: the guides
 
+> **Archived (2026-11-23).** Step 7 is closed. Its Goal holds: `quiz guide` and `quiz agent-guide` print from the installed package (1.2.2), `test/guide-examples.test.ts` checks every example in the authoring guide, and the `/quiz` skill loads from `main`'s `skill/`. Beyond the Goal it shipped Tab completion (`quiz shell-init`, 1.2.0 and 1.2.1), the start screen's bar (1.1.1) and the cleanup release 1.2.2 (G5, G11, G15, G18, G20, G21). G4 (the styled guide output) stays open until that output is built; it is carried into [../STEP8.md](../STEP8.md).
+>
+> **After step 7:** step 8, rapid response (1.3), in [../STEP8.md](../STEP8.md). CI on Linux reads fish's completion once the owner pushes `main` and the tags `v1.1.0` to `v1.2.2`.
+
 ## Handoff (2026-11-20): start here
 
 A new session picks up from this section alone; it needs no earlier chat.
 
 ### How the work runs
 
-As in step 6 ([archive/STEP6.md](archive/STEP6.md), Handoff): the planner writes a slice's full brief here, commits it, and hands it to **one implementing agent** (on Sonnet) once the owner approves it; the agent implements and commits (never pushes) and reports; the planner reviews and brings every gap to the owner with a recommendation; the owner decides; decisions go into `docs/design/` as plain statements. Commit after every round. Gaps are numbered from **G1**; decided ones move to [STEP7-GAPS.md](STEP7-GAPS.md).
+As in step 6 ([archive/STEP6.md](STEP6.md), Handoff): the planner writes a slice's full brief here, commits it, and hands it to **one implementing agent** (on Sonnet) once the owner approves it; the agent implements and commits (never pushes) and reports; the planner reviews and brings every gap to the owner with a recommendation; the owner decides; decisions go into `docs/design/` as plain statements. Commit after every round. Gaps are numbered from **G1**; decided ones move to [STEP7-GAPS.md](STEP7-GAPS.md).
 
 **Branches:** since G8 (2026-11-20) `main` is 1.0: work is fast-forwarded into `main`, and the old `1.0` branch is kept until the owner deletes it. This machine has no GitHub credentials; the owner pushes `main`.
 
@@ -39,7 +43,7 @@ fullmark 1.0.0 was installed (step 6) without `quiz guide` and `quiz agent-guide
 
 ## Rules for every slice
 
-Step 6's rules hold ([archive/STEP6.md](archive/STEP6.md), "Rules for every slice", extending step 5's and earlier). Windows counts; never run a second Vitest beside a running one.
+Step 6's rules hold ([archive/STEP6.md](STEP6.md), "Rules for every slice", extending step 5's and earlier). Windows counts; never run a second Vitest beside a running one.
 
 ## Gaps
 

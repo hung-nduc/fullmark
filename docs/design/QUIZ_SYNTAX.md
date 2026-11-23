@@ -48,6 +48,7 @@ Unknown keys are errors.
 | `profile` | a built-in or custom check profile | `default` (`survey` for a survey) | S |
 | `time_limit` | `90s`, `45m`, `1h30m`. When it runs out the page submits; there is no soft limit (`on_timeout` was dropped on 2026-10-29 and is `syntax.unknown-key`) | untimed | S |
 | `feedback` | `end` \| `instant`. With `instant`, each auto-graded question has a Check button that shows its result and explanation and locks the answer; Submit still grades everything ([TECHNICAL_DESIGN.md](TECHNICAL_DESIGN.md) section 8, "Instant feedback") | `end` | S |
+| `view` | `rapid`: the quiz is played one question at a time, moving on when each is answered, with no going back ([TECHNICAL_DESIGN.md](TECHNICAL_DESIGN.md) section 8, "Rapid view"). Only `single`, `multi`, `truefalse`, `numeric`, `short` and `blanks` questions (`view.type`). Leaving the key out gives the normal page, every question on one page | the normal page | S |
 | `pass_mark` | 0 to 100, percent of auto-graded points; shown on the results card as the goal. A quiz made from a brief takes it from the brief's `commitment` | none | S |
 | `shuffle_questions`, `shuffle_choices` | `true` \| `false` | `false` | S |
 | `type_order` | `none` \| `by-section` \| `by-quiz`: the question types come in a set order. In each `#` section (`by-quiz`: over the whole quiz, in source order) the questions' groups never go back to an earlier group. The long form `type_order: {by: by-quiz, order: [[single, multi], truefalse, ...]}` gives the quiz's own order: a list of types and of groups of types that may mix, each type at most once. The default order is single or multi, truefalse, matching or ordering, blanks, short, numeric or fields, code, essay; a type outside the order may stand anywhere. With `shuffle_questions`, questions shuffle only inside their group's run ([TECHNICAL_DESIGN.md](TECHNICAL_DESIGN.md), section 4, Seeds). `check` holds the quiz to it (`questions.type-order`). A bad value is `syntax.value` (owner, 2026-11-03) | `none` | S |
@@ -451,6 +452,7 @@ Every rule below is a **fixed rule**: an error that no profile can change or ign
 | `scale.range` | `max - min` outside 1 to 10, or a label outside the range |
 | `code.language` | a `code` question without `language` |
 | `rubric.*` | the rubric rules of TECHNICAL_DESIGN.md, section 6 |
+| `view.type` | in a `view: rapid` quiz, a question of a type the rapid view does not play: `fields`, `ordering`, `matching`, `essay`, `code` or `scale` (at the question's line; one finding per question) |
 | `survey.forbidden` | in a survey: `pass_mark`, `pick`, `feedback: instant`, `partial` or `graded=` (an `[x]` is `question.ungraded-key`) |
 | `ignore.invalid` | `check-ignore` without `because`, `because` without `check-ignore`, or naming a fixed or unknown rule |
 
