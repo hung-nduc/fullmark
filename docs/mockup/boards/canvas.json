@@ -734,6 +734,46 @@
    "h": 844,
    "is_interactive": true,
    "title": "Large course on a phone: the map below the bar, both columns scrolling"
+  },
+  "BundleHybrid.dc.html": {
+   "x": 0,
+   "y": 41400,
+   "w": 1280,
+   "h": 940,
+   "is_interactive": true,
+   "title": "The hybrid, exam: a paper list above the single quiz's map (parts on the left, squares on the right)"
+  },
+  "BundleHybridList.dc.html": {
+   "x": 1360,
+   "y": 41400,
+   "w": 1280,
+   "h": 940,
+   "is_interactive": true,
+   "title": "The hybrid with the paper list open: each paper with its ring and count; the course's home at its foot"
+  },
+  "BundleHybridLarge.dc.html": {
+   "x": 2720,
+   "y": 41400,
+   "w": 1280,
+   "h": 940,
+   "is_interactive": true,
+   "title": "The hybrid on the large course: Final review's 9 parts in the parts column, which scrolls"
+  },
+  "BundleHybridLargeList.dc.html": {
+   "x": 4080,
+   "y": 41400,
+   "w": 1280,
+   "h": 940,
+   "is_interactive": true,
+   "title": "The hybrid on the large course under level: nine papers in the list, seven locked"
+  },
+  "BundleHybridPhone.dc.html": {
+   "x": 5440,
+   "y": 41400,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true,
+   "title": "The hybrid on a phone: below the bar, with Back"
   }
  },
  "createdOnFiles": {
@@ -755,7 +795,8 @@
   "bundleView",
   "bundleHome",
   "bundleSwitch",
-  "bundleLarge"
+  "bundleLarge",
+  "bundleHybrid"
  ],
  "notes": {
   "cliLibrary": {
@@ -844,6 +885,14 @@
    "text": "Bundle: edge cases, a large course (nine papers, many parts)",
    "kind": "title1",
    "maxW": 4470,
+   "w": 240
+  },
+  "bundleHybrid": {
+   "x": 0,
+   "y": 41120,
+   "text": "Bundle: the hybrid, a paper list above the map",
+   "kind": "title1",
+   "maxW": 5830,
    "w": 240
   }
  },
@@ -943,7 +992,12 @@
   "BundleLargeMap.dc.html",
   "BundleLargeLevel.dc.html",
   "BundleLargeHome.dc.html",
-  "BundleLargeMapPhone.dc.html"
+  "BundleLargeMapPhone.dc.html",
+  "BundleHybrid.dc.html",
+  "BundleHybridList.dc.html",
+  "BundleHybridLarge.dc.html",
+  "BundleHybridLargeList.dc.html",
+  "BundleHybridPhone.dc.html"
  ],
  "pages": [],
  "title": "fullmark themes"
