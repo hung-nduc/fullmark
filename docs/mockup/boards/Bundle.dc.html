@@ -248,6 +248,192 @@
               </div>
             </sc-if>
 
+            <sc-if value="{{homeStartOn}}" hint-placeholder-val="{{ false }}">
+              <div style="flex: 1; overflow: auto">
+                <div style="{{hsWrap}}">
+                  <sc-if value="{{banner.show}}" hint-placeholder-val="{{ true }}">
+                    <div style="{{bannerStyle}}">
+                      <div style="display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 200px">
+                        <b style="font-size: 1.05em">{{banner.title}}</b>
+                        <span style="color: {{t.muted}}; font-size: 0.92em">{{banner.text}}</span>
+                      </div>
+                      <div style="display: flex; gap: 10px; flex-wrap: wrap">
+                        <sc-if value="{{banner.hasSecond}}" hint-placeholder-val="{{ false }}">
+                          <button style="{{btn}}">{{banner.second}}</button>
+                        </sc-if>
+                        <button onClick="{{banner.go}}" style="{{primaryBtn}}">{{banner.action}}</button>
+                      </div>
+                    </div>
+                  </sc-if>
+                  <div style="{{hsGrid}}">
+                    <div style="display: flex; flex-direction: column; gap: 16px; min-width: 0">
+                      <div style="display: flex; flex-direction: column; gap: 6px">
+                        <span style="{{labelStyle}}">Course</span>
+                        <h1 style="margin: 0; font-size: 1.35em; line-height: 1.25">{{courseTitle}}</h1>
+                        <span style="font-size: 0.9em; color: {{t.muted}}">{{modeChip}} · {{hsProgress}}</span>
+                      </div>
+                      <sc-if value="{{wide}}" hint-placeholder-val="{{ true }}">
+                        <div role="tablist" aria-label="Papers" aria-orientation="vertical" style="display: flex; flex-direction: column; gap: 4px">
+                          <sc-for list="{{homeCards}}" as="hc" hint-placeholder-count="4">
+                          <button role="tab" aria-selected="{{hc.selected}}" onClick="{{hc.pick3}}" title="{{hc.name}}" style="{{hc.style3}}">
+                            <sc-if value="{{hc.ringSeg}}" hint-placeholder-val="{{ false }}">
+                              <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" style="flex-shrink: 0">
+                                <sc-for list="{{hc.arcs}}" as="ac" hint-placeholder-count="2">
+                                  <circle cx="14" cy="14" r="10" fill="none" stroke="{{t.line}}" stroke-width="3" stroke-dasharray="{{ac.tDash}}" stroke-dashoffset="{{ac.off}}" transform="rotate(-90 14 14)"></circle>
+                                  <circle cx="14" cy="14" r="10" fill="none" stroke="{{t.accent}}" stroke-width="3" stroke-dasharray="{{ac.fDash}}" stroke-dashoffset="{{ac.off}}" transform="rotate(-90 14 14)"></circle>
+                                </sc-for>
+                                <circle cx="14" cy="14" r="{{hc.discR}}" fill="{{t.accent}}"></circle>
+                                <path d="M9 14.5l3.5 3.5L19 11" fill="none" stroke="{{hc.tickColor}}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                              </svg>
+                            </sc-if>
+                            <sc-if value="{{hc.ringPlain}}" hint-placeholder-val="{{ true }}">
+                              <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" style="flex-shrink: 0">
+                                <circle cx="14" cy="14" r="10" fill="none" stroke="{{t.line}}" stroke-width="3"></circle>
+                                <circle cx="14" cy="14" r="10" fill="none" stroke="{{t.accent}}" stroke-width="3" stroke-dasharray="{{hc.dash}}" transform="rotate(-90 14 14)"></circle>
+                                <circle cx="14" cy="14" r="{{hc.discR}}" fill="{{t.accent}}"></circle>
+                                <path d="M9 14.5l3.5 3.5L19 11" fill="none" stroke="{{hc.tickColor}}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                              </svg>
+                            </sc-if>
+                            <sc-if value="{{hc.locked}}" hint-placeholder-val="{{ false }}">
+                              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="{{t.muted}}" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex-shrink: 0"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+                            </sc-if>
+                            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+                              <span style="font-size: 0.8em; color: {{t.muted}}">{{hc.label}}</span>
+                              <span style="font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{hc.name}}</span>
+                              <span style="font-size: 0.82em; color: {{t.muted}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{hc.sub}}</span>
+                            </span>
+                          </button>
+                          </sc-for>
+                        </div>
+                      </sc-if>
+                      <sc-if value="{{phone}}" hint-placeholder-val="{{ false }}">
+                        <div style="position: relative">
+                          <button onClick="{{hsToggle}}" aria-haspopup="listbox" aria-expanded="{{hsExpanded}}" style="{{hsDdBtn}}">
+                            <sc-if value="{{hsCur.ringSeg}}" hint-placeholder-val="{{ false }}">
+                              <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" style="flex-shrink: 0">
+                                <sc-for list="{{hsCur.arcs}}" as="ac" hint-placeholder-count="2">
+                                  <circle cx="14" cy="14" r="10" fill="none" stroke="{{t.line}}" stroke-width="3" stroke-dasharray="{{ac.tDash}}" stroke-dashoffset="{{ac.off}}" transform="rotate(-90 14 14)"></circle>
+                                  <circle cx="14" cy="14" r="10" fill="none" stroke="{{t.accent}}" stroke-width="3" stroke-dasharray="{{ac.fDash}}" stroke-dashoffset="{{ac.off}}" transform="rotate(-90 14 14)"></circle>
+                                </sc-for>
+                                <circle cx="14" cy="14" r="{{hsCur.discR}}" fill="{{t.accent}}"></circle>
+                                <path d="M9 14.5l3.5 3.5L19 11" fill="none" stroke="{{hsCur.tickColor}}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                              </svg>
+                            </sc-if>
+                            <sc-if value="{{hsCur.ringPlain}}" hint-placeholder-val="{{ true }}">
+                              <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" style="flex-shrink: 0">
+                                <circle cx="14" cy="14" r="10" fill="none" stroke="{{t.line}}" stroke-width="3"></circle>
+                                <circle cx="14" cy="14" r="10" fill="none" stroke="{{t.accent}}" stroke-width="3" stroke-dasharray="{{hsCur.dash}}" transform="rotate(-90 14 14)"></circle>
+                                <circle cx="14" cy="14" r="{{hsCur.discR}}" fill="{{t.accent}}"></circle>
+                                <path d="M9 14.5l3.5 3.5L19 11" fill="none" stroke="{{hsCur.tickColor}}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                              </svg>
+                            </sc-if>
+                            <sc-if value="{{hsCur.locked}}" hint-placeholder-val="{{ false }}">
+                              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="{{t.muted}}" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex-shrink: 0"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+                            </sc-if>
+                            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: left">
+                              <span style="font-size: 0.8em; color: {{t.muted}}">{{hsCur.label}} of {{nPapers}}</span>
+                              <span style="font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{hsCur.name}}</span>
+                            </span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M6 9l6 6 6-6"></path></svg>
+                          </button>
+                          <sc-if value="{{hsOpen}}" hint-placeholder-val="{{ false }}">
+                            <div role="listbox" aria-label="Papers" style="{{ddList}}">
+                              <sc-for list="{{homeCards}}" as="hc" hint-placeholder-count="4">
+                              <button role="option" aria-selected="{{hc.selected}}" onClick="{{hc.pick3}}" title="{{hc.name}}" style="{{hc.style3}}">
+                            <sc-if value="{{hc.ringSeg}}" hint-placeholder-val="{{ false }}">
+                              <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" style="flex-shrink: 0">
+                                <sc-for list="{{hc.arcs}}" as="ac" hint-placeholder-count="2">
+                                  <circle cx="14" cy="14" r="10" fill="none" stroke="{{t.line}}" stroke-width="3" stroke-dasharray="{{ac.tDash}}" stroke-dashoffset="{{ac.off}}" transform="rotate(-90 14 14)"></circle>
+                                  <circle cx="14" cy="14" r="10" fill="none" stroke="{{t.accent}}" stroke-width="3" stroke-dasharray="{{ac.fDash}}" stroke-dashoffset="{{ac.off}}" transform="rotate(-90 14 14)"></circle>
+                                </sc-for>
+                                <circle cx="14" cy="14" r="{{hc.discR}}" fill="{{t.accent}}"></circle>
+                                <path d="M9 14.5l3.5 3.5L19 11" fill="none" stroke="{{hc.tickColor}}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                              </svg>
+                            </sc-if>
+                            <sc-if value="{{hc.ringPlain}}" hint-placeholder-val="{{ true }}">
+                              <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" style="flex-shrink: 0">
+                                <circle cx="14" cy="14" r="10" fill="none" stroke="{{t.line}}" stroke-width="3"></circle>
+                                <circle cx="14" cy="14" r="10" fill="none" stroke="{{t.accent}}" stroke-width="3" stroke-dasharray="{{hc.dash}}" transform="rotate(-90 14 14)"></circle>
+                                <circle cx="14" cy="14" r="{{hc.discR}}" fill="{{t.accent}}"></circle>
+                                <path d="M9 14.5l3.5 3.5L19 11" fill="none" stroke="{{hc.tickColor}}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                              </svg>
+                            </sc-if>
+                            <sc-if value="{{hc.locked}}" hint-placeholder-val="{{ false }}">
+                              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="{{t.muted}}" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex-shrink: 0"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+                            </sc-if>
+                            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+                              <span style="font-size: 0.8em; color: {{t.muted}}">{{hc.label}}</span>
+                              <span style="font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{hc.name}}</span>
+                              <span style="font-size: 0.82em; color: {{t.muted}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{hc.sub}}</span>
+                            </span>
+                          </button>
+                              </sc-for>
+                            </div>
+                          </sc-if>
+                        </div>
+                      </sc-if>
+                    </div>
+                    <div style="{{hsRight}}">
+                      <div style="display: flex; flex-direction: column; gap: 8px">
+                        <span style="{{labelStyle}}">{{sel.kicker2}}</span>
+                        <h2 style="margin: 0; font-size: {{bigTitle}}; line-height: 1.2">{{sel.titleOnly}}</h2>
+                        <sc-if value="{{sel.hasDesc}}" hint-placeholder-val="{{ true }}">
+                          <p style="margin: 0; font-size: 1.05em; color: {{t.muted}}; max-width: 62ch">{{sel.desc}}</p>
+                        </sc-if>
+                      </div>
+                      <div style="{{tileGrid}}">
+                        <sc-for list="{{selTiles}}" as="tl" hint-placeholder-count="4">
+                          <div style="{{tileStyle}}">
+                            <span style="{{tileLabel}}">{{tl.label}}</span>
+                            <span style="font-size: 1.5em; font-weight: 700; font-variant-numeric: tabular-nums">{{tl.value}}</span>
+                          </div>
+                        </sc-for>
+                      </div>
+                      <sc-if value="{{sel.hasParts}}" hint-placeholder-val="{{ false }}">
+                        <div role="{{sel.groupRole}}" aria-label="{{sel.partsLabel}}" style="display: flex; flex-direction: column; gap: 8px">
+                          <h3 style="margin: 0; font-size: 1.1em">{{sel.partsLabel}}</h3>
+                          <sc-for list="{{sel.opts}}" as="op" hint-placeholder-count="3">
+                            <label style="{{op.style}}">
+                              <sc-if value="{{op.radio}}" hint-placeholder-val="{{ false }}">
+                                <input type="radio" name="{{op.name}}" checked="{{op.on}}" onChange="{{op.pick}}" style="width: 18px; height: 18px; margin: 0; accent-color: {{t.accent}}" />
+                              </sc-if>
+                              <span style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+                                <span style="font-weight: {{op.weight}}">{{op.title}}</span>
+                                <sc-if value="{{op.rec}}" hint-placeholder-val="{{ false }}"><span style="{{recPill}}">Recommended</span></sc-if>
+                              </span>
+                              <span style="font-size: 0.88em; color: {{t.muted}}; font-variant-numeric: tabular-nums; text-align: right">{{op.meta}}</span>
+                            </label>
+                          </sc-for>
+                        </div>
+                      </sc-if>
+                      <div style="display: flex; flex-direction: column; gap: 8px">
+                        <h3 style="margin: 0; font-size: 1.1em">Rules for this paper</h3>
+                        <div style="{{rulesStyle}}">
+                          <sc-for list="{{selRules}}" as="ru" hint-placeholder-count="3">
+                            <div style="{{ru.style}}">
+                              <b style="color: {{t.accent}}">{{ru.title}}</b>
+                              <span style="color: {{t.text}}; font-size: 0.95em">{{ru.text}}</span>
+                            </div>
+                          </sc-for>
+                        </div>
+                      </div>
+                      <sc-if value="{{sel.hasNote}}" hint-placeholder-val="{{ false }}">
+                        <span style="font-size: 0.92em; color: {{t.muted}}">{{sel.note}}</span>
+                      </sc-if>
+                      <div style="display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap">
+                        <sc-if value="{{sel.hasSecond}}" hint-placeholder-val="{{ false }}">
+                          <button style="{{btn}}">{{sel.second}}</button>
+                        </sc-if>
+                        <sc-if value="{{sel.hasAction}}" hint-placeholder-val="{{ true }}">
+                          <button onClick="{{sel.go}}" style="{{primaryBtn}}">{{sel.action}}</button>
+                        </sc-if>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </sc-if>
+
             <sc-if value="{{home2}}" hint-placeholder-val="{{ false }}">
               <div style="flex: 1; overflow: auto">
                 <div style="{{h2Wrap}}">
@@ -800,7 +986,7 @@
 
       </div>
     </x-dc>
-    <script type="text/x-dc" data-dc-script data-props='{"option":{"editor":"enum","options":["A","B","C","AB"],"default":"AB"},"mode":{"editor":"enum","options":["free","level","exam"],"default":"free"},"moment":{"editor":"enum","options":["mid","end"],"default":"mid"},"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"font":{"editor":"enum","options":["system","sans","serif","readable"],"default":"system"},"phone":{"editor":"enum","options":["no","yes"],"default":"no"},"screen":{"editor":"enum","options":["list","paper"],"default":"list"},"switcherOpen":{"editor":"enum","options":["no","yes"],"default":"no"},"home":{"editor":"enum","options":["first","1","2","3"],"default":"first"},"switch":{"editor":"enum","options":["pop","map","menu","hybrid"],"default":"pop"},"paperListOpen":{"editor":"enum","options":["no","yes"],"default":"no"},"partsBar":{"editor":"enum","options":["no","yes"],"default":"no"},"ringParts":{"editor":"enum","options":["no","yes"],"default":"no"},"homeDetail":{"editor":"enum","options":["none","expand","split"],"default":"none"},"selOn":{"editor":"enum","options":["","us","xr","mr","nm","rp","iq","mg","fl","fr"],"default":""},"scale":{"editor":"enum","options":["small","large"],"default":"small"},"paperOn":{"editor":"enum","options":["us","xr","mr","nm","rp","iq","mg","fl","fr"],"default":"xr"},"frameHeight":{"editor":"int","default":0,"min":0,"max":3000},"$preview":{"width":1280,"height":940}}'>
+    <script type="text/x-dc" data-dc-script data-props='{"option":{"editor":"enum","options":["A","B","C","AB"],"default":"AB"},"mode":{"editor":"enum","options":["free","level","exam"],"default":"free"},"moment":{"editor":"enum","options":["mid","end"],"default":"mid"},"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"font":{"editor":"enum","options":["system","sans","serif","readable"],"default":"system"},"phone":{"editor":"enum","options":["no","yes"],"default":"no"},"screen":{"editor":"enum","options":["list","paper"],"default":"list"},"switcherOpen":{"editor":"enum","options":["no","yes"],"default":"no"},"home":{"editor":"enum","options":["first","1","2","3"],"default":"first"},"switch":{"editor":"enum","options":["pop","map","menu","hybrid"],"default":"pop"},"paperListOpen":{"editor":"enum","options":["no","yes"],"default":"no"},"partsBar":{"editor":"enum","options":["no","yes"],"default":"no"},"ringParts":{"editor":"enum","options":["no","yes"],"default":"no"},"homeDetail":{"editor":"enum","options":["none","expand","split","start"],"default":"none"},"selOn":{"editor":"enum","options":["","us","xr","mr","nm","rp","iq","mg","fl","fr"],"default":""},"scale":{"editor":"enum","options":["small","large"],"default":"small"},"paperOn":{"editor":"enum","options":["us","xr","mr","nm","rp","iq","mg","fl","fr"],"default":"xr"},"frameHeight":{"editor":"int","default":0,"min":0,"max":3000},"$preview":{"width":1280,"height":940}}'>
       class Component extends DCLogic {
         renderVals() {
           var self = this;
@@ -1257,6 +1443,45 @@
             ruleChip: "display: inline-flex; padding: 3px 10px; border-radius: 999px; font-size: 0.85em; font-weight: 600; background: " + t.infoWash + "; color: " + t.text,
             recPill: "display: inline-flex; padding: 1px 8px; border-radius: 999px; font-size: 0.72em; font-weight: 700; background: " + t.accent + "; color: " + t.onAccent
           };
+
+          var startOn = homeDetail === "start";
+          var hsOpen = !!s.hsDd;
+          var homeCards = mapCards.map(function (mc, i) {
+            var p = PAPERS[i], on = p.id === selId;
+            var c = {}; for (var k in mc) c[k] = mc[k];
+            c.selected = on ? "true" : "false";
+            c.pick3 = function () { self.setState({ sel: p.id, hsDd: false }); };
+            c.style3 = "font: inherit; color: " + t.text + "; width: 100%; text-align: left; display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 8px 12px 8px 10px; border-radius: 8px; box-sizing: border-box; cursor: pointer; border: " + (on ? "2px solid " + t.accent : "1px solid " + t.line) + "; background: " + (on ? t.surface : mc.locked ? t.surface : t.card);
+            return c;
+          });
+          var selP = PAPERS[selIndex], selSt = states[selP.id], selDet = DET[selP.id] || { feedback: "end", pass: null };
+          var exam2 = mode === "exam";
+          var selTiles = [
+            { label: "Questions", value: String(selP.q) },
+            { label: "Points", value: String(selP.pts) },
+            { label: "Time", value: exam2 ? "Sitting's" : selP.min + " min" },
+            { label: "Pass mark", value: selDet.pass ? selDet.pass + "%" : "None" }
+          ];
+          var R1 = exam2 ? ["Feedback after the sitting", "Answers and explanations appear once the sitting is submitted."]
+            : selDet.feedback === "instant" ? ["Feedback after each answer", "Check an answer to see whether it is right, and why."]
+            : ["Feedback at the end", "Answers and explanations appear after you submit this paper."];
+          var R2 = exam2 ? ["One clock", "The sitting's clock runs for every paper at once."] : ["When time runs out", "This paper is submitted as it is."];
+          var R3 = mode === "level" ? ["In turn", "80% on this paper opens the next one."] : exam2 ? ["One Submit", "Submit all ends every paper together."] : ["Any order", "The other papers wait on the left; open any of them."];
+          var selRules = [R1, R2, R3].map(function (x, i) { return { title: x[0], text: x[1], style: "display: flex; flex-direction: column; gap: 6px; padding: 16px 20px; " + (i === 0 ? "" : phone ? "border-top: 1px solid " + t.line : "border-left: 1px solid " + t.line) }; });
+          var startVals = {
+            homeStartOn: home === "1" && startOn,
+            homeCards: homeCards, hsCur: homeCards[selIndex], hsOpen: hsOpen, hsExpanded: hsOpen ? "true" : "false",
+            hsToggle: function () { self.setState({ hsDd: !hsOpen }); },
+            hsDdBtn: "font: inherit; color: " + t.text + "; width: 100%; display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 6px 12px 6px 8px; border-radius: 8px; box-sizing: border-box; cursor: pointer; border: 2px solid " + (hsOpen ? t.accent : t.lineStrong) + "; background: " + t.surface,
+            hsWrap: "max-width: 1180px; margin: 0 auto; padding: " + (phone ? "20px 14px 32px" : "32px 28px 48px") + "; display: flex; flex-direction: column; gap: 22px",
+            hsGrid: phone ? "display: flex; flex-direction: column; gap: 20px" : "display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 32px; align-items: start",
+            hsRight: "display: flex; flex-direction: column; gap: 22px; min-width: 0" + (phone ? "" : "; padding-left: 32px; border-left: 1px solid " + t.line),
+            hsProgress: done + " of " + N + " submitted · " + ans + " of " + qs + " answered",
+            selTiles: selTiles, selRules: selRules
+          };
+          detailVals.sel.kicker2 = "Paper " + (selIndex + 1) + " of " + N + (selSt.st === "lock" ? " · locked" : selSt.st === "done" ? " · submitted" : "");
+          detailVals.sel.titleOnly = selP.title;
+          detailVals.sel.partsLabel = detailVals.sel.groupRole === "radiogroup" ? "What to take" : "Its parts";
           var hybridVals = {
             showHybrid: pop && hasSw && sw === "hybrid",
             partsBar: this.props.partsBar === "yes",
@@ -1387,6 +1612,8 @@
           for (var sk in swVals) out[sk] = swVals[sk];
           for (var yk in hybridVals) out[yk] = hybridVals[yk];
           for (var dk in detailVals) out[dk] = detailVals[dk];
+          for (var sv in startVals) out[sv] = startVals[sv];
+          if (startOn) out.home1 = false;
           if (splitOn) out.h1Wrap = out.h1Wrap.replace("max-width: 780px", "max-width: 1120px");
           out.courseTitle = C.title; out.clockLeft = C.left; out.nPapers = N;
           return out;
