@@ -53,9 +53,14 @@ describe("invalid fixtures", () => {
 
   it("every rule of section 8a has a fixture", () => {
     const used = new Set(Object.values(expected).map((e) => e.rule));
-    const missing = syntaxRules().filter((r) =>
-      r === "rubric.*" ? ![...used].some((u) => u?.startsWith("rubric.")) : !used.has(r),
-    );
+    // a `bundle.*` rule's fixture is a BUNDLE.yaml named for it, under test/fixtures/bundle/invalid
+    const bundleFixture = (r: string) =>
+      existsSync(join(root, "test", "fixtures", "bundle", "invalid", `${r.slice("bundle.".length)}.yaml`));
+    const missing = syntaxRules().filter((r) => {
+      if (r === "rubric.*") return ![...used].some((u) => u?.startsWith("rubric."));
+      if (r.startsWith("bundle.")) return !bundleFixture(r);
+      return !used.has(r);
+    });
     expect(missing).toEqual([]);
   });
 

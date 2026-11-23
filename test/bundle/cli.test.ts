@@ -46,7 +46,18 @@ const world = (files: Record<string, string> = {}) => {
   for (const [path, text] of Object.entries(files)) writeFileSync(join(t.dir, path), text);
   return t.dir;
 };
-const jsonLines = (lines: string[]) => lines.map((l) => JSON.parse(l) as Record<string, any>);
+type Json = {
+  rule?: string;
+  line?: number;
+  status?: string;
+  file?: string;
+  message?: string;
+  bytes?: number;
+  issues: Json[];
+  errors: Json[];
+  bundle: { papers: Json[]; hash: string };
+};
+const jsonLines = (lines: string[]) => lines.map((l) => JSON.parse(l) as Json);
 const dataOf = (html: string): PageData =>
   JSON.parse(/<script type="application\/json" id="fm-data">([\s\S]*?)<\/script>/.exec(html)?.[1] ?? "null");
 
@@ -81,14 +92,14 @@ describe("bundle check: each paper, then the bundle", () => {
     for (const [name, rule, line] of cases) {
       const c = capture(dir);
       const code = runBundleCheck(`bundle/invalid/${name}.yaml`, check({ json: true }), c.io);
-      const last = jsonLines(c.out).at(-1) as Record<string, any>;
+      const last = jsonLines(c.out).at(-1) as Json;
       expect(code, name).toBe(1);
       expect(
-        last.issues.map((i: any) => `${i.rule}@${i.line}`),
+        last.issues.map((i) => `${i.rule}@${i.line}`),
         name,
       ).toEqual([`${rule}@${line}`]);
-      expect(last.issues[0].file).toBe(`bundle/invalid/${name}.yaml`);
-      expect(last.issues[0].message, name).toMatch(/\.md/);
+      expect(last.issues[0]?.file).toBe(`bundle/invalid/${name}.yaml`);
+      expect(last.issues[0]?.message, name).toMatch(/\.md/);
     }
   });
 
@@ -115,17 +126,14 @@ describe("bundle check: each paper, then the bundle", () => {
       expect(code, name).toBe(1);
       expect(lines, name).toHaveLength(1);
       expect(
-        lines[0]?.issues.map((i: any) => `${i.rule}@${i.line}`),
+        lines[0]?.issues.map((i) => `${i.rule}@${i.line}`),
         name,
       ).toEqual([`${rule}@${line}`]);
     }
     // the `- file: … time:` form: one error for each entry
     const c = capture(dir);
     runBundleCheck("bundle/invalid/paper-form.yaml", check({ json: true }), c.io);
-    expect(jsonLines(c.out)[0]?.issues.map((i: any) => `${i.rule}@${i.line}`)).toEqual([
-      "syntax.value@3",
-      "syntax.value@5",
-    ]);
+    expect(jsonLines(c.out)[0]?.issues.map((i) => `${i.rule}@${i.line}`)).toEqual(["syntax.value@3", "syntax.value@5"]);
   });
 
   it("a paper with errors is reported as `check` reports it, the bundle is refused, and the rules wait", () => {
@@ -182,7 +190,7 @@ describe("bundle check: each paper, then the bundle", () => {
       bundle: { id: "level", title: "Signals, course 1: in levels", mode: "level", unlock: 80, timeLimit: null },
     });
     expect(lines[3]?.bundle.hash).toMatch(/^[0-9a-f]{64}$/);
-    expect(lines[3]?.bundle.papers.map((p: any) => p.status)).toEqual(["ok", "ok", "ok"]);
+    expect(lines[3]?.bundle.papers.map((p) => p.status)).toEqual(["ok", "ok", "ok"]);
   });
 
   it("--strict makes a warning fail, as in `check`", () => {
@@ -258,7 +266,7 @@ describe("bundle build", () => {
     expect(await runBundleBuild("bundle/invalid/mixed-look.yaml", build({ json: true }), j.io)).toBe(1);
     const line = jsonLines(j.out)[0];
     expect(line).toMatchObject({ status: "failed", output: null, bytes: null, warnings: [] });
-    expect(line?.errors.map((e: any) => e.rule)).toEqual(["bundle.mixed-look"]);
+    expect(line?.errors.map((e) => e.rule)).toEqual(["bundle.mixed-look"]);
   });
 
   it("--json is build's line: status, output, bytes, errors, warnings", async () => {
