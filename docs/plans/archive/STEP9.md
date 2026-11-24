@@ -2,7 +2,7 @@
 
 > **Archived (2026-11-24).** Step 9 is closed. Its Goal holds: `examples/course/` builds and plays to the end in both browsers in each mode (`free`, `level`, `exam`); each exported file, the exam's sitting file included, grades with `quiz grade` to the score the page showed; `quiz bundle check` refuses each `bundle.*` case with its rule; a single-quiz page is byte-identical to 1.3.0's apart from the runtime, its hash and the version (and about 12 KB smaller). **Shipped as `1.4.0` (2026-11-24):** `main` fast-forwarded to `3690a900`, tag `v1.4.0` (annotated), packed after a fresh `npm run build` to `~/fullmark-dist/fullmark-1.4.0.tgz` (1.03 MB, 147 files) and installed with `npm install -g --prefix ~/.local`. Smoke test: `quiz --version` gives `fullmark 1.4.0`; `quiz bundle check examples/course/exam.yaml --strict` is clean and `quiz bundle build` writes the page; `examples/rapid` builds; `quiz guide` has "11. Bundles"; `quiz rules` lists the nine `bundle.*` rules. Decided gaps: [STEP9-GAPS.md](STEP9-GAPS.md), G1 to G43.
 >
-> **After step 9:** step 10 (1.5), the refactor, the bug sweep and three small features, in [../STEP10.md](../STEP10.md). The owner pushes `main` and the tags `v1.1.0` to `v1.4.0` to GitHub.
+> **After step 9:** step 10 (1.5), the refactor, the bug sweep and three small features, in [STEP10.md](STEP10.md). The owner pushes `main` and the tags `v1.1.0` to `v1.4.0` to GitHub.
 
 ## Handoff (2026-11-24): start here
 

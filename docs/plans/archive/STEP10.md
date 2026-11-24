@@ -1,12 +1,16 @@
 # Step 10: tidy, fix, and three small features (1.5)
 
+> **Archived (2026-11-24).** Step 10 is closed and 1.5.0 is shipped (tag `v1.5.0` on `653186e4`, `~/fullmark-dist/fullmark-1.5.0.tgz`, installed in `~/.local`). Its Goal holds: every golden the refactor touched is byte-identical, and every one that changed is a fixed bug or a feature, listed in the reviews; `npm run check` passes in both browsers in 7 min 38 s, nothing skipped (7 min 36 s at step 9's end); `quiz bundle grade` gives the score of the overall card (checked in e2e); `quiz guide` is styled in a terminal and byte for byte the Markdown when piped; `quiz library list` filters as COMMANDS.md says. Smoke test of the installed CLI: `quiz --version` gives `fullmark 1.5.0`; `quiz guide` styled in a terminal, the Markdown when piped; `quiz bundle check examples/course/exam.yaml` clean; `quiz bundle grade` on the sitting golden's file gives "Overall 4 of 21 points, 19%", as its golden; `quiz bundle build` writes the page; `quiz library list -taken:never` and `tags:` (refused, "did you mean `tag:`?") as designed.
+>
+> **After step 10:** step 11 (1.6.0) is not planned yet. The owner's order ("After 1.5" below): Retry missed across a course; `--log FILE`; `--background` for the one-shot server. The planner drafts `docs/plans/STEP11.md` on the owner's word. The owner pushes `main` and the tags `v1.1.0` to `v1.5.0` to GitHub.
+
 ## Handoff (2026-11-24): start here
 
 A new session picks up from this section alone; it needs no earlier chat.
 
 ### How the work runs
 
-As in step 9 ([archive/STEP9.md](archive/STEP9.md), Handoff): the planner writes a slice's full brief here, commits it, and hands it to **one implementing agent** once the owner approves it. The agent implements and commits (never pushes) and reports. The planner reviews and brings every gap to the owner with a recommendation; the owner decides, and the decisions go into `docs/design/` as plain statements. Commit after every round. Gaps are numbered from **G1**; decided ones move to `STEP10-GAPS.md`.
+As in step 9 ([archive/STEP9.md](STEP9.md), Handoff): the planner writes a slice's full brief here, commits it, and hands it to **one implementing agent** once the owner approves it. The agent implements and commits (never pushes) and reports. The planner reviews and brings every gap to the owner with a recommendation; the owner decides, and the decisions go into `docs/design/` as plain statements. Commit after every round. Gaps are numbered from **G1**; decided ones move to `STEP10-GAPS.md`.
 
 **Where the work is:** the Linux server, `/home/ibmelab/fullmark`, as in step 9. Work happens on a branch built on `main` and is fast-forwarded into `main` after the review.
 
@@ -24,9 +28,9 @@ As in step 9 ([archive/STEP9.md](archive/STEP9.md), Handoff): the planner writes
 
 ### Next
 
-1. **Step 9 is done:** 1.4.0 shipped and step 9 archived on 2026-11-24 ([archive/STEP9.md](archive/STEP9.md)). Carried into 10b from its last review: `quiz grade --help` says `--quiz` may be repeated (step 9, G42); the budget test holds the bundle runtime to 32 KB gzipped per language (step 9, G43); the finished course's overall card leaves no band under its title on a wide screen. Still with the owner: pushing `main` and the tags `v1.1.0` to `v1.4.0`. `docs/README.md`'s doubled sentence and step 9's modes were fixed while archiving step 9, so 10b's docs item is `docs/design/TODO.md` alone.
+1. **Step 9 is done:** 1.4.0 shipped and step 9 archived on 2026-11-24 ([archive/STEP9.md](STEP9.md)). Carried into 10b from its last review: `quiz grade --help` says `--quiz` may be repeated (step 9, G42); the budget test holds the bundle runtime to 32 KB gzipped per language (step 9, G43); the finished course's overall card leaves no band under its title on a wide screen. Still with the owner: pushing `main` and the tags `v1.1.0` to `v1.4.0`. `docs/README.md`'s doubled sentence and step 9's modes were fixed while archiving step 9, so 10b's docs item is `docs/design/TODO.md` alone.
 2. **Waiting on the owner:** any bugs they have met using 1.x (they go into 10b).
-3. **Next:** ship 1.5.0 on the owner's yes (10e's section, "After the review": tag, pack, install, smoke test), then archive step 10.
+3. **Done (2026-11-24):** 1.5.0 shipped on the owner's yes (tag, pack, install, smoke test) and step 10 archived; see the note at the top.
 
 ## Goal
 
@@ -34,9 +38,9 @@ As in step 9 ([archive/STEP9.md](archive/STEP9.md), Handoff): the planner writes
 
 - **`quiz bundle grade`:** the overall score of a sitting, which `quiz grade` leaves out.
 - **The styled `quiz guide`:** the terminal rendering and pager COMMANDS.md already specifies ("First form" says it comes later; step 7, G4).
-- **Filters on `quiz library list`:** the grammar in [proposals/library-query.md](../design/proposals/library-query.md), whose field names v1 already fixed.
+- **Filters on `quiz library list`:** the grammar in [proposals/library-query.md](../../design/proposals/library-query.md), whose field names v1 already fixed.
 
-**Not in 1.5** (1.6.0, the owner's order): Retry missed across a course; `--log FILE` ([proposals/build-log.md](../design/proposals/build-log.md)); `--background` for the one-shot server ([proposals/background-serve.md](../design/proposals/background-serve.md)). Later still: printing a bundle, the IELTS-style exam, bundles in the library, `bundle serve` and `bundle replay`, Markdown export, Vietnamese typo rules, self-hosting.
+**Not in 1.5** (1.6.0, the owner's order): Retry missed across a course; `--log FILE` ([proposals/build-log.md](../../design/proposals/build-log.md)); `--background` for the one-shot server ([proposals/background-serve.md](../../design/proposals/background-serve.md)). Later still: printing a bundle, the IELTS-style exam, bundles in the library, `bundle serve` and `bundle replay`, Markdown export, Vietnamese typo rules, self-hosting.
 
 **Done when:**
 - Every golden that the refactor touches is byte-identical; any golden that changes is a fixed bug or a new feature, listed and explained.
@@ -46,7 +50,7 @@ As in step 9 ([archive/STEP9.md](archive/STEP9.md), Handoff): the planner writes
 
 ## Rules for every slice
 
-Step 9's rules hold ([archive/STEP9.md](archive/STEP9.md), "Rules for every slice", extending step 8's and earlier). In addition, for the refactor:
+Step 9's rules hold ([archive/STEP9.md](STEP9.md), "Rules for every slice", extending step 8's and earlier). In addition, for the refactor:
 
 - **A refactor changes no output** (G8). The CLI's output, every golden that is not a page, and every page outside its inline scripts stay byte-identical; a page may change only in an inline script and its CSP hash, checked with those set aside; each runtime's gzipped size may grow by at most 256 bytes. A golden that reports a page may change only with it (G9): a printed size by the page's own change, and a commit's hash when the commit holds pages changed as G8 allows; each checked by script. No test is removed or loosened to make a move pass; a test that moves with its code says where it went.
 - **One move per commit**, each passing the typecheck and its unit tests, so a review can follow it and a revert takes one move back.
@@ -134,7 +138,7 @@ Built by one Opus agent in its own worktree (branch `worktree-agent-a490c8656e59
 ### Read first
 
 - This plan: Goal, Rules (G8, G9), G2, G3, and 10a's section and review. CLAUDE.md.
-- [archive/STEP9.md](archive/STEP9.md): the four slice reviews ("Found in review", "Done differently") and [archive/STEP9-GAPS.md](archive/STEP9-GAPS.md), G41 to G43.
+- [archive/STEP9.md](STEP9.md): the four slice reviews ("Found in review", "Done differently") and [archive/STEP9-GAPS.md](STEP9-GAPS.md), G41 to G43.
 - **The design, which wins**, for every finding: TECHNICAL_DESIGN.md (sections 4, 7, 8, 11), COMMANDS.md, QUIZ_SYNTAX.md, section 11.
 - Code: `playwright.config.ts`, the `e2e/screens-*.spec.ts` specs, `e2e/budget.spec.ts`, `src/cli/commands/grade.ts`, `src/page/styles/bundle.css` (`.fm-overall*`), and for the review step 9's code: `src/core/bundle/`, `src/core/attempt/sitting.ts`, `src/cli/bundle-check.ts`, `src/cli/bundle-build.ts`, the sitting path of `src/cli/grade.ts`, `src/page/bundle/` (the store, the home, the finished course, the paper list, the Submit all dialog, the registry), `src/page/seam.ts`, and the bundle's parts of `src/page/store.ts`, `App.tsx`, `Sidebar.tsx`, `status.ts`.
 
@@ -276,7 +280,7 @@ Built by one Sonnet agent in its own worktree (branch `worktree-agent-abf9675eb9
 ### Read first
 
 - This plan: Goal, Rules (G8, G9), and the reviews of 10a to 10d. CLAUDE.md.
-- **The design, which wins:** TECHNICAL_DESIGN.md, "The exam sitting" (a sitting partly saved, G13), "Bundles, as built in 1.4" (the bundle runtime missing, G14), "Bundle home" (a paper's row, G15), section 7 (foundation 6, the fixed comparison; a command loads only what it uses); COMMANDS.md, `quiz library list` (the row's fields, **Filters (new in 1.5)**, `--sort`, `--names`, the output, and "What Tab completes" under `quiz shell-init`); [proposals/library-query.md](../design/proposals/library-query.md), adopted.
+- **The design, which wins:** TECHNICAL_DESIGN.md, "The exam sitting" (a sitting partly saved, G13), "Bundles, as built in 1.4" (the bundle runtime missing, G14), "Bundle home" (a paper's row, G15), section 7 (foundation 6, the fixed comparison; a command loads only what it uses); COMMANDS.md, `quiz library list` (the row's fields, **Filters (new in 1.5)**, `--sort`, `--names`, the output, and "What Tab completes" under `quiz shell-init`); [proposals/library-query.md](../../design/proposals/library-query.md), adopted.
 - Code: `src/page/store.ts` (`restore()`), `src/page/bundle/` (`store.ts`, `info.ts`, the home's rows), `src/page/main.tsx`, `src/page/seam.ts`, `src/cli/bundle-build.ts`; `src/cli/library-list.ts`, `src/cli/library-row.ts`, `src/cli/commands/library.ts`, `src/cli/complete*.ts`; `test/cli-graph.test.ts`, `test/startup.test.ts`; `guide/GUIDE.md`, `skill/SKILL.md`, `README.md`.
 
 ### Tasks
@@ -371,5 +375,5 @@ Built by one Sonnet agent in its own worktree (branch `worktree-agent-ac6d7b56f1
 ## After 1.5: 1.6.0 (the owner's order)
 
 - **Retry missed across a course:** one practice run of the missed questions from every paper of a finished course, on Home 3's grid (step 9, G18). Needs an attempt that spans quizzes.
-- **`--log FILE`:** the `--json` lines appended to a file, `--watch` included ([proposals/build-log.md](../design/proposals/build-log.md)).
-- **`--background` for the one-shot server** ([proposals/background-serve.md](../design/proposals/background-serve.md)).
+- **`--log FILE`:** the `--json` lines appended to a file, `--watch` included ([proposals/build-log.md](../../design/proposals/build-log.md)).
+- **`--background` for the one-shot server** ([proposals/background-serve.md](../../design/proposals/background-serve.md)).

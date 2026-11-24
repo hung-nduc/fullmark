@@ -4,7 +4,7 @@ The design of fullmark 1.0 (the TypeScript rewrite) and the plans it is built fr
 
 ## Where to start
 
-- **Working on the code:** read the Handoff at the top of the current step's plan ([plans/STEP10.md](plans/STEP10.md)) first. It says what is done, what waits for the owner and what comes next.
+- **Working on the code:** read the Handoff at the top of the current step's plan first; step 10 is archived and step 11 not planned yet, so start from the note at the top of [plans/archive/STEP10.md](plans/archive/STEP10.md). It says what is done, what waits for the owner and what comes next.
 - **Learning the design:** [USER_DESIGN.md](design/USER_DESIGN.md) (why), then [TECHNICAL_DESIGN.md](design/TECHNICAL_DESIGN.md) (how), then [COMMANDS.md](design/COMMANDS.md) and [QUIZ_SYNTAX.md](design/QUIZ_SYNTAX.md) as references.
 
 ## Design (`design/`)
@@ -35,7 +35,7 @@ The full table, with what each step contains and when it is done, is [TECHNICAL_
 | 7 | The guides: `quiz guide`, `quiz agent-guide` and the `/quiz` skill; Tab completion | done, archived: [plans/archive/STEP7.md](plans/archive/STEP7.md), its decided gaps in [plans/archive/STEP7-GAPS.md](plans/archive/STEP7-GAPS.md) |
 | 8 | Rapid response: `view: rapid`, one question at a time (1.3) | done, archived: [plans/archive/STEP8.md](plans/archive/STEP8.md), its decided gaps in [plans/archive/STEP8-GAPS.md](plans/archive/STEP8-GAPS.md) |
 | 9 | Several quizzes in one file: `quiz bundle build` and `check`, modes `free`, `level` and `exam` (1.4) | done, archived: [plans/archive/STEP9.md](plans/archive/STEP9.md), its decided gaps in [plans/archive/STEP9-GAPS.md](plans/archive/STEP9-GAPS.md) |
-| 10 | Tidy, fix, and three small features: `quiz bundle grade`, the styled guide, `library list` filters (1.5) | in progress: [plans/STEP10.md](plans/STEP10.md) |
+| 10 | Tidy, fix, and three small features: `quiz bundle grade`, the styled guide, `library list` filters (1.5) | done, archived: [plans/archive/STEP10.md](plans/archive/STEP10.md), its decided gaps in [plans/archive/STEP10-GAPS.md](plans/archive/STEP10-GAPS.md) |
 
 ## Plans (`plans/`)
 
