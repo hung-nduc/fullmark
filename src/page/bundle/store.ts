@@ -50,6 +50,8 @@ export type BundleHooks = {
   starting(state: QuizState): void;
   /** the page opens: the papers unlocked, submitted in the current sitting and their results */
   restore(saver: Saver): void;
+  /** every paper's saved attempt has been read: a paper of a running `exam` sitting that has none is started (G13) */
+  restored(): void;
 };
 
 /** What the bundle's state needs from the store around it. */
@@ -281,6 +283,25 @@ export function createBundleState(ctx: BundleContext): { part: BundlePart; hooks
         reached.value = readList(stored.get(bundleKey(bundle.id, "unlock")));
         loadBundle();
       }
+    },
+    restored() {
+      // A sitting partly saved (step 10, G13): the `exam` sitting began on one deadline for every paper, so a paper whose
+      // saved attempt is gone counts as started at the sitting's start, with no answers. Submit all and the deadline
+      // then end the sitting whole, and Start never drops the other papers' results.
+      if (bundle?.mode !== "exam") return;
+      const done = doneList();
+      const mine = peek();
+      let began: number | null = null;
+      for (const state of quizzes.values()) {
+        const at = state.attempt.value;
+        if (at.phase === "start" || !sittingAttempt(at) || state.sitting !== mine || state.startedAt === null) continue;
+        began = began === null ? state.startedAt : Math.min(began, state.startedAt);
+      }
+      if (began === null || ids.every((id) => done.includes(id))) return;
+      const store = ctx.store();
+      const lost = ids.filter((id) => need(id).attempt.value.phase === "start" && !done.includes(id));
+      for (const id of lost) store.start(id, { part: null, now: new Date(began) });
+      if (lost.length > 0) store.tick(now());
     },
   };
   return { part, hooks };

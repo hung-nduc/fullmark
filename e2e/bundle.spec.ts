@@ -739,6 +739,37 @@ test("exam: when the time runs out every paper is submitted, with the timed-out 
   await expect(home(page).locator("[data-overall] [data-cell=time]")).toContainText("30:00 / 30:00");
 });
 
+test("exam: a paper's saved attempt gone after a reload, Submit all still ends the sitting whole (step 10, G13)", async ({
+  page,
+}) => {
+  const { url } = course("exam");
+  await page.clock.install({ time: new Date("2026-11-24T09:00:00+07:00") });
+  await page.goto(url);
+  await detail(page).locator("[data-action=start]").click();
+  await answer(paper(page, "waves"), WAVES.slice(0, 2));
+  await page.clock.runFor(60_000);
+  // one paper's key gone when the page opens again, as a browser that dropped it would leave it (the page's own save
+  // on leaving would write it back, so the key is removed before the page's scripts run)
+  await page.addInitScript(() => {
+    for (const key of Object.keys(localStorage)) {
+      if (key.endsWith(":attempt") && key.includes("/spectra:")) localStorage.removeItem(key);
+    }
+  });
+  await page.reload();
+  // the lost paper is started at the sitting's start, on the one clock; the others keep their answers
+  await expect(paper(page, "waves")).toBeVisible();
+  await paper(page, "waves").locator("[data-action=course]").click();
+  await expect(home(page).locator("[data-banner=sitting]")).toContainText("The sitting is running");
+  await expect(row(page, "spectra").locator(".fm-home-state")).toHaveText("0 of 6 answered · on the sitting's clock");
+  await expect(row(page, "waves").locator(".fm-home-state")).toHaveText("2 of 7 answered · on the sitting's clock");
+  await row(page, "waves").click();
+  await detail(page).locator("[data-action=continue]").click();
+  await submitAll(page);
+  await expect(home(page).locator("[data-overall]")).toContainText("The sitting is over");
+  await expect(page.locator(".fm-home-card")).toHaveCount(3);
+  for (const id of ["waves", "spectra", "drill"]) await expect(finished(page, id)).toBeVisible();
+});
+
 test("axe on the running sitting, its dialog and the finished course, light and dark", async ({ browser }) => {
   const { url } = course("exam");
   for (const colorScheme of ["light", "dark"] as const) {

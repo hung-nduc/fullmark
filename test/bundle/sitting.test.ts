@@ -330,3 +330,65 @@ describe("a paper's result in the sitting is its last whole submit (step 10, G12
     expect(p.store.submitted.value).toEqual(["b"]);
   });
 });
+
+describe("a sitting partly saved (step 10, G13)", () => {
+  const lose = (p: Page, id: string) => {
+    const key = `fullmark:v1:course/${id}:${state(p, id).page.hash}:attempt`;
+    expect(p.memory.getItem(key)).not.toBeNull();
+    p.memory.removeItem(key);
+  };
+
+  it("a paper whose saved attempt is gone counts as started at the sitting's start, so Submit all ends the sitting whole", () => {
+    const p = page([a, b], "exam", { timeLimit: HOUR });
+    p.store.startSitting();
+    right(p, "a");
+    lose(p, "b");
+    const later = page([a, b], "exam", { timeLimit: HOUR }, p.memory, T0 + 600_000);
+    // the lost paper is answering, on the sitting's clock, with no answers
+    expect(state(later, "b").attempt.value.phase).toBe("answering");
+    expect(state(later, "b").startedAt).toBe(T0);
+    expect(state(later, "b").elapsed.value).toBe(600);
+    expect(state(later, "b").attempt.value.state.answers).toEqual({});
+    expect(state(later, "a").attempt.value.state.answers.closest).toEqual({ choice: 0 });
+    expect(later.store.running.value).toBe(true);
+    later.store.submitAll();
+    expect(later.store.finished.value).toBe(true);
+    expect(later.store.running.value).toBe(false);
+    expect(later.store.result("a")?.graded.total.earned).toBe(2);
+    expect(later.store.result("b")?.graded.total.earned).toBe(0);
+    expect([...later.store.submitted.value].sort()).toEqual(["a", "b"]);
+  });
+
+  it("the deadline, passed while the page was closed, ends the sitting whole too", () => {
+    const p = page([a, b], "exam", { timeLimit: HOUR });
+    p.store.startSitting();
+    right(p, "a");
+    lose(p, "b");
+    const later = page([a, b], "exam", { timeLimit: HOUR }, p.memory, T0 + 2 * HOUR * 1000);
+    later.store.tick();
+    expect([state(later, "a").attempt.value.phase, state(later, "b").attempt.value.phase]).toEqual([
+      "submitted",
+      "submitted",
+    ]);
+    expect(state(later, "b").attempt.value.state.timedOut).toBe(true);
+    expect(later.store.finished.value).toBe(true);
+  });
+
+  it("the other papers' answers are kept, a sitting not started stays not started, and a finished one stays finished", () => {
+    const fresh = page([a, b], "exam", { timeLimit: HOUR });
+    expect([state(fresh, "a").attempt.value.phase, state(fresh, "b").attempt.value.phase]).toEqual(["start", "start"]);
+    const p = page([a, b], "exam", { timeLimit: HOUR });
+    p.store.startSitting();
+    right(p, "a");
+    lose(p, "b");
+    const later = page([a, b], "exam", { timeLimit: HOUR }, p.memory, T0 + 1000);
+    expect(state(later, "a").attempt.value.state.answers.star).toEqual({ value: true });
+    later.store.submitAll();
+    const done = page([a, b], "exam", { timeLimit: HOUR }, later.memory, T0 + 2000);
+    expect(done.store.finished.value).toBe(true);
+    expect([state(done, "a").attempt.value.phase, state(done, "b").attempt.value.phase]).toEqual([
+      "submitted",
+      "submitted",
+    ]);
+  });
+});

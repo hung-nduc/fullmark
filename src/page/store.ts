@@ -942,6 +942,7 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
         // inside a bundle a paper has no start screen: an attempt in progress goes on, its clock with it (G4, G24)
         if (bundle !== null && state.resume.value !== null) store.continueAttempt(page.id);
       }
+      hooks.restored();
     },
     continueAttempt(quizId) {
       const state = need(quizId);
