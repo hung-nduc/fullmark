@@ -15,14 +15,14 @@ As in step 9 ([archive/STEP9.md](archive/STEP9.md), Handoff): the planner writes
 | Slice | State | Commits |
 |---|---|---|
 | plan | **drafted (2026-11-24)** while step 9's last slice was being built, from the owner's direction: 1.5.0 is a refactor, bug fixes and the first three small features; the next three are 1.6.0. **G1 to G7 decided as recommended (2026-11-24)** | this file |
-| 10a | briefed (2026-11-24) from G1; **waiting on the owner's approval** and G8 (in the brief); Opus | |
+| 10a | briefed (2026-11-24) from G1; **approved (2026-11-24)** with G8 as recommended; being built by one Opus agent in its own worktree, from `main` | |
 | 10b to 10e | outlined; each briefed in turn | |
 
 ### Next
 
 1. **Step 9 is done:** 1.4.0 shipped and step 9 archived on 2026-11-24 ([archive/STEP9.md](archive/STEP9.md)). Carried into 10b from its last review: `quiz grade --help` says `--quiz` may be repeated (step 9, G42); the budget test holds the bundle runtime to 32 KB gzipped per language (step 9, G43); the finished course's overall card leaves no band under its title on a wide screen. Still with the owner: pushing `main` and the tags `v1.1.0` to `v1.4.0`. `docs/README.md`'s doubled sentence and step 9's modes were fixed while archiving step 9, so 10b's docs item is `docs/design/TODO.md` alone.
 2. **Waiting on the owner:** any bugs they have met using 1.x (they go into 10b).
-3. **Waiting on the owner:** approving 10a's brief and deciding G8 (in the brief). Then one Opus agent builds it in its own worktree from `main`.
+3. **10a is being built.** When its agent reports, the planner reviews it (the check, the goldens as G8 says, the sizes before and after) and brings the gaps to the owner. If the session ends first, the agent's worktree is under `.claude/worktrees/`; save its uncommitted work as a WIP commit and resume it.
 
 ## Goal
 
@@ -44,12 +44,12 @@ As in step 9 ([archive/STEP9.md](archive/STEP9.md), Handoff): the planner writes
 
 Step 9's rules hold ([archive/STEP9.md](archive/STEP9.md), "Rules for every slice", extending step 8's and earlier). In addition, for the refactor:
 
-- **A refactor changes no output.** Every golden stays byte-identical, every page included; no test is removed or loosened to make a move pass; a test that moves with its code says where it went.
+- **A refactor changes no output** (G8). The CLI's output, every golden that is not a page, and every page outside its inline scripts stay byte-identical; a page may change only in an inline script and its CSP hash, checked with those set aside; each runtime's gzipped size may grow by at most 256 bytes. No test is removed or loosened to make a move pass; a test that moves with its code says where it went.
 - **One move per commit**, each passing the typecheck and its unit tests, so a review can follow it and a revert takes one move back.
 
 ## Gaps
 
-G1 to G7 are decided ([STEP10-GAPS.md](STEP10-GAPS.md)), all as recommended; G4 to G6 are written into COMMANDS.md (`quiz bundle grade`, `quiz guide`, `quiz library list`) and the library-query proposal says it is adopted. G8 is in 10a's brief. New gaps are added here from G9.
+G1 to G7 are decided ([STEP10-GAPS.md](STEP10-GAPS.md)), all as recommended; G4 to G6 are written into COMMANDS.md (`quiz bundle grade`, `quiz guide`, `quiz library list`) and the library-query proposal says it is adopted. G8 (from 10a's brief) is decided too. New gaps are added here from G9.
 
 
 ## Slices (outline)
@@ -66,11 +66,11 @@ G1 to G7 are decided ([STEP10-GAPS.md](STEP10-GAPS.md)), all as recommended; G4 
 
 ## Slice 10a: the refactor
 
-**Briefed on 2026-11-24**, from G1 as decided ([STEP10-GAPS.md](STEP10-GAPS.md)) and G8 below once the owner decides it. Built on **Opus**, in its own worktree on a branch built on `main` (1.4.0). Not shipped on its own.
+**Briefed on 2026-11-24**, from G1 as decided ([STEP10-GAPS.md](STEP10-GAPS.md)) and G8. Built on **Opus**, in its own worktree on a branch built on `main` (1.4.0). Not shipped on its own.
 
-### Gap to decide before the slice starts
+### Gap decided before the slice
 
-- **G8. What "byte-identical" means for code that moves inside a runtime.** The page runtime, the bundle runtime and the three forms' scripts are minified bundles inlined into pages; moving code between modules changes their bytes (module order, minified names) even when nothing behaves differently, so a page golden cannot stay byte-identical through task 1 or 2. *Recommendation:* the CLI's output, every non-page golden, and every page outside its inline scripts stay byte-identical; a page may change only in an inline script and its CSP hash, checked as the step 9 reviews did (the scripts and hashes set aside); each runtime's gzipped size may grow by at most 256 bytes, and the report gives each before and after.
+G8 (what "byte-identical" means for code that moves inside a runtime) was decided by the owner on 2026-11-24, as recommended; it is in [STEP10-GAPS.md](STEP10-GAPS.md) and in this step's Rules.
 
 ### Read first
 

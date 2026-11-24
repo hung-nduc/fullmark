@@ -29,3 +29,7 @@ Each gap as it was put to the owner, with the decision under it. The plan is [ST
 **G7. `quiz bundle grade` with a paper missing.** Under `free` and `level` the learner may send the files of some papers only. **Recommendation:** a paper with no results among the files counts as not taken (0 of its points) in the overall line, and stderr names it, so the overall is always over the whole course; `--json` lists it with `"taken": false`. Written into COMMANDS.md, `quiz bundle grade`. (10c)
 
 **Decided by the owner on 2026-11-24, as recommended.**
+
+**G8. What "byte-identical" means for code that moves inside a runtime.** Moving code between modules changes a minified runtime's bytes even when nothing behaves differently. **Recommendation:** the CLI's output, every non-page golden, and every page outside its inline scripts stay byte-identical; a page may change only in an inline script and its CSP hash, checked with those set aside; each runtime's gzipped size may grow by at most 256 bytes, reported before and after. Written into this step's Rules. (10a)
+
+**Decided by the owner on 2026-11-24, as recommended.**
