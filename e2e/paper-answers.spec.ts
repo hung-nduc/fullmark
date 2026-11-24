@@ -59,11 +59,10 @@ const LONG = `# Long table\n\n| ColA | ColB |\n| --- | --- |\n${Array.from({ len
 const FILES = { "quiz.md": QUIZ, "m/long.md": LONG };
 
 for (const size of ["A4", "Letter"] as const) {
-  test(`${size}: the materials page and the key each start a new page, in that order`, async ({
+  // Chromium only: page.pdf() exists only in Chromium
+  test(`${size}: the materials page and the key each start a new page, in that order`, { tag: "@chromium" }, async ({
     page,
-    browserName,
   }) => {
-    test.skip(browserName !== "chromium", "page.pdf() exists only in Chromium");
     const { url } = paperFrom(FILES, ["--answers", "key", "--answer-sheet", "--seed", "101"]);
     await page.goto(url);
     const pages = await pagesOf(await page.pdf({ format: size }));
@@ -88,8 +87,8 @@ for (const size of ["A4", "Letter"] as const) {
     for (let n = 1; n <= 70; n++) expect(all.split(`RW${two(n)}`).length - 1, `row ${n}`).toBe(1);
   });
 
-  test(`${size}: in a study sheet no question is cut from its answer block`, async ({ page, browserName }) => {
-    test.skip(browserName !== "chromium", "page.pdf() exists only in Chromium");
+  // Chromium only: page.pdf() exists only in Chromium
+  test(`${size}: in a study sheet no question is cut from its answer block`, { tag: "@chromium" }, async ({ page }) => {
     const { url } = paperFrom(FILES, ["--answers", "inline", "--materials", "none"]);
     await page.goto(url);
     const pages = await pagesOf(await page.pdf({ format: size }));

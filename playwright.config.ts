@@ -9,9 +9,13 @@ process.env.FULLMARK_CONFIG = resolve(import.meta.dirname, "e2e", "machine-confi
 // captured moved a line of text by a pixel from one run to the next
 const screens = process.env.FULLMARK_SCREENS ? { launchOptions: { args: ["--disable-partial-raster"] } } : {};
 
+// the screenshot specs are scheduled only on request (`FULLMARK_SCREENS=1 npx playwright test e2e/screens-9d.spec.ts`), so a
+// check does not schedule them only to skip them (step 10, G2); each also skips itself when run without the variable
+const screenSpecs = process.env.FULLMARK_SCREENS ? [] : ["**/screens-*.spec.ts"];
+
 /**
  * Browser tests (TECHNICAL_DESIGN.md, section 11): Chromium and Firefox. Firefox isolates `file://` storage per file
- * (foundation 2), which is what resume has to work with; a test that cannot run in one of them says why in a `test.skip`.
+ * (foundation 2), which is what resume has to work with; a test that cannot run in one of them carries the tag of the one that can (`@chromium`, `@firefox`).
  */
 export default defineConfig({
   testDir: "e2e",
@@ -34,13 +38,17 @@ export default defineConfig({
     },
     {
       name: "chromium",
-      testIgnore: "**/budget.spec.ts",
+      testIgnore: ["**/budget.spec.ts", ...screenSpecs],
+      // a test that only Firefox can run says `{ tag: "@firefox" }`, one that only Chromium can, `{ tag: "@chromium" }`: the
+      // other project does not schedule it (step 10, G2)
+      grepInvert: /@firefox/,
       use: { browserName: "chromium", ...screens },
     },
     // axe is slow in Firefox under parallel load: it gets 60 s a test; no retries
     {
       name: "firefox",
-      testIgnore: "**/budget.spec.ts",
+      testIgnore: ["**/budget.spec.ts", ...screenSpecs],
+      grepInvert: /@chromium/,
       timeout: 60_000,
       use: { browserName: "firefox" },
     },

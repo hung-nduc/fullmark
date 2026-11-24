@@ -61,11 +61,10 @@ const MATCHING = [15, 27];
 const PART_OF: Record<string, number> = { ALPHA: 1, BRAVO: 11, CHARLIE: 23 };
 
 for (const size of ["A4", "Letter"] as const) {
-  test(`${size}: no question is split from its number, prompt and options by a page break`, async ({
-    page,
-    browserName,
-  }) => {
-    test.skip(browserName !== "chromium", "page.pdf() exists only in Chromium");
+  // Chromium only: page.pdf() exists only in Chromium
+  test(`${size}: no question is split from its number, prompt and options by a page break`, {
+    tag: "@chromium",
+  }, async ({ page }) => {
     const { url } = paperOf("breaks.md");
     await page.goto(url);
     const pdf = await textOf(await page.pdf({ format: size }));
@@ -113,8 +112,10 @@ for (const size of ["A4", "Letter"] as const) {
   });
 }
 
-test("the footer carries the paper code and the page count of a Vietnamese paper", async ({ page, browserName }) => {
-  test.skip(browserName !== "chromium", "page.pdf() exists only in Chromium");
+// Chromium only: page.pdf() exists only in Chromium
+test("the footer carries the paper code and the page count of a Vietnamese paper", { tag: "@chromium" }, async ({
+  page,
+}) => {
   const { url } = paperOf("exam.md", ["--seed", "101", "--ui-lang", "vi"]);
   await page.goto(url);
   const pdf = await textOf(await page.pdf({ format: "A4" }));

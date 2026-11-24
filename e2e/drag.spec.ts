@@ -106,8 +106,8 @@ test("an item can go to the top, and the page has no violations mid-drag", async
   expect(await stored(page, "o1")).toEqual({ order: moveItem(start, 2, 0) });
 });
 
-test("a finger drags too (a touch screen, Chromium)", async ({ browser, browserName }) => {
-  test.skip(browserName !== "chromium", "Playwright can drive touch moves only through the Chromium protocol");
+// Chromium only: Playwright can drive touch moves only through the Chromium protocol
+test("a finger drags too (a touch screen, Chromium)", { tag: "@chromium" }, async ({ browser }) => {
   const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: PHONE });
   const page = await context.newPage();
   const q = await begin(page);
@@ -197,8 +197,10 @@ test("the buttons are 32 px high with a mouse, and say Up and Down", async ({ pa
   await noViolations(page);
 });
 
-test("on a touch screen the buttons are 44 px, and only the handle drags", async ({ browser, browserName }) => {
-  test.skip(browserName !== "chromium", "Playwright can drive touch moves only through the Chromium protocol");
+// Chromium only: Playwright can drive touch moves only through the Chromium protocol
+test("on a touch screen the buttons are 44 px, and only the handle drags", { tag: "@chromium" }, async ({
+  browser,
+}) => {
   const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: PHONE });
   const page = await context.newPage();
   const q = await begin(page);
