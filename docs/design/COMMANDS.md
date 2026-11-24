@@ -417,8 +417,8 @@ Exit: `0` written, `2` usage error, timeout, form cancelled, `--tui` without a t
 **changed**: `grades-v2` with rubric modes and a grader, and `--web`.
 
 ```text
-quiz grade RESULTS... --quiz FILE [-o OUT] [--grades GRADES] [--json] [--plain]
-quiz grade RESULTS --quiz FILE --web [--grades GRADES] [--name NAME] [--open]
+quiz grade RESULTS... --quiz FILE... [-o OUT] [--grades GRADES] [--json] [--plain]
+quiz grade RESULTS --quiz FILE... --web [--grades GRADES] [--name NAME] [--open]
                    [--timeout SECONDS] [--port N] [--json]
 ```
 
@@ -460,7 +460,7 @@ Re-grades an attempt with the shared grader and writes a report: score, per-sect
 | Argument or option | Meaning |
 |---|---|
 | `RESULTS...` | Results files. Several: see [Several files](#several-files). Each gets a report and, with `--json`, a grades template. `--grades`, `--web` and `--name` take one results file |
-| `--quiz FILE` | Required. The quiz source, for the answer key and rubrics. Must match the results' `quizHash` (exit 1 otherwise) |
+| `--quiz FILE...` | Required, once per quiz (several: see [Several files](#several-files)). The quiz source, for the answer key and rubrics. Must match the results' `quizHash` (exit 1 otherwise) |
 | `-o`, `--output OUT` | Default: `RESULTS` with `-report.md` (or `-report.json`). With several files, a folder |
 | `--grades GRADES` | Validate a filled-in grades file, compute totals and bands from its components, and fold it into the report. Questions left entirely empty stay pending. Only an explicit `--grades` is read: unlike `replay`, `grade` never picks up `<RESULTS>-grades.json` by itself, since that is also the name of the empty template |
 | `--json` | Write `*-report.json` instead of Markdown, plus a `*-grades.json` template holding each rubric's structure with empty cells. An existing `*-grades.json` is never overwritten: the template is skipped with a warning that says to delete the file for a fresh one |

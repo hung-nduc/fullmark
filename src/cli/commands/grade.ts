@@ -11,7 +11,7 @@ export function register(program: Command, run: Run): void {
     .argument("<results...>", "results files (globs are expanded)")
     .requiredOption(
       "--quiz <file>",
-      "the quiz the attempts were taken on: it holds the answer key and the rubrics",
+      "the quiz the attempts were taken on, given once per quiz: it holds the answer key and the rubrics",
       (value: string, previous: string[] | undefined) => [...(previous ?? []), value],
     )
     .option("-o, --output <out>", "the report file; with several results files, a folder")

@@ -7,8 +7,8 @@ Arguments:
   results              results files (globs are expanded)
 
 Options:
-  --quiz <file>        the quiz the attempts were taken on: it holds the answer
-                       key and the rubrics
+  --quiz <file>        the quiz the attempts were taken on, given once per quiz:
+                       it holds the answer key and the rubrics
   -o, --output <out>   the report file; with several results files, a folder
   --grades <file>      fold a filled-in grades file into the report (one results
                        file only)
