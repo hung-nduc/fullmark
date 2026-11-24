@@ -19,13 +19,14 @@ As in step 9 ([archive/STEP9.md](archive/STEP9.md), Handoff): the planner writes
 | 10c | built by one Sonnet agent and **reviewed (2026-11-24)**: `npm run check` passes (after `/tmp` was cleared of old test folders); brought into `main` (2026-11-24); G10 to G12 decided as recommended | `bd826378`, `c42d671e` (rebased from `f9646434`, `b7f90c84`) and the review |
 | 10d | built by one Sonnet agent and **reviewed (2026-11-24)**: `npm run check` passes; no new gap; brought into `main` (2026-11-24) | `be5e8ca5`, `9744e020`, `b54d6deb` (rebased from `dc6ca11f` … `a7de6ec2`) and the review |
 | 10b | built by one Sonnet agent and **reviewed (2026-11-24)**: `npm run check` passes in 7 min 34 s, nothing skipped, nothing left in `/tmp`; G13 to G15 decided as recommended; brought into `main` (2026-11-24) | `42e6395d` to `dd363560` (11 commits, rebased from `508a3ca5` … `ec71e595`) and the review |
-| 10e | briefed (2026-11-24) and built by one Sonnet agent; **reviewed (2026-11-24)**: `npm run check` passes in 7 min 38 s; **G16 to G18 and G20 for the owner** (G19 needs none) | `9d91b7de` to `7a596e52` (9 commits) and the review |
+| 10e | briefed (2026-11-24) and built by one Sonnet agent; **reviewed (2026-11-24)**: `npm run check` passes in 7 min 38 s; G16 to G18 and G20 decided as recommended (G19 needed none); brought into `main` (2026-11-24) | `240095e2` to `e4d91156` (9 commits, rebased from `9d91b7de` … `7a596e52`) and the review |
+| 10f | briefed (2026-11-24) from G16, G18, G20 and **started** on the owner's word, one Sonnet agent in its own worktree | |
 
 ### Next
 
 1. **Step 9 is done:** 1.4.0 shipped and step 9 archived on 2026-11-24 ([archive/STEP9.md](archive/STEP9.md)). Carried into 10b from its last review: `quiz grade --help` says `--quiz` may be repeated (step 9, G42); the budget test holds the bundle runtime to 32 KB gzipped per language (step 9, G43); the finished course's overall card leaves no band under its title on a wide screen. Still with the owner: pushing `main` and the tags `v1.1.0` to `v1.4.0`. `docs/README.md`'s doubled sentence and step 9's modes were fixed while archiving step 9, so 10b's docs item is `docs/design/TODO.md` alone.
 2. **Waiting on the owner:** any bugs they have met using 1.x (they go into 10b).
-3. **Waiting on the owner:** G16 to G18 and G20 (from 10e's review, under Gaps). Their fixes are small and go into a short slice 10f on 10e's branch; then 10e and 10f into `main` and 1.5.0 shipped on the owner's yes (10e's section, "After the review"), and step 10 archived.
+3. **Next:** 10f is being built; review it when its agent reports; then 10f into `main`, 1.5.0 shipped on the owner's yes (10e's section, "After the review"), and step 10 archived.
 
 ## Goal
 
@@ -56,17 +57,8 @@ G1 to G7 are decided ([STEP10-GAPS.md](STEP10-GAPS.md)), all as recommended; G4 
 
 G9 (from 10a's review) is decided as recommended and written into the Rules. 
 G10 to G12 (from 10c's review) are decided as recommended; G10 is written into COMMANDS.md, G12 into TECHNICAL_DESIGN.md and 10b's tasks. 
-G13 to G15 (from 10b's review) are decided as recommended and written into TECHNICAL_DESIGN.md ("The exam sitting", "Bundles, as built in 1.4", "Bundle home"); they are 10e's first tasks. New gaps are added here from G16.
-
-**G16. The header of a filtered `quiz library list`** (10e). COMMANDS.md does not say what the line above the table counts when terms are given; 10e kept the whole library's counts ("3 quizzes · 7 attempts · lib") and adds "no quiz matches" under it when nothing does. **Recommendation:** "1 of 3 quizzes · 7 attempts · lib", the attempts of the quizzes shown; with no terms the line is as today. Pages and `--json` unchanged.
-
-**G17. What Tab completes for a `library list` term** (10e). "What Tab completes" says nothing of terms; 10e completes a word to the field names with their colon (`tag:`, and `-tag:` after a dash) and `--sort` to the fields it can sort by, each with its description, and no values. In bash `:` breaks a word, so completing after `tag:` there is awkward. **Recommendation:** adopt what 10e built and write it into the table, values left to the user; no change to the shells' scripts.
-
-**G18. A paper whose only attempt in the sitting is one part** (10e). The home row shows "Part 2 · 0%" alone and the ring is the done disc, though the paper has no whole result and the course is not finished (G12). **Recommendation:** the row shows "Not started" over "Part 2 · 0%", and the ring is not the done disc until a whole submit exists.
-
-G19 (10e: a Retry missed shows nothing on the home row) needs no decision: the design already says a Retry missed never changes the card, and 10e does that.
-
-**G20. COMMANDS.md's `--names` example names a command that does not exist** (10e). `quiz library list`'s text shows `quiz library shelf add dtech-class $(quiz library list tag:laplace --names)`, but `library shelf` is the shelves proposal, not built, and no library command takes several names. **Recommendation:** the example becomes a loop, `for q in $(quiz library list tag:laplace --names); do quiz library share "$q"; done`, and the text says `--names` is for scripts.
+G13 to G15 (from 10b's review) are decided as recommended and written into TECHNICAL_DESIGN.md ("The exam sitting", "Bundles, as built in 1.4", "Bundle home"); they are 10e's first tasks. 
+G16 to G18 and G20 (from 10e's review) are decided as recommended and written into COMMANDS.md and TECHNICAL_DESIGN.md; G17 was built in 10e, the others are 10f. G19 needed no decision. New gaps are added here from G21.
 
 ## Slices (outline)
 
@@ -76,6 +68,7 @@ G19 (10e: a Retry missed shows nothing on the home row) needs no decision: the d
 | **10b** | The bug sweep (G3) and the check's time (G2) | Sonnet | 10a reviewed, G2, G3, the owner's bugs |
 | **10c** | `quiz bundle grade` (G4), with goldens | Sonnet | 10a reviewed, G4 |
 | **10d** | The styled `quiz guide` and `agent-guide` (G5) | Sonnet | 10a reviewed, G5 |
+| **10f** | G16, G18, G20: the filtered header, a part-only paper's row, the `--names` example | Sonnet | 10e reviewed, the gaps decided |
 | **10e** | Filters on `quiz library list` (G6); then the guide, the skill and `1.5.0`; ship | Sonnet | 10b to 10d reviewed, G6 |
 
 10c and 10d touch different files and are built side by side once 10a is in `main`; 10b follows them, since its review may touch any file.
@@ -333,6 +326,33 @@ Built by one Sonnet agent in its own worktree (branch `worktree-agent-ac6256ca5d
 **Done differently** (accepted): the refusal goldens of `bundle build` are in-process (`test/golden-fn/`), since the CLI goldens always run the repository's `dist/`; `skill.test.ts` reads `-taken:never` and the value after `--sort` as words, not flags, nothing removed; `--names` with `--json` exits 2; `tag`, `type`, `shelf` and `weak` match a whole value, case and diacritics aside, `name` and `title` a substring (as COMMANDS.md says); the missing-runtime line is an `<h1>` (axe wants one); the paper list (inside a paper) shows the whole result only.
 
 **Verdict:** 10e does what its brief asks and passes the check. Four gaps for the owner, G16 to G18 and G20.
+
+## Slice 10f: G16, G18 and G20
+
+**Briefed on 2026-11-24**, from G16, G18 and G20 as decided ([STEP10-GAPS.md](STEP10-GAPS.md)) and written into COMMANDS.md and TECHNICAL_DESIGN.md. Built on **Sonnet**, in its own worktree on a branch built on `main` (10e is in it). Small; it ships in 1.5.0.
+
+### Read first
+
+- This plan: Rules (G8, G9), 10e's section and review. CLAUDE.md.
+- **The design, which wins:** COMMANDS.md, `quiz library list` (the first line with terms; `--names` for scripts); TECHNICAL_DESIGN.md, "Bundle home" (a paper's row: the part-only case).
+- Code: `src/cli/library-list.ts`, `src/page/bundle/info.ts`, `src/page/bundle/Home.tsx` and the ring it draws, the `test/golden/library/list-*` goldens, `test/bundle/sitting.test.ts`, the home-row tests 10e added (unit and `e2e/bundle.spec.ts`), `e2e/screens-10e.spec.ts`.
+
+### Tasks
+
+1. **G16.** With terms, `quiz library list`'s first line is `N of M quizzes · A attempts · <where>`: N the quizzes shown, M the library's, A the attempts of the quizzes shown (`1 of 3 quizzes · 7 attempts · lib`; `0 of 3 quizzes · 0 attempts · lib` then `no quiz matches`). Without terms it is as before, byte for byte. `--json` and `--names` unchanged. The filtered goldens change by that line; each listed.
+2. **G18.** A paper whose only attempt in the current sitting is one part: its home row reads "Not started" (the existing string, both languages) over the part's score, and its ring is not the done disc (it is drawn as for a paper not started) until a whole submit exists; the row's accessible name says both. A paper with a whole result and a newer part is unchanged (10e). Tests: the unit case 10e has for "part only" changes to this, failing first; the Playwright row check covers it in both browsers.
+3. **G20.** Nothing in the code or the guides names `quiz library shelf`; if `--help` or a guide shows a `--names` example, it is the loop COMMANDS.md now gives. (10e's skill already dropped it; check, change only what still differs.)
+4. **Screenshots:** `e2e/screens-10e.spec.ts` gains the part-only row (wide and phone, light and dark), written to `docs/screens/10e/` as `*-home-row-part-only.png`.
+
+### Done when
+
+- `npm run build`, then `npm run check` as one command, nothing else running, passes; counts, times and budgets reported.
+- Every changed golden listed and explained: the filtered `library/list-*` outputs by their first line; pages, if the row's code changes them, compared with `main` with scripts and hashes set aside (G8, G9).
+- A commit per task, explicit paths; the model's `Co-Authored-By` line; no push, no tag, no install.
+
+### Report
+
+What was done per task; the commits; counts, times and budgets; the goldens; the screenshots' paths; anything done differently; any new gap from G21 with a recommendation.
 
 ## After 1.5: 1.6.0 (the owner's order)
 
