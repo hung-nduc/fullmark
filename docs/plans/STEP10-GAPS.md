@@ -25,3 +25,7 @@ Each gap as it was put to the owner, with the decision under it. The plan is [ST
 **G6. The filters.** **Recommendation:** the proposal's grammar and fields as written, `--sort` and `--names` included, moved into COMMANDS.md under `quiz library list`; the proposal says "adopted for 1.5". (10e)
 
 **Decided by the owner on 2026-11-24, as recommended.**
+
+**G7. `quiz bundle grade` with a paper missing.** Under `free` and `level` the learner may send the files of some papers only. **Recommendation:** a paper with no results among the files counts as not taken (0 of its points) in the overall line, and stderr names it, so the overall is always over the whole course; `--json` lists it with `"taken": false`. Written into COMMANDS.md, `quiz bundle grade`. (10c)
+
+**Decided by the owner on 2026-11-24, as recommended.**
