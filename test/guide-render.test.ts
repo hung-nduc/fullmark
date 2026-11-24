@@ -60,6 +60,39 @@ describe("the guide's terminal renderer", () => {
     expect(text).toContain("[image: a chart]");
   });
 
+  it("keeps a heading's colour on after an inline code span in it (10d's review)", async () => {
+    const text = await renderGuide("### A `code` span, then more\n", { width: 80, color: true });
+    // the foreground colour of each visible character, as a terminal would draw the line
+    let fg = "default";
+    const drawn: { ch: string; fg: string }[] = [];
+    const line = text.split("\n")[0] as string;
+    for (const part of line.split(/(\u001b\[[0-9;]*m)/)) {
+      const code = /^\u001b\[(\d+)m$/.exec(part)?.[1];
+      if (code === undefined) for (const ch of part) drawn.push({ ch, fg });
+      else if (code === "39") fg = "default";
+      else if (/^3[0-7]$/.test(code)) fg = code;
+    }
+    const at = drawn.map((d) => d.ch).join("");
+    const span = at.indexOf("code");
+    expect(drawn.slice(span, span + 4).every((d) => d.fg === "36")).toBe(true);
+    // the heading is yellow (33) before the span and after it, to the end of the line
+    expect(drawn.slice(0, span).every((d) => d.fg === "33")).toBe(true);
+    expect(drawn.slice(span + 4).every((d) => d.fg === "33")).toBe(true);
+  });
+
+  it("draws no trailing bar on a wrapped row whose last cell is empty (10d's review)", async () => {
+    const md = [
+      "| Name | Note | Extra |",
+      "| --- | --- | --- |",
+      "| a | words that are long enough to wrap in a narrow cell, twice over | |",
+      "",
+    ].join("\n");
+    for (const color of [false, true]) {
+      const text = strip(await renderGuide(md, { width: 40, color }));
+      for (const line of text.split("\n")) expect(line, JSON.stringify(line)).not.toMatch(/│\s*$/);
+    }
+  });
+
   it("highlights a fence in a language the pages highlight, and leaves another as it is", async () => {
     const text = await renderGuide(fixture, { width: 80, color: true });
     expect(text).toContain("\u001b[35mdef\u001b[39m");

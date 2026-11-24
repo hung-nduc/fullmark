@@ -65,3 +65,11 @@ and a second line.
 Vietnamese stays whole: Ước lượng và đánh giá, chữ ký.
 
 <div>raw html block</div>
+
+\e[33m\e[1mA\e[22m \e[1mheading\e[22m \e[1mwith\e[22m \e[1m\e[36mcode\e[39m\e[33m\e[22m \e[1min\e[22m \e[1mit,\e[22m \e[1mand\e[22m \e[1mmore\e[22m \e[1mwords\e[22m \e[1mafter\e[22m\e[39m
+
+\e[1mName\e[22m\e[2m │ \e[0m\e[1mNote\e[22m                                         \e[2m │ \e[0m\e[1mExtra\e[22m
+\e[2m─────┼───────────────────────────────────────────────┼──────\e[0m
+\e[36ma\e[39m   \e[2m │ \e[0mA note long enough that its cell wraps when
+    \e[2m │ \e[0mthe table is drawn to a narrow width, over
+    \e[2m │ \e[0mseveral lines

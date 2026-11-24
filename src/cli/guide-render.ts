@@ -301,9 +301,13 @@ class Renderer {
     return lines;
   }
 
-  /** A whole line in a colour: the codes sit outside, so a style inside a line cannot cut it short. */
+  /**
+   * A whole line in a colour: the codes sit outside, and a style inside the line that ends its own colour (a span of code,
+   * a link: both close with `39`, the default) puts the line's colour back for what follows.
+   */
   private tint(colour: string, line: string): string {
-    return this.opts.color ? `${ESC}${colour}m${line}${ESC}39m` : line;
+    if (!this.opts.color) return line;
+    return `${ESC}${colour}m${line.replaceAll(`${ESC}39m`, `${ESC}39m${ESC}${colour}m`)}${ESC}39m`;
   }
 
   private list(open: Token, width: number): string[] {
@@ -415,16 +419,15 @@ class Renderer {
       const height = Math.max(1, ...wrapped.map((w) => w.length));
       const lines: string[] = [];
       for (let r = 0; r < height; r++) {
-        lines.push(
-          wrapped
-            .map((w, i) => {
-              const text = w[r] ?? "";
-              const padTo = (widths?.[i] ?? 0) - visibleWidth(stripCodes(text));
-              return i === cols - 1 ? text : text + " ".repeat(Math.max(0, padTo));
-            })
-            .join(sep)
-            .trimEnd(),
-        );
+        const cellsOf = wrapped.map((w, i) => {
+          const text = w[r] ?? "";
+          const padTo = (widths?.[i] ?? 0) - visibleWidth(stripCodes(text));
+          return i === cols - 1 ? text : text + " ".repeat(Math.max(0, padTo));
+        });
+        // the cells after the last one with text on this line are left off, so no bar trails an empty cell
+        let end = cellsOf.length;
+        while (end > 1 && (wrapped[end - 1]?.[r] ?? "") === "") end -= 1;
+        lines.push(cellsOf.slice(0, end).join(sep).trimEnd());
       }
       return lines;
     };

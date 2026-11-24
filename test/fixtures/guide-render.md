@@ -58,3 +58,9 @@ plain text, as it is
 Vietnamese stays whole: Ước lượng và đánh giá, chữ ký.
 
 <div>raw html block</div>
+
+### A heading with `code` in it, and more words after
+
+| Name | Note | Extra |
+| --- | --- | --- |
+| `a` | A note long enough that its cell wraps when the table is drawn to a narrow width, over several lines | |
