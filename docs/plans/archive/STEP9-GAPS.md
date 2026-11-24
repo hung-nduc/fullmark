@@ -59,7 +59,7 @@ The proposal's `quiz` mode is renamed `free`, since "quiz" is ambiguous in a fil
 
 **Decided by the owner on 2026-11-23, as recommended.**
 
-**G8. How the learner moves between papers.** The page already has a docked top bar and the right-hand sidebar (the map, the materials). Three ways, and the recommended mix, are drawn as the Bundle boards on the Design canvas (row "Bundle: moving between papers"; [docs/mockup/README.md](../mockup/README.md)), each in the three modes, wide and on a phone:
+**G8. How the learner moves between papers.** The page already has a docked top bar and the right-hand sidebar (the map, the materials). Three ways, and the recommended mix, are drawn as the Bundle boards on the Design canvas (row "Bundle: moving between papers"; [docs/mockup/README.md](../../mockup/README.md)), each in the three modes, wide and on a phone:
 - **A**, a course list: the page opens on a list of the papers, and a **Course** button in the top bar goes back to it.
 - **B**, a paper switcher in the top bar: a pop-up naming the papers, with each one's state.
 - **C**, the proposal's permanent left bar.

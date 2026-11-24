@@ -1,12 +1,16 @@
 # Step 9: several quizzes in one file (1.4)
 
+> **Archived (2026-11-24).** Step 9 is closed. Its Goal holds: `examples/course/` builds and plays to the end in both browsers in each mode (`free`, `level`, `exam`); each exported file, the exam's sitting file included, grades with `quiz grade` to the score the page showed; `quiz bundle check` refuses each `bundle.*` case with its rule; a single-quiz page is byte-identical to 1.3.0's apart from the runtime, its hash and the version (and about 12 KB smaller). **Shipped as `1.4.0` (2026-11-24):** `main` fast-forwarded to `3690a900`, tag `v1.4.0` (annotated), packed after a fresh `npm run build` to `~/fullmark-dist/fullmark-1.4.0.tgz` (1.03 MB, 147 files) and installed with `npm install -g --prefix ~/.local`. Smoke test: `quiz --version` gives `fullmark 1.4.0`; `quiz bundle check examples/course/exam.yaml --strict` is clean and `quiz bundle build` writes the page; `examples/rapid` builds; `quiz guide` has "11. Bundles"; `quiz rules` lists the nine `bundle.*` rules. Decided gaps: [STEP9-GAPS.md](STEP9-GAPS.md), G1 to G43.
+>
+> **After step 9:** step 10 (1.5), the refactor, the bug sweep and three small features, in [../STEP10.md](../STEP10.md). The owner pushes `main` and the tags `v1.1.0` to `v1.4.0` to GitHub.
+
 ## Handoff (2026-11-24): start here
 
 A new session picks up from this section alone; it needs no earlier chat.
 
 ### How the work runs
 
-As in step 8 ([archive/STEP8.md](archive/STEP8.md), Handoff): the planner writes a slice's full brief here, commits it, and hands it to **one implementing agent** once the owner approves it. Which model builds each slice is G16. The agent implements and commits (never pushes) and reports. The planner reviews and brings every gap to the owner with a recommendation; the owner decides, and the decisions go into `docs/design/` as plain statements. Commit after every round. Gaps are numbered from **G1**; decided ones move to `STEP9-GAPS.md`.
+As in step 8 ([archive/STEP8.md](STEP8.md), Handoff): the planner writes a slice's full brief here, commits it, and hands it to **one implementing agent** once the owner approves it. Which model builds each slice is G16. The agent implements and commits (never pushes) and reports. The planner reviews and brings every gap to the owner with a recommendation; the owner decides, and the decisions go into `docs/design/` as plain statements. Commit after every round. Gaps are numbered from **G1**; decided ones move to `STEP9-GAPS.md`.
 
 **Where the work is:** the Linux server, `/home/ibmelab/fullmark`, cloned from the bundle file of 2026-11-23 (`origin` is that file; there is no GitHub remote and no credentials). Work happens on a branch built on `main` and is fast-forwarded into `main` after the review. `npm run check` runs here in about 7 minutes with Chromium and Firefox both installed. 1.3.0 is installed from `~/fullmark-dist/` into `~/.local`.
 
@@ -34,7 +38,7 @@ As in step 8 ([archive/STEP8.md](archive/STEP8.md), Handoff): the planner writes
 - **`mode: level`**: papers in turn, the next one unlocking on a submit or on a score.
 - **`mode: exam`**: a sitting. **One clock** for all the papers, moving freely between them, **one Submit** that ends the sitting, an **overall score**, and **one file** to send back.
 
-The design: [proposals/multi-quiz-bundle.md](../design/proposals/multi-quiz-bundle.md), as decided below; the seams are in TECHNICAL_DESIGN.md, section 7, "Seams for later features".
+The design: [proposals/multi-quiz-bundle.md](../../design/proposals/multi-quiz-bundle.md), as decided below; the seams are in TECHNICAL_DESIGN.md, section 7, "Seams for later features".
 
 **Not in 1.4:**
 - the commands `bundle serve`, `grade`, `inspect`, `replay` and `stats`;
@@ -52,7 +56,7 @@ The design: [proposals/multi-quiz-bundle.md](../design/proposals/multi-quiz-bund
 
 ## Rules for every slice
 
-Step 8's rules hold ([archive/STEP8.md](archive/STEP8.md), "Rules for every slice", extending step 7's and earlier). In particular:
+Step 8's rules hold ([archive/STEP8.md](STEP8.md), "Rules for every slice", extending step 7's and earlier). In particular:
 
 - **`build/` and `serve/` stay bundle-agnostic** (TECHNICAL_DESIGN.md, section 7). They take a list of quizzes. Only `cli/`, `page/bundle/` and the sitting reader in `quiz grade` import `core/bundle/`.
 - **A command loads only what it uses.** `bundle check` never loads the page builder, and `grade` on a plain results file loads nothing new; `test/cli-graph.test.ts` grows to say so.
@@ -61,7 +65,7 @@ Step 8's rules hold ([archive/STEP8.md](archive/STEP8.md), "Rules for every slic
 
 ## Gaps
 
-G1 to G21 are decided ([STEP9-GAPS.md](STEP9-GAPS.md)), all as recommended, and written into the design: QUIZ_SYNTAX.md (section 11, `BUNDLE.yaml`; section 8a, the `bundle.*` rules), COMMANDS.md (`quiz bundle build`, `quiz bundle check`; `quiz grade` reading a sitting file; `replay` and the library refusing it), TECHNICAL_DESIGN.md (section 4, a bundle's files and the sitting file; section 7, seams 4 and 5, bundles as built and the bundle budget; section 8, the rows "Bundle home" to "Bundle materials"), USER_DESIGN.md and [proposals/multi-quiz-bundle.md](../design/proposals/multi-quiz-bundle.md). The boards are the Bundle rows on the Design canvas, copied in [docs/mockup/boards/](../mockup/README.md). Step 7's G4 (the styled guide output) stays open until that output is built. G35 and G36 are decided too.
+G1 to G21 are decided ([STEP9-GAPS.md](STEP9-GAPS.md)), all as recommended, and written into the design: QUIZ_SYNTAX.md (section 11, `BUNDLE.yaml`; section 8a, the `bundle.*` rules), COMMANDS.md (`quiz bundle build`, `quiz bundle check`; `quiz grade` reading a sitting file; `replay` and the library refusing it), TECHNICAL_DESIGN.md (section 4, a bundle's files and the sitting file; section 7, seams 4 and 5, bundles as built and the bundle budget; section 8, the rows "Bundle home" to "Bundle materials"), USER_DESIGN.md and [proposals/multi-quiz-bundle.md](../../design/proposals/multi-quiz-bundle.md). The boards are the Bundle rows on the Design canvas, copied in [docs/mockup/boards/](../../mockup/README.md). Step 7's G4 (the styled guide output) stays open until that output is built. G35 and G36 are decided too.
 
 G37 to G40 (from 9c's review) are decided as recommended and written into the design; G37 to G39 are 9d's first tasks. New gaps are added here from G44.
 
@@ -312,7 +316,7 @@ Built by one Opus agent in its own worktree (branch `worktree-agent-a679dc701c85
 
 - This plan: Goal ("Done when" is this slice's too), Rules, Gaps, and 9a's, 9b's and 9c's sections and reviews. [STEP9-GAPS.md](STEP9-GAPS.md) for why.
 - **The design, which wins:** TECHNICAL_DESIGN.md, section 4, "A bundle's files" (the sitting file); section 7, "Bundles, as built in 1.4" (the bundle runtime) and the budget table; section 8, "Bundle home" (the finished course, the overall card) and "The exam sitting" (Download results, Take the sitting again). COMMANDS.md: `quiz bundle build`, `quiz bundle check`, `quiz grade` ("A sitting file"), `quiz replay` and the library commands refusing a sitting file. QUIZ_SYNTAX.md, section 11.
-- How 1.3.0 was versioned and shipped: [archive/STEP8.md](archive/STEP8.md), slice 8a's task 6 and the Handoff's first item.
+- How 1.3.0 was versioned and shipped: [archive/STEP8.md](STEP8.md), slice 8a's task 6 and the Handoff's first item.
 - Code: `scripts/build-page.mjs` and `scripts/bundles.mjs` (the per-language runtimes, 9c), `src/cli/build.ts` (`runtimeReaders`, `readPageRuntimes`), `src/cli/bundle-build.ts`, `src/page/bundle/`, `src/page/main.tsx`, `src/page/App.tsx`, the page's export (`src/core/attempt/serialise.ts` and where the page downloads results), `src/cli/grade.ts`, `src/cli/replay.ts`, the library commands, `guide/GUIDE.md`, `skill/SKILL.md`, `e2e/bundle.spec.ts`, `e2e/budget.spec.ts`, the screenshot specs `e2e/screens-9b.spec.ts` and `e2e/screens-9c.spec.ts`.
 
 ### Tasks

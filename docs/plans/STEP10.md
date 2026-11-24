@@ -6,7 +6,7 @@ A new session picks up from this section alone; it needs no earlier chat.
 
 ### How the work runs
 
-As in step 9 ([STEP9.md](STEP9.md), Handoff): the planner writes a slice's full brief here, commits it, and hands it to **one implementing agent** once the owner approves it. The agent implements and commits (never pushes) and reports. The planner reviews and brings every gap to the owner with a recommendation; the owner decides, and the decisions go into `docs/design/` as plain statements. Commit after every round. Gaps are numbered from **G1**; decided ones move to `STEP10-GAPS.md`.
+As in step 9 ([archive/STEP9.md](archive/STEP9.md), Handoff): the planner writes a slice's full brief here, commits it, and hands it to **one implementing agent** once the owner approves it. The agent implements and commits (never pushes) and reports. The planner reviews and brings every gap to the owner with a recommendation; the owner decides, and the decisions go into `docs/design/` as plain statements. Commit after every round. Gaps are numbered from **G1**; decided ones move to `STEP10-GAPS.md`.
 
 **Where the work is:** the Linux server, `/home/ibmelab/fullmark`, as in step 9. Work happens on a branch built on `main` and is fast-forwarded into `main` after the review.
 
@@ -15,11 +15,11 @@ As in step 9 ([STEP9.md](STEP9.md), Handoff): the planner writes a slice's full 
 | Slice | State | Commits |
 |---|---|---|
 | plan | **drafted (2026-11-24)** while step 9's last slice was being built, from the owner's direction: 1.5.0 is a refactor, bug fixes and the first three small features; the next three are 1.6.0. **G1 to G7 decided as recommended (2026-11-24)** | this file |
-| 10a to 10e | outlined; each briefed in turn, after step 9 is closed and 1.4.0 shipped | |
+| 10a to 10e | outlined; each briefed in turn; **10a next** | |
 
 ### Next
 
-1. **Step 9 first.** This step starts once 9d is reviewed, 1.4.0 has shipped and step 9 is archived.
+1. **Step 9 is done:** 1.4.0 shipped and step 9 archived on 2026-11-24 ([archive/STEP9.md](archive/STEP9.md)). Carried into 10b from its last review: `quiz grade --help` says `--quiz` may be repeated (step 9, G42); the budget test holds the bundle runtime to 32 KB gzipped per language (step 9, G43); the finished course's overall card leaves no band under its title on a wide screen. Still with the owner: pushing `main` and the tags `v1.1.0` to `v1.4.0`. `docs/README.md`'s doubled sentence and step 9's modes were fixed while archiving step 9, so 10b's docs item is `docs/design/TODO.md` alone.
 2. **Waiting on the owner:** any bugs they have met using 1.x (they go into 10b).
 3. Then the planner briefs 10a.
 
@@ -41,7 +41,7 @@ As in step 9 ([STEP9.md](STEP9.md), Handoff): the planner writes a slice's full 
 
 ## Rules for every slice
 
-Step 9's rules hold ([STEP9.md](STEP9.md), "Rules for every slice", extending step 8's and earlier). In addition, for the refactor:
+Step 9's rules hold ([archive/STEP9.md](archive/STEP9.md), "Rules for every slice", extending step 8's and earlier). In addition, for the refactor:
 
 - **A refactor changes no output.** Every golden stays byte-identical, every page included; no test is removed or loosened to make a move pass; a test that moves with its code says where it went.
 - **One move per commit**, each passing the typecheck and its unit tests, so a review can follow it and a revert takes one move back.
