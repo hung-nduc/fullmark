@@ -1,0 +1,27 @@
+# Step 10: decided gaps
+
+Each gap as it was put to the owner, with the decision under it. The plan is [STEP10.md](STEP10.md).
+
+**G1. How far the refactor goes.** **Recommendation:** four moves, no new behaviour: the bundle state out of `src/page/store.ts` into `src/page/bundle/`; one shared kit for the three browser forms (`brief-form`, `review`, `grade-form`); `src/grade-form/Form.tsx` cut into one file per part of the form; `src/cli/main.ts` registering each command from that command's own file. (10a)
+
+**Decided by the owner on 2026-11-24, as recommended.**
+
+**G2. The check's time.** **Recommendation:** measure where the time goes first; tag browser-specific tests so Playwright does not schedule what it would skip; no test is removed; the target is the time at the end of step 9 or less. (10b)
+
+**Decided by the owner on 2026-11-24, as recommended.**
+
+**G3. What the bug sweep covers.** **Recommendation:** the docs that are wrong now (`docs/README.md`, `docs/design/TODO.md`); a code review of step 9's code at high effort, each finding brought to the owner; every bug the owner reports; CI on Linux once the owner pushes, not holding the release. (10b)
+
+**Decided by the owner on 2026-11-24, as recommended.**
+
+**G4. `quiz bundle grade`.** **Recommendation:** takes a sitting file, or the `results-v2` files of one `free` or `level` sitting; grades each paper as `quiz grade` does and adds one overall line ("Overall 45 of 64 points, 70%"), pending as `quiz grade` shows it; `--json` adds `overall`; files of different sittings or bundles exit `2`; no overall pass mark. Written into COMMANDS.md, `quiz bundle grade`. (10c)
+
+**Decided by the owner on 2026-11-24, as recommended.**
+
+**G5. The styled guide.** **Recommendation:** a small renderer of fullmark's own over the Markdown parser the CLI already loads, loaded only by `guide` and `agent-guide`; `$PAGER`, else `less -R`; byte for byte the Markdown when not a terminal, with `--plain` or `NO_COLOR`; the Vietnamese guide unchanged. Written into COMMANDS.md, `quiz guide`. (10d)
+
+**Decided by the owner on 2026-11-24, as recommended.**
+
+**G6. The filters.** **Recommendation:** the proposal's grammar and fields as written, `--sort` and `--names` included, moved into COMMANDS.md under `quiz library list`; the proposal says "adopted for 1.5". (10e)
+
+**Decided by the owner on 2026-11-24, as recommended.**

@@ -232,7 +232,19 @@ quiz bundle build BUNDLE.yaml [-o OUT] [--profile P] [--config TOML] [--strict]
 
 Checks the bundle as `quiz bundle check` does, then writes one self-contained HTML page holding every paper, in order, next to the file as `<id>.html` unless `-o` says otherwise. Nothing is written if the check finds errors. `--fonts quiz` means the papers' shared font; `--ui-lang` applies to every paper, after the papers are compared. The size check of `build` applies to the whole page, and over `warn-mb` its message names the three heaviest papers. `--json` prints one line, as `build`'s. `--watch`, `--print`, `--serve` and `--seed` are not for bundles: each exits `2` with a line saying so. Exit codes are `build`'s.
 
-A single-quiz page from `quiz build` is never a bundle and never changes because bundles exist. Taking, grading and replaying a bundle as a whole (`bundle serve`, `bundle grade`, `bundle replay`, `bundle stats`) and the library's sessions and registered bundles come later ([proposals/multi-quiz-bundle.md](proposals/multi-quiz-bundle.md)).
+A single-quiz page from `quiz build` is never a bundle and never changes because bundles exist. Serving and replaying a bundle as a whole (`bundle serve`, `bundle replay`, `bundle stats`) and the library's sessions and registered bundles come later ([proposals/multi-quiz-bundle.md](proposals/multi-quiz-bundle.md)).
+
+### quiz bundle grade
+
+**new in 1.5**: a sitting's overall score.
+
+```text
+quiz bundle grade BUNDLE.yaml RESULTS... [--json]
+```
+
+`RESULTS` is a sitting file (from an `exam` bundle), or the `results-v2` files of one `free` or `level` sitting: every file carries the same `bundle.hash` and `bundle.sitting`. The bundle file is checked first, as `quiz bundle check` does, and its papers are the `--quiz` files: each paper is graded on its own, as `quiz grade` grades it, then one overall line follows: `Overall 45 of 64 points, 70%`, points waiting for a grader shown as `quiz grade` shows them. There is no overall pass mark. With `--json`, the papers as `quiz grade --json` reports several files, and `"overall": {"earned", "possible", "pending", "percent"}` beside them.
+
+Exit `2` when the files belong to different sittings or to another bundle (the message names which), when a file is neither a sitting file nor a `results-v2` with a `bundle`, or when the bundle file does not pass its check. A paper of the bundle with no results in the files is graded as not taken (0 of its points) and named on stderr.
 
 ### quiz bundle check
 
@@ -410,7 +422,7 @@ quiz grade RESULTS --quiz FILE --web [--grades GRADES] [--name NAME] [--open]
                    [--timeout SECONDS] [--port N] [--json]
 ```
 
-**A sitting file** (`fullmark-sitting`, from an `exam` bundle; TECHNICAL_DESIGN.md, section 4, "`results-v2`") is accepted wherever several results files are: each paper inside is graded on its own, against the `--quiz` files given, matched by `quizHash`, and `--json` reports them as it reports several files. No overall line is printed (that is `bundle grade`'s, which comes later). `--web` takes one paper's results, never a sitting file.
+**A sitting file** (`fullmark-sitting`, from an `exam` bundle; TECHNICAL_DESIGN.md, section 4, "`results-v2`") is accepted wherever several results files are: each paper inside is graded on its own, against the `--quiz` files given, matched by `quizHash`, and `--json` reports them as it reports several files. No overall line is printed: that is `quiz bundle grade`'s. `--web` takes one paper's results, never a sitting file.
 
 Re-grades an attempt with the shared grader and writes a report: score, per-section and per-tag results, every wrong answer with its explanation, and the essays and code laid out for a grader (each question's text, the answer, word count, rubric with criterion ids and maximums, and the sample answer). The rubric modes and the grades format are in [TECHNICAL_DESIGN.md](TECHNICAL_DESIGN.md), section 6.
 
@@ -636,7 +648,7 @@ quiz agent-guide [--plain] [--no-pager]
 
 `guide` prints the authoring reference (the Markdown format), in English or, with `--lang vi`, Vietnamese. `agent-guide` prints the instructions for AI agents (`AGENTS.md`), in English only.
 
-**First form.** Both commands first ship printing the Markdown source as it is, in every case; the styled terminal rendering and the pager described below come later, and until then `--plain` and `--no-pager` are accepted and change nothing. The Vietnamese authoring guide comes after the English one is settled; until then `--lang vi` prints the English guide, says on stderr that the Vietnamese guide is not written yet, and exits `0`. The repository also ships the Claude Code skill `skill/SKILL.md`: the workflow and the judgment for making, taking and grading quizzes, which sends the agent to these two commands for the syntax and the rules.
+**First form, until 1.5.** Both commands first shipped printing the Markdown source as it is, in every case, with `--plain` and `--no-pager` accepted and changing nothing; the styled rendering and the pager below come in 1.5, rendered by fullmark's own small renderer over the Markdown parser the CLI already has, loaded only by these two commands. The Vietnamese authoring guide comes after the English one is settled; until then `--lang vi` prints the English guide, says on stderr that the Vietnamese guide is not written yet, and exits `0`. The repository also ships the Claude Code skill `skill/SKILL.md`: the workflow and the judgment for making, taking and grading quizzes, which sends the agent to these two commands for the syntax and the rules.
 
 In a terminal, the Markdown is rendered: headings, lists, tables, wrapping to the terminal width, and code blocks highlighted with the same highlighter the pages use. Output taller than the screen goes through `$PAGER`, or `less` if found. When stdout is not a terminal (piped, redirected, or run by an agent), or with `--plain` or `NO_COLOR`, the output is the Markdown source byte for byte, so `quiz agent-guide > AGENTS.md` writes the real file.
 
@@ -897,12 +909,12 @@ Exit: `0` registered or unchanged, `1` check errors, name taken (the output sugg
 **changed**: says whether a quiz is public, with the mark `public` in `NOTES` (a quiz with an entry on the shelf named `public`).
 
 ```text
-quiz library list [--plain] [--json]
+quiz library list [TERM...] [--sort FIELD] [--names] [--plain] [--json]
 ```
 
 Every quiz with its versions, attempts, last score, whether it is public, and a note when its original source still exists and has changed.
 
-With `--json`: `{"quizzes": [ROW, ...]}`, sorted by name with the fixed comparison (TECHNICAL_DESIGN.md, section 7, foundation 6). The row has every field below, always present, so a script or `jq` can filter on any of them. These names are fixed: filters on `list` may come later ([proposals/library-query.md](proposals/library-query.md)) and will be a function over these rows, so a field is never renamed and new ones are only added.
+With `--json`: `{"quizzes": [ROW, ...]}`, sorted by name with the fixed comparison (TECHNICAL_DESIGN.md, section 7, foundation 6). The row has every field below, always present, so a script or `jq` can filter on any of them. These names are fixed, and the filters below use them ([proposals/library-query.md](proposals/library-query.md)) and will be a function over these rows, so a field is never renamed and new ones are only added.
 
 | Field | Type | Value |
 |---|---|---|
@@ -919,6 +931,8 @@ With `--json`: `{"quizzes": [ROW, ...]}`, sorted by name with the fixed comparis
 | `changed` | boolean | the original source still exists and differs from the current version |
 | `ungraded` | boolean | an attempt has essays or code not yet graded |
 | `flagged` | number | `fix` and `drop` verdicts in the quiz's `review.json` still open on the current version (`review.fix` and `review.drop` findings); `0` without a review |
+
+**Filters (new in 1.5).** Each `TERM` is `field:value`, and every term must match (AND); `-` before a term negates it; a comma inside a value means any of them (`tag:laplace,z-transform`); numbers and dates take `<`, `<=`, `>`, `>=` after the colon, and dates are `YYYY-MM-DD` only, so the same query on the same library gives the same list. A bare word matches the name or title, ignoring case and Vietnamese diacritics. Nothing else: no parentheses, no OR across fields. The fields: `name` and `title` (substring); `tag` (any question tag); `type` (the quiz has a question of this type); `kind`, `lang`, `profile` (exact); `shelf` (an entry on this shelf); `questions`, `points`, `versions`, `attempts` (numbers); `score`, `best` (percent; a quiz never taken does not match); `weak` (a tag among the three weakest); `added`, `updated`, `taken` (dates; `taken:never`); `changed` and `ungraded` (`yes` or `no`). An unknown field or a malformed value exits `2` with the list of fields and the nearest match (`tags:`: did you mean `tag:`?). `--sort FIELD` sorts by one field (`-score` for descending) with the fixed comparison; the default is by name. `--names` prints one name per line and nothing else, for commands that take several names: `quiz library shelf add dtech-class $(quiz library list tag:laplace --names)`.
 
 **Output.**
 

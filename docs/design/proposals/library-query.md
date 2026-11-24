@@ -1,6 +1,6 @@
 # Proposal: finding quizzes in a library (filters on `library list`)
 
-**Status: the filters are a proposal, not in v1 scope. `library info` was moved into v1 (2026-10-27)**: it only reads what `inspect`, `list` and `stats` already compute, and its spec is in [COMMANDS.md](../COMMANDS.md). The filters need one seam in v1: the field names of `library list --json` (below).
+**Status: the filters on `library list` are adopted for 1.5 (step 10, G6) and specified in [COMMANDS.md](../COMMANDS.md), `quiz library list`; this file keeps the reasoning. `library info` was moved into v1 (2026-10-27).**
 
 ## The idea
 

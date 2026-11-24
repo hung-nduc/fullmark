@@ -14,13 +14,13 @@ As in step 9 ([STEP9.md](STEP9.md), Handoff): the planner writes a slice's full 
 
 | Slice | State | Commits |
 |---|---|---|
-| plan | **drafted (2026-11-24)** while step 9's last slice was being built, from the owner's direction: 1.5.0 is a refactor, bug fixes and the first three small features; the next three are 1.6.0. Gaps G1 to G6 wait for the owner | this file |
+| plan | **drafted (2026-11-24)** while step 9's last slice was being built, from the owner's direction: 1.5.0 is a refactor, bug fixes and the first three small features; the next three are 1.6.0. **G1 to G6 decided as recommended (2026-11-24)** | this file |
 | 10a to 10e | outlined; each briefed in turn, after step 9 is closed and 1.4.0 shipped | |
 
 ### Next
 
 1. **Step 9 first.** This step starts once 9d is reviewed, 1.4.0 has shipped and step 9 is archived.
-2. **Waiting on the owner:** G1 to G6 below, and any bugs they have met using 1.x (they go into 10b).
+2. **Waiting on the owner:** any bugs they have met using 1.x (they go into 10b).
 3. Then the planner briefs 10a.
 
 ## Goal
@@ -48,20 +48,7 @@ Step 9's rules hold ([STEP9.md](STEP9.md), "Rules for every slice", extending st
 
 ## Gaps
 
-- **G1. How far the refactor goes.** *Recommendation:* four moves, no new behaviour:
-  - the bundle state out of `src/page/store.ts` (1,254 lines) into `src/page/bundle/` (the sitting, unlocking, the record, the paper on show), beside the bundle runtime 9d builds;
-  - one shared kit for the three browser forms (`brief-form`, `review`, `grade-form`), which each keep their own `main.tsx`, `state.ts`, `keys.ts` and `logic.ts` for the same jobs (the dialog, saving, keys, the layout);
-  - `src/grade-form/Form.tsx` (1,665 lines) cut into one file per part of the form;
-  - `src/cli/main.ts` (1,079 lines) registering each command from that command's own file.
-- **G2. The check's time.** About 7.5 minutes, with 639 Playwright tests skipped by design (tests written for one browser and scheduled in both). *Recommendation:* measure where the time goes first; tag browser-specific tests so Playwright does not schedule what it would skip; no test is removed. The target is the time at the end of step 9 or less.
-- **G3. What the bug sweep covers.** *Recommendation:*
-  - the docs that are wrong now: `docs/README.md` says a sentence twice and names step 9's modes as `quiz` and `level`; `docs/design/TODO.md` still lists `content.names-control`, which is built;
-  - a code review of step 9's code at high effort (the largest new code), each finding brought to the owner;
-  - every bug the owner reports;
-  - CI on Linux (fish's completion, Playwright) once the owner pushes; it does not hold the release.
-- **G4. `quiz bundle grade`.** *Recommendation:* `quiz bundle grade BUNDLE.yaml RESULTS...` takes a sitting file, or the `results-v2` files of one `free` or `level` sitting (the same `bundle.hash` and `bundle.sitting`), grades each paper as `quiz grade` does, and adds one overall line: "Overall 45 of 64 points, 70%", pending points as `quiz grade` shows them. `--json` adds `"overall": {earned, possible, pending, percent}` beside the papers. Files of different sittings or bundles exit `2` and say which. No overall pass mark (step 9, G27). COMMANDS.md gains its section.
-- **G5. The styled guide.** COMMANDS.md already says what it does. *Recommendation:* a small renderer of our own over the Markdown parser the CLI already loads (headings, lists, tables, wrapping, code highlighted with the pages' highlighter), loaded only by `guide` and `agent-guide`; `$PAGER`, else `less -R` when found; byte for byte the Markdown when stdout is not a terminal, with `--plain` or with `NO_COLOR`. The Vietnamese guide stays as it is (a note on stderr) until it is written.
-- **G6. The filters.** *Recommendation:* the proposal's grammar and fields as written, `--sort` and `--names` included; the proposal moves into COMMANDS.md under `quiz library list` and its status says "adopted for 1.5".
+G1 to G6 are decided ([STEP10-GAPS.md](STEP10-GAPS.md)), all as recommended; G4 to G6 are written into COMMANDS.md (`quiz bundle grade`, `quiz guide`, `quiz library list`) and the library-query proposal says it is adopted. New gaps are added here from G7.
 
 ## Slices (outline)
 
