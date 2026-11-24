@@ -689,6 +689,8 @@ PowerShell, zsh and fish show a description next to each value; bash shows the v
 | An attempt (`--attempt`) | that quiz's attempt stamps, newest first |
 | A section (`--section`) | the quiz's section slugs, with their titles |
 | A rule (`quiz rules RULE`) | the rule ids |
+| A term of `library list` | the field names with their colon (`tag:`), and after a dash the negated ones (`-tag:`), each with its description; no values, which are the user's to type |
+| `library list --sort` | the fields it can sort by, and each with a dash for descending |
 | A file | left to the shell, filtered by kind: `.md` for a quiz, `.json` for results and grades |
 
 Values are completed as written in this file, never translated.
@@ -932,7 +934,7 @@ With `--json`: `{"quizzes": [ROW, ...]}`, sorted by name with the fixed comparis
 | `ungraded` | boolean | an attempt has essays or code not yet graded |
 | `flagged` | number | `fix` and `drop` verdicts in the quiz's `review.json` still open on the current version (`review.fix` and `review.drop` findings); `0` without a review |
 
-**Filters (new in 1.5).** Each `TERM` is `field:value`, and every term must match (AND); `-` before a term negates it; a comma inside a value means any of them (`tag:laplace,z-transform`); numbers and dates take `<`, `<=`, `>`, `>=` after the colon, and dates are `YYYY-MM-DD` only, so the same query on the same library gives the same list. A bare word matches the name or title, ignoring case and Vietnamese diacritics. Nothing else: no parentheses, no OR across fields. The fields: `name` and `title` (substring); `tag` (any question tag); `type` (the quiz has a question of this type); `kind`, `lang`, `profile` (exact); `shelf` (an entry on this shelf); `questions`, `points`, `versions`, `attempts` (numbers); `score`, `best` (percent; a quiz never taken does not match); `weak` (a tag among the three weakest); `added`, `updated`, `taken` (dates; `taken:never`); `changed` and `ungraded` (`yes` or `no`). An unknown field or a malformed value exits `2` with the list of fields and the nearest match (`tags:`: did you mean `tag:`?). `--sort FIELD` sorts by one field (`-score` for descending) with the fixed comparison; the default is by name. `--names` prints one name per line and nothing else, for commands that take several names: `quiz library shelf add dtech-class $(quiz library list tag:laplace --names)`.
+**Filters (new in 1.5).** Each `TERM` is `field:value`, and every term must match (AND); `-` before a term negates it; a comma inside a value means any of them (`tag:laplace,z-transform`); numbers and dates take `<`, `<=`, `>`, `>=` after the colon, and dates are `YYYY-MM-DD` only, so the same query on the same library gives the same list. A bare word matches the name or title, ignoring case and Vietnamese diacritics. Nothing else: no parentheses, no OR across fields. The fields: `name` and `title` (substring); `tag` (any question tag); `type` (the quiz has a question of this type); `kind`, `lang`, `profile` (exact); `shelf` (an entry on this shelf); `questions`, `points`, `versions`, `attempts` (numbers); `score`, `best` (percent; a quiz never taken does not match); `weak` (a tag among the three weakest); `added`, `updated`, `taken` (dates; `taken:never`); `changed` and `ungraded` (`yes` or `no`). An unknown field or a malformed value exits `2` with the list of fields and the nearest match (`tags:`: did you mean `tag:`?). `--sort FIELD` sorts by one field (`-score` for descending) with the fixed comparison; the default is by name. `--names` prints one name per line and nothing else, for scripts: `for q in $(quiz library list tag:laplace --names); do quiz library share "$q"; done`.
 
 **Output.**
 
@@ -952,7 +954,7 @@ $ quiz library list
 next: quiz library register FILE
 ```
 
-The columns are fixed; `NOTES` holds the marks: `source changed` (`changed`), `N ungraded`, `N flagged` (open review flags), and `public`. A score with grades pending carries `*`, as on the page. Dates are `17 Nov`, with the year when it is not this year.
+With terms, the first line counts the quizzes shown of the whole library and their attempts (`1 of 5 quizzes · 17 attempts · …`); with none, it is as above. When no quiz matches, `no quiz matches` follows it. The columns are fixed; `NOTES` holds the marks: `source changed` (`changed`), `N ungraded`, `N flagged` (open review flags), and `public`. A score with grades pending carries `*`, as on the page. Dates are `17 Nov`, with the year when it is not this year.
 
 Exit: `0`, `2` no library.
 

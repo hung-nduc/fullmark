@@ -61,3 +61,21 @@ Each gap as it was put to the owner, with the decision under it. The plan is [ST
 **G15. What a paper's home row says after a one-part attempt.** The row showed the one-part attempt's score as the paper's, against the overall card. **Recommendation:** the row keeps the paper's last whole result and, when a one-part attempt is newer, adds it on a second line ("Part 2 · 60%"). Written into TECHNICAL_DESIGN.md, "Bundle home". (10e)
 
 **Decided by the owner on 2026-11-24, as recommended.**
+
+**G16. The header of a filtered `quiz library list`.** **Recommendation:** "1 of 3 quizzes · 7 attempts · lib", the attempts of the quizzes shown; with no terms as before. Written into COMMANDS.md, `quiz library list`. (10f)
+
+**Decided by the owner on 2026-11-24, as recommended.**
+
+**G17. What Tab completes for a `library list` term.** **Recommendation:** what 10e built: the field names with their colon, `-field:` after a dash, `--sort`'s fields; no values. Written into COMMANDS.md, "What Tab completes". (10e, built)
+
+**Decided by the owner on 2026-11-24, as recommended.**
+
+**G18. A paper whose only attempt in the sitting is one part.** **Recommendation:** its home row reads "Not started" over the part's score, and its ring is not the done disc until a whole submit exists. Written into TECHNICAL_DESIGN.md, "Bundle home". (10f)
+
+**Decided by the owner on 2026-11-24, as recommended.**
+
+G19 (a Retry missed on the home row) needed no decision: the design already says it.
+
+**G20. COMMANDS.md's `--names` example named a command that does not exist.** **Recommendation:** a loop over `quiz library share`, and `--names` said to be for scripts. Written into COMMANDS.md; `skill/SKILL.md` follows it if it names `library shelf`. (10f)
+
+**Decided by the owner on 2026-11-24, as recommended.**
