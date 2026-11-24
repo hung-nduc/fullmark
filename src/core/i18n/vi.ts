@@ -329,7 +329,6 @@ export const viPage = {
     onSittingClock: "theo đồng hồ lượt thi",
     sittingOver: "Lượt thi đã kết thúc",
     everySubmitted: "Đã nộp tất cả các đề",
-    overallLine: (earned: string, points: string, percent: string) => `${earned} trên ${points} điểm, tổng ${percent}%`,
     overall: "Tổng điểm",
     takeSittingAgain: "Thi lại",
     oneClock: (minutes: string, papers: number) => `Một đồng hồ: ${minutes} phút cho cả ${papers} đề, dùng tùy bạn.`,

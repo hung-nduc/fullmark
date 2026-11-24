@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { type Attempt, AttemptSchema } from "./schema";
 
-import { RESULTS_FORMAT, RESULTS_VERSION } from "./serialise";
+import { RESULTS_FORMAT, RESULTS_VERSION, SITTING_FORMAT } from "./serialise";
 
 export { RESULTS_VERSION, resultsOf } from "./serialise";
 
@@ -18,7 +18,14 @@ export const ResultsSchema = AttemptSchema.extend({
 });
 export type Results = z.infer<typeof ResultsSchema>;
 
-export type ReadResults = { ok: true; results: Results; json: unknown } | { ok: false; message: string };
+export type ReadResults =
+  | { ok: true; results: Results; json: unknown }
+  /** `sitting`: the file is a sitting file (an `exam` bundle's), which only `quiz grade` reads */
+  | { ok: false; message: string; sitting?: true };
+
+/** What a command that reads one paper's results says of a sitting file. */
+export const SITTING_REFUSED =
+  "this is a sitting file (an exam bundle's), not one paper's results: only `quiz grade` reads it; one page for a bundle's sitting (`bundle replay`) and the library side of bundles come later";
 
 const MOVE_IN = "the move-in script converts the old files once (TECHNICAL_DESIGN.md, section 12, step 6)";
 
@@ -37,6 +44,7 @@ export function parseResults(text: string): ReadResults {
     return { ok: false, message: "not a results file: it is not a JSON object" };
   }
   const head = json as { format?: unknown; version?: unknown };
+  if (head.format === SITTING_FORMAT) return { ok: false, message: SITTING_REFUSED, sitting: true };
   if (head.format !== RESULTS_FORMAT) {
     return { ok: false, message: `not a results file: its format is not "${RESULTS_FORMAT}"` };
   }

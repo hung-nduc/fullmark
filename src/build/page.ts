@@ -14,6 +14,7 @@ import type { AppliedGrades } from "../core/rubric/grades";
 import { resolveRubric } from "../core/rubric/model";
 import { themeCss } from "../core/themes";
 import { App } from "../page/App";
+import "../page/bundle/register";
 import type {
   KeyBlob,
   PageBundle,
@@ -106,6 +107,11 @@ export type PageOptions = {
    * bundle's. `build/` knows nothing else of bundles: it is given the list of quizzes and this.
    */
   bundle?: PageBundle;
+  /**
+   * Only with `bundle`: the bundle runtime (`dist/bundle.<lang>.js`), a second script after the page runtime that fills the
+   * page's bundle seam (a single-quiz page carries none of it). Its hash goes into the CSP.
+   */
+  bundleRuntime?: string | PageRuntimes;
   /** turns a registry font file's package path into a `data:` URI; absent: read from the npm package */
   fontData?: (path: string) => string;
 };
@@ -493,6 +499,14 @@ export function buildPage(quizzes: readonly BuildQuiz[], options: PageOptions): 
   const first = data.quizzes[0] as PageQuiz;
   const runtime = typeof options.runtime === "string" ? options.runtime : options.runtime[first.uiLang];
   if (runtime.toLowerCase().includes("</script")) throw new Error("the runtime holds a closing script tag");
+  const bundleRuntime =
+    options.bundle === undefined || options.bundleRuntime === undefined
+      ? null
+      : typeof options.bundleRuntime === "string"
+        ? options.bundleRuntime
+        : options.bundleRuntime[first.uiLang];
+  if (bundleRuntime?.toLowerCase().includes("</script"))
+    throw new Error("the bundle runtime holds a closing script tag");
   // KaTeX's styles and fonts, once, and only for a page that has maths
   const mathCss = data.quizzes.some((q) => q.hasMath) ? (maths?.css() ?? null) : null;
   const licencesHtml = renderToString(
@@ -516,7 +530,7 @@ export function buildPage(quizzes: readonly BuildQuiz[], options: PageOptions): 
   );
   const csp = [
     "default-src 'none'",
-    `script-src ${[runtime, ...(options.serveModule === undefined ? [] : [options.serveModule])].map(sha256Source).join(" ")}`,
+    `script-src ${[runtime, ...(bundleRuntime === null ? [] : [bundleRuntime]), ...(options.serveModule === undefined ? [] : [options.serveModule])].map(sha256Source).join(" ")}`,
     `style-src ${[css, ...(fontCss === null ? [] : [fontCss]), ...(mathCss === null ? [] : [mathCss])].map(sha256Source).join(" ")}`,
     "img-src data:",
     "media-src data:",
@@ -546,6 +560,7 @@ export function buildPage(quizzes: readonly BuildQuiz[], options: PageOptions): 
     licencesHtml,
     `<script type="application/json" id="fm-data">${scriptJson(data)}</script>`,
     `<script>${runtime}</script>`,
+    ...(bundleRuntime === null ? [] : [`<script>${bundleRuntime}</script>`]),
     ...(options.serveModule === undefined ? [] : [`<script>${options.serveModule}</script>`]),
     "</body>",
     "</html>",

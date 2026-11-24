@@ -12,6 +12,7 @@ import {
   RELOAD_BUNDLE,
   REVIEW_BUNDLE,
   SERVE_BUNDLE,
+  sharedWithPage,
 } from "./bundles.mjs";
 import { minifyCss } from "./minify-css.mjs";
 
@@ -24,6 +25,18 @@ for (const lang of PAGE_LANGS) {
     entryPoints: [join(root, "src/page/main.tsx")],
     outfile: join(root, `dist/page.${lang}.js`),
     plugins: [pageCatalog(lang)],
+    logLevel: "warning",
+  });
+}
+
+// A bundle's runtime, one per interface language too: the course's home, the paper list and the Submit all dialog, which
+// `quiz bundle build` adds after the page runtime (a single-quiz page carries none of them).
+for (const lang of PAGE_LANGS) {
+  await build({
+    ...PAGE_BUNDLE,
+    entryPoints: [join(root, "src/page/bundle/register.ts")],
+    outfile: join(root, `dist/bundle.${lang}.js`),
+    plugins: [pageCatalog(lang), sharedWithPage],
     logLevel: "warning",
   });
 }

@@ -102,7 +102,8 @@ export async function runBundleBuild(file: string, opts: BundleBuildOptions, io:
   const runtime = readers.runtime();
   // a bundle's own styles, after the page's (`dist/bundle.css`): a single-quiz page carries none of them
   const bundleCss = readers.bundleCss();
-  if (runtime === null || bundleCss === null) {
+  const bundleRuntime = readers.bundleRuntime();
+  if (runtime === null || bundleCss === null || bundleRuntime === null) {
     return refuse("the page runtime is missing next to the program: run `npm run build`");
   }
 
@@ -156,6 +157,7 @@ export async function runBundleBuild(file: string, opts: BundleBuildOptions, io:
   const page = new TextEncoder().encode(
     buildPage(quizzes, {
       runtime: runtime.runtime,
+      bundleRuntime,
       css: runtime.css + bundleCss,
       builtAt,
       version: opts.version,

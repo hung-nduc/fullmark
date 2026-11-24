@@ -121,6 +121,19 @@ describe("what each command loads", () => {
     for (const marker of CLACK) expect(text, marker).not.toContain(marker);
   });
 
+  it("grade reads a sitting file through a lazy import: a plain results file loads nothing new (step 9)", () => {
+    const sitting = chunkWith("// src/core/attempt/sitting.ts");
+    const grade = closure(entry("grade"));
+    expect(grade).not.toContain(sitting);
+    expect(closure(entry("main"))).not.toContain(sitting);
+    expect(closure(entry("check"))).not.toContain(sitting);
+    expect(readFileSync(join(dist, entry("grade")), "utf8")).toContain(`import("./${sitting}")`);
+    // the sitting reader is not the page builder: a sitting file is graded with neither it nor the bundle's code
+    const text = textOf(closure(sitting));
+    for (const marker of [...BUILD_ONLY, ...SERVE_ONLY]) expect(text, marker).not.toContain(marker);
+    expect(textOf(grade)).not.toContain("// src/core/bundle/");
+  });
+
   it("the build and replay commands never load the server", () => {
     for (const name of ["build", "replay-command"]) {
       const text = textOf(closure(entry(name)));

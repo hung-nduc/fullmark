@@ -10,14 +10,13 @@ export type AttemptProblem =
   | { status: "problems"; file: string; message: string; problems: string[] }
   | { status: "error"; file: string; message: string };
 
-/** The results file read, checked against the quiz and its version, and its answers against their questions. */
-export function readAttempt(
+type ResultsRead = Extract<ReturnType<typeof parseResults>, { ok: true }>;
+
+/** The results file read and parsed (not yet checked against a quiz). */
+export function readResultsFile(
   results: string,
-  quiz: Quiz,
-  quizHash: string,
-  quizFile: string,
   io: Io,
-): { status: "ok"; read: Extract<ReturnType<typeof parseResults>, { ok: true }>; attempt: Attempt } | AttemptProblem {
+): { status: "ok"; read: ResultsRead } | (AttemptProblem & { sitting?: true }) {
   let text: string;
   try {
     text = readFileSync(resolve(io.cwd, results)).toString("utf8");
@@ -25,7 +24,26 @@ export function readAttempt(
     return { status: "error", file: results, message: `cannot read the file: ${readFailure(error)}` };
   }
   const read = parseResults(text);
-  if (!read.ok) return { status: "problems", file: results, message: read.message, problems: [read.message] };
+  if (!read.ok) {
+    return {
+      status: "problems",
+      file: results,
+      message: read.message,
+      problems: [read.message],
+      sitting: read.sitting,
+    };
+  }
+  return { status: "ok", read };
+}
+
+/** A results file already read, checked against the quiz and its version, and its answers against their questions. */
+export function checkAttempt(
+  results: string,
+  read: ResultsRead,
+  quiz: Quiz,
+  quizHash: string,
+  quizFile: string,
+): { status: "ok"; read: ResultsRead; attempt: Attempt } | AttemptProblem {
   const attempt = attemptOf(read.results);
   if (attempt.quizHash !== quizHash) {
     const message = `hash mismatch: the attempt was taken on quiz ${attempt.quizHash}, but ${quizFile} is ${quizHash}`;
@@ -43,4 +61,17 @@ export function readAttempt(
     return { status: "problems", file: results, message: "answers that do not fit their questions", problems: shape };
   }
   return { status: "ok", read, attempt };
+}
+
+/** The results file read, checked against the quiz and its version, and its answers against their questions. */
+export function readAttempt(
+  results: string,
+  quiz: Quiz,
+  quizHash: string,
+  quizFile: string,
+  io: Io,
+): { status: "ok"; read: ResultsRead; attempt: Attempt } | AttemptProblem {
+  const got = readResultsFile(results, io);
+  if (got.status !== "ok") return got;
+  return checkAttempt(results, got.read, quiz, quizHash, quizFile);
 }

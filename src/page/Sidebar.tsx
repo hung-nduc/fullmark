@@ -1,5 +1,4 @@
 import type { Graded } from "../core/grade";
-import { PaperList } from "./bundle/PaperList";
 import type { PageQuiz } from "./data";
 import { Icon } from "./icons";
 import { Sheets, tabKeys } from "./Materials";
@@ -23,6 +22,7 @@ import type { PageMessages } from "./questions/shared";
 import { Points } from "./ResultsCard";
 import { Ring } from "./Ring";
 import { missedIds, num, percentOf, type ResultState } from "./results";
+import { bundleParts } from "./seam";
 import type { QuizState, Store } from "./store";
 
 /** The mark on a cell after Submit, by state; `ungraded` has none. */
@@ -454,6 +454,12 @@ function CloseButton({ t, state, store }: { t: PageMessages; state: QuizState; s
  * The sidebar. Without materials: its heading, then the map for the phase. With them: while answering the map over the
  * sheets (stacked); after Submit the Questions and Materials tabs.
  */
+/** The paper list is the bundle runtime's, through the seam. */
+function BundlePaperList(props: { t: PageMessages; store: Store; here: QuizState }) {
+  const { PaperList } = bundleParts();
+  return <PaperList {...props} />;
+}
+
 export function Sidebar({ t, state, store }: { t: PageMessages; state: QuizState; store: Store }) {
   // on a page of several papers each sidebar is named for its paper, so that no two landmarks share a name
   const side = store.bundle === null ? t.sidebarAria : `${t.sidebarAria}: ${state.page.title}`;
@@ -479,7 +485,7 @@ export function Sidebar({ t, state, store }: { t: PageMessages; state: QuizState
   };
   const form = sideForm(state.page, attempt.phase, phone);
   const done = shown.graded.value;
-  const list = bundle ? <PaperList t={t} store={store} here={state} /> : null;
+  const list = bundle ? <BundlePaperList t={t} store={store} here={state} /> : null;
   /** the map of the paper shown: its results after Submit, else as the form has it (the tabs hold none while answering) */
   const map = (stacked: boolean) =>
     shown.attempt.value.phase === "submitted" && done ? (

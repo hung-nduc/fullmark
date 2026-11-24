@@ -56,6 +56,10 @@ export function readReplay(file: string, options: ReplayOptions, io: Io): Replay
     };
   }
   const read = parseResults(text);
+  // a sitting file is refused as a usage error: `bundle replay`, which would take it, comes later
+  if (!read.ok && read.sitting) {
+    return { ok: false, exit: EXIT.usage, message: read.message, problems: [read.message] };
+  }
   if (!read.ok) return problem(read.message);
   const attempt = attemptOf(read.results);
   const quiz = options.loaded.quiz as Quiz;

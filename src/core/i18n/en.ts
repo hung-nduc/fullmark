@@ -324,8 +324,6 @@ export const enPage = {
     onSittingClock: "on the sitting's clock",
     sittingOver: "The sitting is over",
     everySubmitted: "Every paper is submitted",
-    overallLine: (earned: string, points: string, percent: string) =>
-      `${earned} of ${points} points, ${percent}% overall`,
     overall: "Overall",
     takeSittingAgain: "Take the sitting again",
     oneClock: (minutes: string, papers: number) =>

@@ -1,8 +1,6 @@
 import { type ComponentChildren, Fragment } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { AppearanceButton, AppearanceMenu, TextSize } from "./Appearance";
-import { Home } from "./bundle/Home";
-import { SittingDialog } from "./bundle/SittingDialog";
 import { pageCatalog } from "./catalog";
 import type { PageQuestion, PageQuiz, PageSection } from "./data";
 import { watchDock } from "./dock";
@@ -20,6 +18,7 @@ import { dayOf } from "./replay";
 import { limitOf, missedIds, num } from "./results";
 import { Sidebar, SidebarButton } from "./Sidebar";
 import { SubmitDialog } from "./SubmitDialog";
+import { bundleParts } from "./seam";
 import { quizCount, quizPoints } from "./start";
 import { compactParts, stampParts, statusFor } from "./status";
 import { clockText, download, exportFor, type QuizState, type Store } from "./store";
@@ -472,7 +471,7 @@ function Dock({
       {children}
       {grader || (store.look.locked && !phone) ? null : <AppearanceMenu t={t} store={store} />}
       {sitting && asking ? (
-        <SittingDialog t={t} store={store} onClose={() => setAsking(false)} />
+        <BundleSittingDialog t={t} store={store} onClose={() => setAsking(false)} />
       ) : answering && asking ? (
         <SubmitDialog
           t={t}
@@ -747,11 +746,21 @@ function QuizView({
   );
 }
 
+/** The bundle runtime's parts, through the seam (a single-quiz page never reaches these). */
+function BundleHome(props: { store: Store }) {
+  const { Home } = bundleParts();
+  return <Home {...props} />;
+}
+function BundleSittingDialog(props: { t: PageMessages; store: Store; onClose: () => void }) {
+  const { SittingDialog } = bundleParts();
+  return <SittingDialog {...props} />;
+}
+
 export function App({ store }: { store: Store }) {
   const bundle = store.bundle !== null;
   return (
     <main class="fm-page">
-      {bundle && store.paper.value === null ? <Home store={store} /> : null}
+      {bundle && store.paper.value === null ? <BundleHome store={store} /> : null}
       {[...store.quizzes.values()].map((state, index, all) => {
         const id = state.page.id;
         const api: Api = {

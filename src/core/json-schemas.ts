@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ResultsSchema } from "./attempt/results";
+import { SittingSchema } from "./attempt/sitting";
 import { ShelfManifestSchema } from "./ir";
 import { ReportSchema } from "./report/schema";
 import { ReviewSchema } from "./review/schema";
@@ -19,6 +20,11 @@ const FORMATS = {
     schema: ResultsSchema,
     description:
       "fullmark-results, version 2: one attempt at a quiz, as the page saves it (TECHNICAL_DESIGN.md, section 4, results-v2).",
+  },
+  sitting: {
+    schema: SittingSchema,
+    description:
+      "fullmark-sitting, version 1: an exam bundle's sitting, one results-v2 file for each paper in the bundle's order (TECHNICAL_DESIGN.md, section 4, A bundle's files).",
   },
   report: {
     schema: ReportSchema,
@@ -45,8 +51,11 @@ const FORMATS = {
 export type SchemaName = keyof typeof FORMATS;
 export const SCHEMA_NAMES = Object.keys(FORMATS) as SchemaName[];
 
+/** The version of a format: 2 for the 1.0 formats, 1 for the sitting file of 1.4. */
+const versionOf = (name: SchemaName): number => (name === "sitting" ? 1 : 2);
+
 /** The file a schema is written to, in `schemas/` and `dist/schemas/`: `results-v2.schema.json`, `fullmark-shelf-v2.schema.json`. */
-export const schemaFile = (name: SchemaName): string => `${name}-v2.schema.json`;
+export const schemaFile = (name: SchemaName): string => `${name}-v${versionOf(name)}.schema.json`;
 
 /** One format's JSON Schema, draft 2020-12, with its `$id`, `title` and `description` first. */
 export function jsonSchema(name: SchemaName): Record<string, unknown> {
@@ -54,7 +63,8 @@ export function jsonSchema(name: SchemaName): Record<string, unknown> {
   const { $schema, ...rest } = z.toJSONSchema(schema, { target: "draft-2020-12", io: "input" });
   // the manifest's format is `fullmark-shelf` already: its name carries the prefix the others get here
   const short = name.replace(/^fullmark-/, "");
-  return { $schema, $id: `fullmark-${short}-v2`, title: `fullmark ${short}, version 2`, description, ...rest };
+  const v = versionOf(name);
+  return { $schema, $id: `fullmark-${short}-v${v}`, title: `fullmark ${short}, version ${v}`, description, ...rest };
 }
 
 /** The text of a schema's file, as `npm run schemas` writes it. */

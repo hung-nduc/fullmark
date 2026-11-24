@@ -1,6 +1,6 @@
 import { computed, type ReadonlySignal, type Signal, signal } from "@preact/signals";
-import type { Attempt, Plan } from "../core/attempt";
-import { resultsOf } from "../core/attempt/serialise";
+import type { Attempt, Plan, Results } from "../core/attempt";
+import { resultsOf, sittingOf } from "../core/attempt/serialise";
 import { FAMILIES } from "../core/font-families";
 import type { FontId } from "../core/fonts";
 import { type Graded, type GradedQuestion, grade } from "../core/grade";
@@ -207,6 +207,8 @@ export type Store = {
    * first paper shown.
    */
   startSitting(now?: Date): void;
+  /** `exam`, Take the sitting again (G39): a new sitting, every paper new, back on the home with the sitting not started */
+  newSitting(): void;
   /** `exam`, Submit all (G6): every paper of the sitting is submitted together, and the home shows the overall card */
   submitAll(now?: Date): void;
   /** Take again from the finished course (G36): the paper starts at once, a new sitting with it, and shows */
@@ -870,6 +872,14 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
       for (const id of ids) store.start(id, { part: null, now: at });
       store.go(ids[0] ?? null);
     },
+    newSitting() {
+      if (bundle?.mode !== "exam") return;
+      loadBundle();
+      mint();
+      for (const state of quizzes.values()) resetState(state);
+      store.fullscreen(false);
+      store.go(null);
+    },
     submitAll(when) {
       if (bundle?.mode !== "exam") return;
       const at = when?.getTime() ?? now();
@@ -1238,6 +1248,28 @@ export function exportFor(
   return {
     name: `${state.page.id}-results-${localStamp(now)}.json`,
     text: `${JSON.stringify(resultsOf(state.attempt.value, bundle ?? undefined), null, 2)}\n`,
+  };
+}
+
+/**
+ * The sitting file of an `exam` bundle (TECHNICAL_DESIGN.md, section 4): `<bundle id>-sitting-<stamp>.json`, each
+ * paper's `results-v2` exactly as its own export is, in the bundle's order. Null before every paper is submitted.
+ */
+export function sittingFor(store: Store, now: Date): { name: string; text: string } | null {
+  const bundle = store.bundle;
+  if (bundle === null || bundle.mode !== "exam") return null;
+  const results: Results[] = [];
+  let stamp: { hash: string; sitting: string } | null = null;
+  for (const id of store.quizzes.keys()) {
+    const found = store.result(id);
+    stamp = store.bundleStamp(id);
+    if (found === null || stamp === null) return null;
+    results.push(resultsOf(found.attempt, stamp));
+  }
+  if (stamp === null) return null;
+  return {
+    name: `${bundle.id}-sitting-${localStamp(now)}.json`,
+    text: `${JSON.stringify(sittingOf(stamp, results), null, 2)}\n`,
   };
 }
 

@@ -55,6 +55,30 @@ export const pageCatalog = (lang) => ({
   },
 });
 
+/**
+ * What the bundle runtime does not carry: Preact and the signals are the page runtime's own, which it fills in
+ * `globalThis.fullmarkPage` for a bundle page (src/page/main.tsx), since two copies of Preact cannot render one tree.
+ * The bundle runtime's imports of these four packages are read from there.
+ */
+export const SHARED_WITH_PAGE = ["preact", "preact/hooks", "preact/jsx-runtime", "@preact/signals"];
+export const sharedWithPage = {
+  name: "shared-with-page",
+  async setup(build) {
+    const names = {};
+    for (const spec of SHARED_WITH_PAGE) names[spec] = Object.keys(await import(spec)).filter((k) => k !== "default");
+    build.onResolve({ filter: /^(preact|preact\/hooks|preact\/jsx-runtime|@preact\/signals)$/ }, (args) => ({
+      path: args.path,
+      namespace: "fm-shared",
+    }));
+    build.onLoad({ filter: /.*/, namespace: "fm-shared" }, (args) => ({
+      loader: "js",
+      contents: `const m = globalThis.fullmarkPage[${JSON.stringify(args.path)}];\n${names[args.path]
+        .map((n) => `export const ${n} = m.${n};`)
+        .join("\n")}\n`,
+    }));
+  },
+};
+
 /** The interface languages a page runtime is built for: `dist/page.<lang>.js`. */
 export const PAGE_LANGS = ["en", "vi"];
 

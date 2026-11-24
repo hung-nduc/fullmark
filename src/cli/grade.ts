@@ -1,12 +1,14 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
+import type { parseResults } from "../core/attempt";
+import { SITTING_FORMAT } from "../core/attempt/serialise";
 import { grade } from "../core/grade";
 import { en, vi } from "../core/i18n";
 import type { Quiz } from "../core/ir";
 import { buildReport, type Report, renderMarkdown } from "../core/report";
 import { type AppliedGrades, applyGrades, type GradesFile, gradesTemplate, parseGrades } from "../core/rubric/grades";
 import { type WriteError, writeFileAtomic } from "./atomic";
-import { readAttempt } from "./attempt-read";
+import { checkAttempt, readResultsFile } from "./attempt-read";
 import { EXIT, type ExitCode } from "./exit-codes";
 import { fail } from "./fail";
 import { expandInputs } from "./files";
@@ -17,6 +19,8 @@ import type { ServeIo } from "./serve";
 
 export type GradeOptions = {
   quiz: string | null;
+  /** further `--quiz` files: a sitting file's papers are each graded against the one whose hash they name */
+  moreQuizzes?: string[];
   output: string | null;
   grades: string | null;
   json: boolean;
@@ -55,30 +59,65 @@ function worst(a: ExitCode, b: ExitCode): ExitCode {
 const stemOf = (results: string): string => basename(results).replace(/\.json$/i, "");
 
 /** Where the report goes: beside the results by default, else `-o` (a file for one input, a folder for several). */
-function reportPath(results: string, opts: GradeOptions, several: boolean, io: Io): string {
+function reportPath(results: string, stem: string, opts: GradeOptions, several: boolean, io: Io): string {
   const ext = opts.json ? "-report.json" : "-report.md";
-  if (opts.output === null) return join(dirname(resolve(io.cwd, results)), `${stemOf(results)}${ext}`);
+  if (opts.output === null) return join(dirname(resolve(io.cwd, results)), `${stem}${ext}`);
   const out = resolve(io.cwd, opts.output);
-  return several ? join(out, `${stemOf(results)}${ext}`) : out;
+  return several ? join(out, `${stem}${ext}`) : out;
 }
+
+/** A quiz given with `--quiz`, loaded. */
+type Given = Pick<ReturnType<typeof loadQuiz>, "assets" | "sheets"> & { file: string; quiz: Quiz; hash: string };
+/** A paper of a sitting file, read: graded as its own results file, named `<sitting>#<n>`. */
+type Paper = {
+  file: string;
+  label: string;
+  stem: string;
+  read: Extract<ReturnType<typeof parseResults>, { ok: true }>;
+};
+/** What `quiz grade` works through: a results file, a paper of a sitting file, or an input that cannot be used. */
+type Unit = { kind: "file"; file: string } | ({ kind: "paper" } & Paper) | { kind: "failed"; result: FileResult };
+
+/** The quiz a results file was taken on: the given one whose hash it names, else the first (whose mismatch is reported). */
+const pick = (given: readonly Given[], hash: string): Given =>
+  given.find((g) => g.hash === hash) ?? (given[0] as Given);
 
 const isFile = (path: string): boolean => existsSync(path) && !statSync(path).isDirectory();
 
 const readText = (path: string): string => readFileSync(path).toString("utf8");
 
+/** The text of a results file, or null when it cannot be read (its own turn reports that). */
+function peek(path: string): string | null {
+  try {
+    return readText(path);
+  } catch {
+    return null;
+  }
+}
+
 async function gradeOne(
-  results: string,
-  quiz: Quiz,
-  quizHash: string,
-  quizFile: string,
+  unit: { file: string } | Paper,
+  quizzes: readonly Given[],
   gradesFile: GradesFile | null,
   opts: GradeOptions,
   several: boolean,
   io: GradeIo,
 ): Promise<FileResult> {
-  const got = readAttempt(results, quiz, quizHash, quizFile, io);
+  const paper = "read" in unit ? unit : null;
+  const results = paper === null ? unit.file : paper.label;
+  const stem = paper === null ? stemOf(unit.file) : paper.stem;
+  const dir = paper === null ? unit.file : paper.file;
+  let read: Extract<ReturnType<typeof parseResults>, { ok: true }>;
+  if (paper === null) {
+    const first = readResultsFile(unit.file, io);
+    if (first.status !== "ok") return first;
+    read = first.read;
+  } else read = paper.read;
+  const g = pick(quizzes, read.results.quizHash);
+  const { quiz, hash: quizHash, file: quizFile } = g;
+  const got = checkAttempt(results, read, quiz, quizHash, quizFile);
   if (got.status !== "ok") return got;
-  const { read, attempt } = got;
+  const { attempt } = got;
 
   let gradesApplied: AppliedGrades | null = null;
   if (gradesFile) {
@@ -90,14 +129,14 @@ async function gradeOne(
 
   const m = (quiz.frontMatter.uiLang === "vi" ? vi : en).report;
   const report = buildReport({ quiz, quizHash, attempt, applied: gradesApplied }, m);
-  const target = reportPath(results, opts, several, io);
+  const target = reportPath(dir, stem, opts, several, io);
   const files: [string, string][] = [
     [target, opts.json ? `${JSON.stringify(report, null, 2)}\n` : renderMarkdown(report, m, quizFile)],
   ];
   let template: string | undefined;
   const warnings: string[] = [];
   if (opts.json && gradesFile === null) {
-    const path = join(dirname(target), `${stemOf(results)}-grades.json`);
+    const path = join(dirname(target), `${stem}-grades.json`);
     // An existing grades file may hold a grader's work: it is never overwritten (COMMANDS.md, `quiz grade`).
     if (existsSync(path)) {
       warnings.push(
@@ -145,7 +184,53 @@ export async function runGrade(patterns: readonly string[], opts: GradeOptions, 
     return EXIT.usage;
   }
   const inputs = expandInputs(patterns, io.cwd);
-  const several = inputs.files.length + inputs.errors.length > 1;
+  // a sitting file (an `exam` bundle's) holds a paper's results for each paper: each is graded as a file of its own
+  const units: Unit[] = [];
+  let sittings = 0;
+  for (const item of inputs.items) {
+    if ("error" in item) {
+      units.push({
+        kind: "failed",
+        result: { status: "error", file: item.error.input, message: item.error.message },
+      });
+      continue;
+    }
+    const text = peek(resolve(io.cwd, item.file));
+    if (text === null || !text.includes(SITTING_FORMAT)) {
+      units.push({ kind: "file", file: item.file });
+      continue;
+    }
+    // loaded for a sitting file alone: a plain results file loads nothing new
+    const { parseSitting } = await import("../core/attempt/sitting");
+    const sitting = parseSitting(text);
+    if (!sitting.ok) {
+      units.push({
+        kind: "failed",
+        result: {
+          status: "error",
+          file: item.file,
+          message: sitting.message.replace(/:\n\s*/, ": ").replace(/\n\s*/g, "; "),
+        },
+      });
+      continue;
+    }
+    sittings++;
+    const stem = stemOf(item.file);
+    for (const [i, read] of sitting.papers.entries()) {
+      units.push({
+        kind: "paper",
+        file: item.file,
+        label: `${item.file}#${i + 1}`,
+        stem: `${stem}-paper-${i + 1}`,
+        read,
+      });
+    }
+  }
+  const several = units.length > 1;
+  if (opts.web && sittings > 0) {
+    fail(io, opts.json, "--web takes one paper's results, never a sitting file");
+    return EXIT.usage;
+  }
   if (opts.web && several) {
     fail(io, opts.json, "--web takes one results file: it grades one attempt");
     return EXIT.usage;
@@ -167,7 +252,7 @@ export async function runGrade(patterns: readonly string[], opts: GradeOptions, 
     );
     return EXIT.usage;
   }
-  if (inputs.files.length === 0 && inputs.errors.length === 0) {
+  if (units.length === 0) {
     fail(io, opts.json, "nothing to work on: give at least one results file");
     return EXIT.usage;
   }
@@ -190,25 +275,35 @@ export async function runGrade(patterns: readonly string[], opts: GradeOptions, 
     } else io.err(`${r.file}: ${r.message}`);
   };
 
-  const quizPath = resolve(io.cwd, opts.quiz);
-  let loaded: ReturnType<typeof loadQuiz>;
-  try {
-    loaded = loadQuiz(quizPath);
-  } catch (error) {
-    const file = shownPath(opts.quiz, io.cwd);
-    fail(io, opts.json, `cannot read the quiz: ${readFailure(error)}`, { file });
-    return EXIT.usage;
+  const quizzes: Given[] = [];
+  for (const quizFile of [opts.quiz, ...(opts.moreQuizzes ?? [])]) {
+    let loaded: ReturnType<typeof loadQuiz>;
+    try {
+      loaded = loadQuiz(resolve(io.cwd, quizFile));
+    } catch (error) {
+      const file = shownPath(quizFile, io.cwd);
+      fail(io, opts.json, `cannot read the quiz: ${readFailure(error)}`, { file });
+      return EXIT.usage;
+    }
+    if (loaded.quiz === null || loaded.hash === null) {
+      fail(
+        io,
+        opts.json,
+        "the quiz has errors, so it cannot grade anything; run `quiz check` on it",
+        { file: shownPath(quizFile, io.cwd) },
+        loaded.issues.filter((x) => x.level === "error").map((i) => `  ${i.line}: ${i.rule}: ${i.message}`),
+      );
+      return EXIT.problems;
+    }
+    quizzes.push({
+      file: shownPath(quizFile, io.cwd),
+      quiz: loaded.quiz,
+      hash: loaded.hash,
+      assets: loaded.assets,
+      sheets: loaded.sheets,
+    });
   }
-  if (loaded.quiz === null || loaded.hash === null) {
-    fail(
-      io,
-      opts.json,
-      "the quiz has errors, so it cannot grade anything; run `quiz check` on it",
-      { file: shownPath(opts.quiz, io.cwd) },
-      loaded.issues.filter((x) => x.level === "error").map((i) => `  ${i.line}: ${i.rule}: ${i.message}`),
-    );
-    return EXIT.problems;
-  }
+  const first = quizzes[0] as Given;
 
   let gradesFile: GradesFile | null = null;
   if (opts.grades !== null) {
@@ -231,13 +326,14 @@ export async function runGrade(patterns: readonly string[], opts: GradeOptions, 
 
   if (opts.web) {
     // one results file (several were refused above); an unusable input is a failure in its place
-    const item = inputs.items[0];
-    if (item === undefined || "error" in item) {
-      if (item !== undefined && "error" in item)
-        emit({ status: "error", file: item.error.input, message: item.error.message });
+    const item = units[0];
+    if (item === undefined || item.kind !== "file") {
+      if (item !== undefined && item.kind === "failed") emit(item.result);
       return EXIT.usage;
     }
-    const got = readAttempt(item.file, loaded.quiz, loaded.hash, shownPath(opts.quiz, io.cwd), io);
+    const read = readResultsFile(item.file, io);
+    const g = read.status === "ok" ? pick(quizzes, read.read.results.quizHash) : first;
+    const got = read.status === "ok" ? checkAttempt(item.file, read.read, g.quiz, g.hash, g.file) : read;
     if (got.status !== "ok") {
       emit(got);
       return got.status === "error" ? EXIT.usage : EXIT.problems;
@@ -245,7 +341,7 @@ export async function runGrade(patterns: readonly string[], opts: GradeOptions, 
     // `--grades` is checked as `quiz grade --grades` checks it (exit 1, nothing served): the form is pre-filled from it
     let given: AppliedGrades | null = null;
     if (gradesFile) {
-      given = applyGrades(loaded.quiz, got.attempt, got.read.json, gradesFile);
+      given = applyGrades(g.quiz, got.attempt, got.read.json, gradesFile);
       if (given.problems.length > 0) {
         emit({ status: "problems", file: item.file, message: "invalid grades", problems: given.problems });
         return EXIT.problems;
@@ -255,11 +351,11 @@ export async function runGrade(patterns: readonly string[], opts: GradeOptions, 
     return runGradeWeb(
       {
         results: item.file,
-        quiz: loaded.quiz,
-        hash: loaded.hash,
-        assets: loaded.assets,
-        sheets: loaded.sheets,
-        quizFile: shownPath(opts.quiz, io.cwd),
+        quiz: g.quiz,
+        hash: g.hash,
+        assets: g.assets,
+        sheets: g.sheets,
+        quizFile: g.file,
         grades: given === null || opts.grades === null ? null : { path: resolve(io.cwd, opts.grades), applied: given },
         ...got,
       },
@@ -271,29 +367,20 @@ export async function runGrade(patterns: readonly string[], opts: GradeOptions, 
   let exit: ExitCode = EXIT.done;
   let ok = 0;
   let failed = 0;
-  const progress = !opts.json && !opts.plain && io.tty && inputs.files.length > 1;
+  const progress = !opts.json && !opts.plain && io.tty && units.length > 1;
   let n = 0;
   // one after another, in the order given (COMMANDS.md, "Several files"): an unusable input is a failure in its place
-  for (const item of inputs.items) {
-    if ("error" in item) {
-      emit({ status: "error", file: item.error.input, message: item.error.message });
+  for (const unit of units) {
+    if (unit.kind === "failed") {
+      emit(unit.result);
       failed++;
       exit = worst(exit, EXIT.usage);
       continue;
     }
-    const file = item.file;
+    const shown = unit.kind === "paper" ? unit.label : unit.file;
     n++;
-    if (progress) io.errRaw(`\r[${n}/${inputs.files.length}] ${file}`);
-    const result = await gradeOne(
-      file,
-      loaded.quiz,
-      loaded.hash,
-      shownPath(opts.quiz, io.cwd),
-      gradesFile,
-      opts,
-      several,
-      io,
-    );
+    if (progress) io.errRaw(`\r[${n}/${units.length}] ${shown}`);
+    const result = await gradeOne(unit, quizzes, gradesFile, opts, several, io);
     if (progress) io.errRaw("\r\u001b[K");
     emit(result);
     if (result.status === "written") ok++;

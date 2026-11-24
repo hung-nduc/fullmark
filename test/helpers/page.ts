@@ -6,6 +6,7 @@ import { quizHash } from "../../src/core/hash";
 import type { Quiz } from "../../src/core/ir";
 import { parse } from "../../src/core/parse";
 import { App } from "../../src/page/App";
+import "../../src/page/bundle/register";
 import { createStore } from "../../src/page/store";
 
 export function build(text: string) {

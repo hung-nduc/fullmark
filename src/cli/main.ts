@@ -139,7 +139,11 @@ export function buildProgram(outcome: Outcome = { exit: EXIT.done }, io: Io = te
     .command("grade")
     .description("re-grade attempts and write a report: score, wrong answers, and the essays laid out for a grader")
     .argument("<results...>", "results files (globs are expanded)")
-    .requiredOption("--quiz <file>", "the quiz the attempts were taken on: it holds the answer key and the rubrics")
+    .requiredOption(
+      "--quiz <file>",
+      "the quiz the attempts were taken on: it holds the answer key and the rubrics",
+      (value: string, previous: string[] | undefined) => [...(previous ?? []), value],
+    )
     .option("-o, --output <out>", "the report file; with several results files, a folder")
     .option("--grades <file>", "fold a filled-in grades file into the report (one results file only)")
     .option("--json", "write *-report.json and a *-grades.json template instead of Markdown, and print JSON")
@@ -156,7 +160,7 @@ export function buildProgram(outcome: Outcome = { exit: EXIT.done }, io: Io = te
       async (
         results: string[],
         options: {
-          quiz: string;
+          quiz: string[];
           output?: string;
           grades?: string;
           json?: boolean;
@@ -169,7 +173,8 @@ export function buildProgram(outcome: Outcome = { exit: EXIT.done }, io: Io = te
         },
       ) => {
         const opts: GradeOptions = {
-          quiz: options.quiz,
+          quiz: options.quiz[0] ?? null,
+          moreQuizzes: options.quiz.slice(1),
           output: options.output ?? null,
           grades: options.grades ?? null,
           json: Boolean(options.json),

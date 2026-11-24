@@ -33,6 +33,9 @@ const REFUSED = [
   "test/golden/check/review-invalid-json/input/review.json",
   "test/golden/check/review-invalid/input/review.json",
   "test/golden/grade/results-malformed/input/results.json",
+  "test/golden/grade/sitting-malformed-empty/input/sitting.json",
+  "test/golden/grade/sitting-malformed-results/input/sitting.json",
+  "test/golden/grade/sitting-malformed-version/input/sitting.json",
   "test/golden/grade/results-v1/input/results.json",
   "test/golden/grade/rubrics-grades-v1/input/grades.json",
   "test/golden/grade/rubrics-grades-invalid-everything/input/grades.json",
@@ -54,7 +57,11 @@ const FORMATS: Record<string, SchemaName> = {
   "fullmark-grades": "grades",
   "fullmark-review": "review",
   "fullmark-shelf": "fullmark-shelf",
+  "fullmark-sitting": "sitting",
 };
+
+/** The version of a format: the sitting file of 1.4 is version 1, the others version 2. */
+const versionOf = (name: string): number => (name === "sitting" ? 1 : 2);
 
 /** A schema's name without the `fullmark-` the manifest's name already has: the others get it in their `$id` and title. */
 const short = (name: string): string => name.replace(/^fullmark-/, "");
@@ -86,7 +93,7 @@ describe("schemas/", () => {
     expect(readFileSync(join(root, "schemas", schemaFile(name)), "utf8")).toBe(jsonSchemaText(name));
   });
 
-  it("holds the five schemas and nothing else", () => {
+  it("holds the six schemas and nothing else", () => {
     expect(readdirSync(join(root, "schemas")).sort()).toEqual(SCHEMA_NAMES.map(schemaFile).sort());
   });
 
@@ -112,9 +119,10 @@ describe("schemas/", () => {
   it.each(SCHEMA_NAMES)("%s: draft 2020-12, with its $id, title and description", (name) => {
     const schema = JSON.parse(readFileSync(join(root, "schemas", schemaFile(name)), "utf8"));
     expect(schema.$schema).toBe("https://json-schema.org/draft/2020-12/schema");
-    expect(schema.$id).toBe(`fullmark-${short(name)}-v2`);
-    expect(schema.title).toBe(`fullmark ${short(name)}, version 2`);
-    expect(schema.description).toMatch(new RegExp(`^fullmark-${short(name)}, version 2: `));
+    const v = versionOf(name);
+    expect(schema.$id).toBe(`fullmark-${short(name)}-v${v}`);
+    expect(schema.title).toBe(`fullmark ${short(name)}, version ${v}`);
+    expect(schema.description).toMatch(new RegExp(`^fullmark-${short(name)}, version ${v}: `));
   });
 });
 

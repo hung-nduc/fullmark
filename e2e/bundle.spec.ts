@@ -666,6 +666,34 @@ test("exam: Start starts the sitting, one clock across the papers, a rapid paper
     await section.locator("[data-action=course]").click();
   }
   expect(Number(await overall.locator(".fm-total").getAttribute("data-earned"))).toBeCloseTo(earned, 6);
+  // the overall card's Download results writes the sitting file, and `quiz grade` gives each paper's score and, added, the card's
+  const download = page.waitForEvent("download");
+  await overall.getByRole("button", { name: "Download results" }).click();
+  const sitting = await download;
+  expect(sitting.suggestedFilename()).toMatch(/^exam-sitting-\d{8}-\d{6}\.json$/);
+  await sitting.saveAs(join(dir, sitting.suggestedFilename()));
+  const file = JSON.parse(readFileSync(join(dir, sitting.suggestedFilename()), "utf8"));
+  expect(file.format).toBe("fullmark-sitting");
+  expect(file.version).toBe(1);
+  expect(file.results.map((r: { quizHash: string }) => r.quizHash)).toHaveLength(3);
+  const graded = run(
+    dir,
+    "grade",
+    sitting.suggestedFilename(),
+    "--quiz",
+    "01-waves.md",
+    "--quiz",
+    "02-spectra.md",
+    "--quiz",
+    "03-drill.md",
+    "--json",
+  )
+    .split("\n")
+    .filter((l) => l.startsWith("{"))
+    .map((l) => JSON.parse(l));
+  const papers = graded.filter((r) => r.status === "written");
+  expect(papers).toHaveLength(3);
+  expect(papers.reduce((n, r) => n + r.score.earned, 0)).toBeCloseTo(earned, 6);
   // Retry missed after the sitting is practice: the overall card does not change
   await finished(page, "waves").locator("[data-action=review]").click();
   await paper(page, "waves").locator("[data-action=retry-missed]").click();
@@ -673,8 +701,13 @@ test("exam: Start starts the sitting, one clock across the papers, a rapid paper
   await expect(paper(page, "waves").locator(".fm-topbar [data-action=submit]")).toBeVisible();
   await paper(page, "waves").locator("[data-action=course]").click();
   expect(Number(await overall.locator(".fm-total").getAttribute("data-earned"))).toBeCloseTo(earned, 6);
-  // Take the sitting again: a new sitting, every paper new
+  // Take the sitting again: back on the home with the sitting not started, every paper new; Start begins the clock
   await overall.locator("[data-action=sitting-again]").click();
+  await expect(home(page).locator("[data-overall]")).toHaveCount(0);
+  await expect(home(page).locator("[data-banner=sitting]")).toHaveCount(0);
+  await expect(page.locator("section.fm-quiz:not([hidden])")).toHaveCount(0);
+  await expect(detail(page).locator("[data-action=start]")).toBeVisible();
+  await detail(page).locator("[data-action=start]").click();
   await expect(waves).toHaveAttribute("data-phase", "answering");
   await expect(card(waves, "freq").locator("input.fm-text")).toHaveValue("");
   expect(seen.problems).toEqual([]);

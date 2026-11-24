@@ -6,7 +6,7 @@ import { Percent, Points } from "../ResultsCard";
 import { PaperRing } from "../Ring";
 import { num, percentOf } from "../results";
 import { ResultCellButton } from "../Sidebar";
-import { clockText, type Store } from "../store";
+import { clockText, download, type Store, sittingFor } from "../store";
 import type { PaperInfo } from "./info";
 import { opens } from "./logic";
 
@@ -52,18 +52,12 @@ export function Overall({ store, xs }: { store: Store; xs: PaperInfo[] }) {
   // one clock: the sitting's time used is the papers' (they share one deadline); untimed, each counted while on show
   const timeUsed = limit === undefined ? used.reduce((n, s) => n + s, 0) : Math.max(0, ...used);
   const percent = percentOf(earned, points);
-  const star = pending > 0 ? "*" : "";
   return (
     <section class="fm-results fm-overall" data-overall aria-labelledby="fm-overall-title">
       <div class="fm-overall-row">
         <div class="fm-overall-head">
           <span class="fm-label">{exam ? b.overall : b.course}</span>
           <h2 id="fm-overall-title">{exam ? b.sittingOver : b.everySubmitted}</h2>
-          {percent === null ? null : (
-            <span class="fm-overall-line">
-              {b.overallLine(num(earned, lang) + star, num(points, lang), `${percent}${star}`)}
-            </span>
-          )}
         </div>
         <div class="fm-results-top">
           <div class="fm-score">
@@ -120,9 +114,15 @@ export function Overall({ store, xs }: { store: Store; xs: PaperInfo[] }) {
           <button
             type="button"
             class="fm-button fm-primary"
-            data-action="sitting-again"
-            onClick={() => store.startSitting()}
+            data-action="download-sitting"
+            onClick={() => {
+              const file = sittingFor(store, new Date());
+              if (file !== null) download(file.name, file.text);
+            }}
           >
+            {t.download}
+          </button>
+          <button type="button" class="fm-button" data-action="sitting-again" onClick={() => store.newSitting()}>
             {b.takeSittingAgain}
           </button>
         </div>

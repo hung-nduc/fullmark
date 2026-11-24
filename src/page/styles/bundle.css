@@ -371,11 +371,6 @@
     font-size: 1.25em;
   }
 
-  .fm-overall-line {
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
-  }
-
   .fm-home-cards {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));

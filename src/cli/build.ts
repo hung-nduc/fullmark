@@ -413,9 +413,10 @@ export const readPageRuntimes = (folder: string): PageRuntimes => ({
  * What a build reads from `dist/`: the page runtime and styles, read once, when the first file needs them, the
  * paper's styles and a bundle's. `null` when they are missing next to the program.
  */
-export function runtimeReaders(
-  io: BuildIo,
-): Pick<RunContext, "runtime" | "paperCss"> & { bundleCss: () => string | null } {
+export function runtimeReaders(io: BuildIo): Pick<RunContext, "runtime" | "paperCss"> & {
+  bundleCss: () => string | null;
+  bundleRuntime: () => PageRuntimes | null;
+} {
   let loaded: Runtime | null | undefined;
   const runtime = (): Runtime | null => {
     if (loaded !== undefined) return loaded;
@@ -445,7 +446,19 @@ export function runtimeReaders(
       return null;
     }
   };
-  return { runtime, paperCss, bundleCss };
+  // a bundle's own runtime, one per language (`dist/bundle.en.js`, `dist/bundle.vi.js`), added after the page runtime
+  const bundleRuntime = (): PageRuntimes | null => {
+    const folder = io.runtimeDir ?? runtimeFolder();
+    try {
+      return {
+        en: readFileSync(join(folder, "bundle.en.js"), "utf8"),
+        vi: readFileSync(join(folder, "bundle.vi.js"), "utf8"),
+      };
+    } catch {
+      return null;
+    }
+  };
+  return { runtime, paperCss, bundleCss, bundleRuntime };
 }
 
 /** `quiz build FILE...` (COMMANDS.md): each file is checked as `check` does, then written as one page; nothing on errors. */

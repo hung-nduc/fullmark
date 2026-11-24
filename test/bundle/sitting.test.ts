@@ -6,6 +6,7 @@ import { pageQuizOf } from "../../src/build/page";
 import { loadQuiz } from "../../src/cli/load";
 import { bundleHash } from "../../src/core/bundle/hash";
 import { App } from "../../src/page/App";
+import "../../src/page/bundle/register";
 import { papersOf } from "../../src/page/bundle/info";
 import type { PageBundle, PageData } from "../../src/page/data";
 import { statusFor } from "../../src/page/status";
@@ -189,7 +190,9 @@ describe("one Submit (G6) and the overall score (G7, G27)", () => {
     const done = html(p);
     expect(done).toContain("data-overall");
     expect(done).toContain("The sitting is over");
-    expect(done).toContain("2 of 4 points, 50% overall");
+    // the score is said once, not as a line under the title (G38)
+    expect(done).not.toContain("points, 50% overall");
+    expect(done).not.toContain("fm-overall-line");
     expect(done).toContain("05:00 / 1:00:00");
     expect(done).toContain('data-action="sitting-again"');
     // no overall pass mark; Review on each card, no Take again under exam
@@ -226,11 +229,17 @@ describe("one Submit (G6) and the overall score (G7, G27)", () => {
     // the record outlives a reload
     const reopened = page([a, b], "exam", { timeLimit: HOUR }, p.memory);
     expect(reopened.store.result("b")?.attempt.plan.source).toBe("full");
-    // taking the sitting again: a new sitting, every paper new
+    // taking the sitting again (G39): a new sitting, every paper new, the home shown with the sitting not started
+    p.store.newSitting();
+    expect(p.store.paper.value).toBeNull();
+    expect(p.store.finished.value).toBe(false);
+    expect(p.store.running.value).toBe(false);
+    expect([state(p, "a").attempt.value.phase, state(p, "b").attempt.value.phase]).toEqual(["start", "start"]);
+    expect(state(p, "a").startedAt).toBeNull();
+    // Start begins the clock
     p.store.startSitting();
     expect(state(p, "a").sitting).not.toBe(sitting);
     expect(state(p, "a").attempt.value.state.answers).toEqual({});
-    expect(p.store.finished.value).toBe(false);
     expect(p.store.running.value).toBe(true);
   });
 });
