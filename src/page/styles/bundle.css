@@ -352,8 +352,16 @@
     margin: 0;
   }
 
+  .fm-overall-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 32px;
+    align-items: flex-start;
+  }
+
   .fm-overall-head {
     display: flex;
+    flex: 1 1 260px;
     flex-direction: column;
     gap: 4px;
   }
@@ -403,7 +411,7 @@
 
   .fm-home-card-actions {
     display: flex;
-    flex: 1 0 100%;
+    flex: none;
     flex-wrap: wrap;
     gap: 8px;
   }

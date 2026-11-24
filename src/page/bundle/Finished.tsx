@@ -55,57 +55,59 @@ export function Overall({ store, xs }: { store: Store; xs: PaperInfo[] }) {
   const star = pending > 0 ? "*" : "";
   return (
     <section class="fm-results fm-overall" data-overall aria-labelledby="fm-overall-title">
-      <div class="fm-overall-head">
-        <span class="fm-label">{exam ? b.overall : b.course}</span>
-        <h2 id="fm-overall-title">{exam ? b.sittingOver : b.everySubmitted}</h2>
-        {percent === null ? null : (
-          <span class="fm-overall-line">
-            {b.overallLine(num(earned, lang) + star, num(points, lang), `${percent}${star}`)}
-          </span>
-        )}
-      </div>
-      <div class="fm-results-top">
-        <div class="fm-score">
-          <p
-            class="fm-total"
-            data-earned={earned}
-            data-points={points}
-            data-pending={pending}
-            data-percent={percent ?? undefined}
-          >
-            <span class="fm-percent">
-              <Percent earned={earned} points={points} pending={pending} />
+      <div class="fm-overall-row">
+        <div class="fm-overall-head">
+          <span class="fm-label">{exam ? b.overall : b.course}</span>
+          <h2 id="fm-overall-title">{exam ? b.sittingOver : b.everySubmitted}</h2>
+          {percent === null ? null : (
+            <span class="fm-overall-line">
+              {b.overallLine(num(earned, lang) + star, num(points, lang), `${percent}${star}`)}
             </span>
-          </p>
-          <dl class="fm-facts">
-            <div class="fm-fact">
-              <dt>{t.pointsCell}</dt>
-              <dd data-cell="points">
-                <Points earned={earned} points={points} pending={pending} lang={lang} />
-              </dd>
-            </div>
-            {exam ? (
-              <div class="fm-fact fm-fact-time">
-                <dt>{t.timeUsedCell}</dt>
-                <dd data-cell="time">
-                  {limit === undefined ? clockText(timeUsed) : `${clockText(timeUsed)} / ${clockText(limit)}`}
-                  {limit !== undefined ? (
-                    <progress
-                      class="fm-timebar"
-                      aria-label={t.timeUsedCell}
-                      max={limit}
-                      value={Math.min(timeUsed, limit)}
-                    />
-                  ) : null}
+          )}
+        </div>
+        <div class="fm-results-top">
+          <div class="fm-score">
+            <p
+              class="fm-total"
+              data-earned={earned}
+              data-points={points}
+              data-pending={pending}
+              data-percent={percent ?? undefined}
+            >
+              <span class="fm-percent">
+                <Percent earned={earned} points={points} pending={pending} />
+              </span>
+            </p>
+            <dl class="fm-facts">
+              <div class="fm-fact">
+                <dt>{t.pointsCell}</dt>
+                <dd data-cell="points">
+                  <Points earned={earned} points={points} pending={pending} lang={lang} />
                 </dd>
               </div>
-            ) : (
-              <div class="fm-fact">
-                <dt>{b.papers}</dt>
-                <dd data-cell="papers">{b.submittedOf(store.submitted.value.length, xs.length)}</dd>
-              </div>
-            )}
-          </dl>
+              {exam ? (
+                <div class="fm-fact fm-fact-time">
+                  <dt>{t.timeUsedCell}</dt>
+                  <dd data-cell="time">
+                    {limit === undefined ? clockText(timeUsed) : `${clockText(timeUsed)} / ${clockText(limit)}`}
+                    {limit !== undefined ? (
+                      <progress
+                        class="fm-timebar"
+                        aria-label={t.timeUsedCell}
+                        max={limit}
+                        value={Math.min(timeUsed, limit)}
+                      />
+                    ) : null}
+                  </dd>
+                </div>
+              ) : (
+                <div class="fm-fact">
+                  <dt>{b.papers}</dt>
+                  <dd data-cell="papers">{b.submittedOf(store.submitted.value.length, xs.length)}</dd>
+                </div>
+              )}
+            </dl>
+          </div>
         </div>
       </div>
       {waiting > 0 ? (
