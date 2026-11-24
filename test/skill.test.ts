@@ -94,7 +94,12 @@ describe("skill/SKILL.md", () => {
         );
       }
       const known = flags(helpOf(path));
-      for (const word of words) {
+      for (const [i, word] of words.entries()) {
+        // the value of an option that takes one may start with a dash (`--sort -score`)
+        const before = words[i - 1];
+        if (before?.startsWith("--") && helpOf(path).includes(`${before} <`)) continue;
+        // a negated term of `library list` (`-taken:never`) is a filter, not a flag
+        if (/^-[a-z]+:/.test(word)) continue;
         const flag = /^(--?[a-zA-Z][\w-]*)/.exec(word);
         if (!flag) continue;
         expect(known.has(flag[1] as string), `${flag[1]} is not an option of \`quiz ${path.join(" ")} --help\``).toBe(
