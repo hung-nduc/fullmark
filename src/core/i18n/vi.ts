@@ -300,6 +300,7 @@ export const viPage = {
     takeAgain: "Làm lại",
     notStarted: "Chưa làm",
     submitted: (percent: string) => `Đã nộp · ${percent}%`,
+    partScore: (n: number, percent: string) => `Phần ${n} · ${percent}%`,
     submittedOf: (n: number, of: number) => `Đã nộp ${n} trên ${of}`,
     locked: "Đã khóa",
     opensAt: (percent: string, title: string) => `Mở khi đạt ${percent}% ở ${title}`,

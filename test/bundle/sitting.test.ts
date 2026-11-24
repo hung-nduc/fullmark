@@ -5,6 +5,8 @@ import { describe, expect, it } from "vitest";
 import { pageQuizOf } from "../../src/build/page";
 import { loadQuiz } from "../../src/cli/load";
 import { bundleHash } from "../../src/core/bundle/hash";
+import { enPage } from "../../src/core/i18n/en";
+import { viPage } from "../../src/core/i18n/vi";
 import { App } from "../../src/page/App";
 import "../../src/page/bundle/register";
 import { papersOf } from "../../src/page/bundle/info";
@@ -328,6 +330,71 @@ describe("a paper's result in the sitting is its last whole submit (step 10, G12
     take(p, "b");
     expect(p.store.finished.value).toBe(false);
     expect(p.store.submitted.value).toEqual(["b"]);
+  });
+});
+
+describe("a paper's home row after a one-part attempt (step 10, G15)", () => {
+  const parted = fixture("papers", "parted.md");
+  const row = (p: Page) => {
+    const x = papersOf(p.store)[0];
+    if (x === undefined) throw new Error("no row");
+    return x;
+  };
+  /** the whole paper, both answers right (2 of 2) */
+  const whole = (p: Page) => {
+    if (state(p, "parted").attempt.value.phase === "submitted") p.store.newAttempt("parted");
+    p.store.start("parted");
+    p.store.dispatch("parted", { type: "answer", question: "closest", answer: { choice: 0 } });
+    p.store.dispatch("parted", { type: "answer", question: "star", answer: { value: true } });
+    p.store.submit("parted");
+  };
+  /** part two alone, answered wrong (0 of 1) */
+  const partTwo = (p: Page) => {
+    if (state(p, "parted").attempt.value.phase === "submitted") p.store.newAttempt("parted");
+    p.store.start("parted", { part: "two" });
+    p.store.dispatch("parted", { type: "answer", question: "star", answer: { value: false } });
+    p.store.submit("parted");
+  };
+
+  it("never taken: not started, no second line", () => {
+    const p = page([parted, b], "level", { unlock: 80 });
+    expect([row(p).text, row(p).part, row(p).pass]).toEqual(["Not started", null, false]);
+  });
+
+  it("whole only: the whole result, no second line, in the pass colour", () => {
+    const p = page([parted, b], "level", { unlock: 80 });
+    whole(p);
+    expect([row(p).text, row(p).part, row(p).pass]).toEqual(["Submitted · 100%", null, true]);
+  });
+
+  it("one part only: that part's score alone, never as the paper's, and not in the pass colour", () => {
+    const p = page([parted, b], "level", { unlock: 80 });
+    partTwo(p);
+    expect([row(p).text, row(p).part, row(p).pass]).toEqual(["Part 2 · 0%", null, false]);
+    expect(p.store.record.value.parted).toBeUndefined();
+  });
+
+  it("whole, then a newer part: the whole result on the first line, the part's on the second; the pass colour follows the whole", () => {
+    const p = page([parted, b], "level", { unlock: 80 });
+    whole(p);
+    partTwo(p);
+    expect([row(p).text, row(p).part, row(p).pass]).toEqual(["Submitted · 100%", "Part 2 · 0%", true]);
+    // the row says it on the page, and a reload keeps it
+    expect(html(p)).toContain('<span class="fm-home-part">Part 2 · 0%</span>');
+    const again = page([parted, b], "level", { unlock: 80 }, p.memory);
+    expect([row(again).text, row(again).part]).toEqual(["Submitted · 100%", "Part 2 · 0%"]);
+  });
+
+  it("a part, then a newer whole: the whole result alone", () => {
+    const p = page([parted, b], "level", { unlock: 80 });
+    partTwo(p);
+    whole(p);
+    expect([row(p).text, row(p).part]).toEqual(["Submitted · 100%", null]);
+  });
+
+  it("the second line has its words in Vietnamese", () => {
+    expect(viPage.bundle.partScore(2, "60")).toBe("Phần 2 · 60%");
+    expect(enPage.bundle.partScore(2, "60")).toBe("Part 2 · 60%");
   });
 });
 

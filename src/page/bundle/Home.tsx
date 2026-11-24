@@ -390,8 +390,13 @@ export function Home({ store }: { store: Store }) {
                               <b>{b.locked}</b>
                               <span>{x.why}</span>
                             </>
-                          ) : (
+                          ) : x.part === null ? (
                             x.text
+                          ) : (
+                            <>
+                              <span>{x.text}</span>
+                              <span class="fm-home-part">{x.part}</span>
+                            </>
                           )}
                         </span>
                       </label>

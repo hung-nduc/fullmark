@@ -199,6 +199,12 @@
     font-weight: 600;
   }
 
+  /* a one-part attempt newer than the last whole submit: its score on a second line, muted and never in the pass colour (G15) */
+  .fm-home-state .fm-home-part {
+    font-weight: 400;
+    color: var(--muted);
+  }
+
   /* the chosen paper, beside the list and not in a card: only what it alone has */
   .fm-home-detail {
     display: flex;

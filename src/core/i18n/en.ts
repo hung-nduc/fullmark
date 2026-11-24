@@ -294,6 +294,8 @@ export const enPage = {
     takeAgain: "Take again",
     notStarted: "Not started",
     submitted: (percent: string) => `Submitted · ${percent}%`,
+    /** a paper's row after a one-part attempt newer than its last whole submit (step 10, G15): `Part 2 · 60%` */
+    partScore: (n: number, percent: string) => `Part ${n} · ${percent}%`,
     submittedOf: (n: number, of: number) => `${n} of ${of} submitted`,
     locked: "Locked",
     opensAt: (percent: string, title: string) => `Opens at ${percent}% on ${title}`,

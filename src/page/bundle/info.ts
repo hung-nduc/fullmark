@@ -15,6 +15,11 @@ export type PaperInfo = RingOf & {
   phase: "start" | "answering" | "submitted";
   /** what its state reads: "Submitted · 85%", "6 of 15 answered · 12:40 left", "Not started", or what opens it */
   text: string;
+  /**
+   * a one-part attempt newer than the paper's last whole submit (step 10, G15): its score on a second line, "Part 2 ·
+   * 60%"; null otherwise. The first line is the paper's last whole submit, so the row never contradicts the overall card.
+   */
+  part: string | null;
   /** a locked paper: what opens it */
   why: string;
   /** answered so far, over the plan (the rapid view's committed questions only) */
@@ -45,11 +50,21 @@ export function papersOf(store: Store): PaperInfo[] {
             : b.opensWhen(prev.title)) + (typeof unlock === "number" && waits(prev) ? ` · ${b.pendingOut}` : "")
         : "";
     const limit = limitOf(page, attempt);
-    const graded = state.graded.value;
+    // the paper's result is its last whole submit (the whole paper or its bank draw); a one-part attempt newer than it
+    // adds its own score on a second line, and a Retry missed adds nothing (G12, G15, G23)
+    const whole = (a: { plan: { source: string } }): boolean => a.plan.source === "full" || a.plan.source === "bank";
+    const hasWhole = phase === "submitted" && (store.record.value[page.id] !== undefined || whole(attempt));
+    const graded = hasWhole ? (store.result(page.id)?.graded ?? null) : null;
     const total = graded?.total;
     const percent = total === undefined ? null : percentOf(total.earned, total.points);
+    const own = phase === "submitted" && !whole(attempt) ? state.graded.value : null;
+    const partSection = attempt.plan.source === "section" ? attempt.plan.section : undefined;
+    const partN = page.sections.filter((sec) => sec.title !== null).findIndex((sec) => sec.id === partSection) + 1;
+    const partText =
+      own !== null && partSection !== undefined && partN > 0
+        ? b.partScore(partN, ((q) => (q === null ? "–" : num(q, page.uiLang)))(percentOf(own.total.earned, own.total.points)))
+        : null;
     const pass =
-      phase === "submitted" &&
       graded !== null &&
       ((page.passMark !== undefined && percent !== null && percent >= page.passMark) ||
         (store.bundle?.mode === "level" && typeof unlock === "number" && opens(unlock, graded.questions)));
@@ -70,11 +85,14 @@ export function papersOf(store: Store): PaperInfo[] {
       })),
       why,
       pass,
+      part: graded !== null && !whole(attempt) ? partText : null,
       counts,
       text: locked
         ? why
         : phase === "submitted"
-          ? b.submitted(percent === null ? "–" : num(percent, page.uiLang))
+          ? graded !== null
+            ? b.submitted(percent === null ? "–" : num(percent, page.uiLang))
+            : (partText ?? b.notStarted)
           : phase === "answering"
             ? [
                 t.answeredOf(counts.answered, counts.total),

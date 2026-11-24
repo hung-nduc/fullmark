@@ -279,6 +279,36 @@ test("the home's actions: Start part N, Continue, Start over, and the keyboard",
   await expect(detail(page).locator("[data-action=start]")).toHaveText("Start");
 });
 
+test("a paper's row keeps its last whole submit, and a newer one-part attempt adds a second line (step 10, G15)", async ({
+  page,
+}) => {
+  const { url } = course("free");
+  await page.goto(url);
+  const state = row(page, "waves").locator(".fm-home-state");
+  const waves = await startFromHome(page, "waves");
+  await answer(waves, WAVES);
+  await submit(waves);
+  await waves.locator("[data-action=course]").click();
+  // the whole paper only: its result, no second line
+  await expect(state).toHaveText(/^Submitted · \d+%$/);
+  await expect(state.locator(".fm-home-part")).toHaveCount(0);
+  const wholeText = ((await state.textContent()) ?? "").trim();
+  const pass = await state.getAttribute("data-pass");
+  // Take again, then Part 2 alone with nothing answered: 0%
+  await detail(page).locator("[data-action=take-again]").click();
+  await detail(page).locator("label.fm-part").filter({ hasText: "Part 2" }).click();
+  await detail(page).locator("[data-action=start]").click();
+  await submit(paper(page, "waves"));
+  await paper(page, "waves").locator("[data-action=course]").click();
+  // the row says the whole result first, the part's score under it, and the pass colour is the whole's
+  await expect(state.locator("span").first()).toHaveText(wholeText);
+  await expect(state.locator(".fm-home-part")).toHaveText("Part 2 · 0%");
+  expect(await state.getAttribute("data-pass")).toBe(pass);
+  // the row's accessible name carries both lines
+  await expect(row(page, "waves").locator("input")).toHaveAccessibleName(/Submitted · \d+%.*Part 2 · 0%/);
+  await noViolations(page);
+});
+
 test("moving between papers: the paper list, P, a square of another paper, a fragment and Back", async ({ page }) => {
   const { url } = course("free");
   await page.goto(url);
