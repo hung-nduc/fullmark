@@ -33,6 +33,10 @@ if (dataElement && root) {
   const run = (): void => {
     // a bundle page whose bundle runtime did not load: one plain line, never a blank page
     if (data.bundle !== undefined && !bundleReady()) {
+      // no store runs, so the look is the device's: the page's themes are set by an attribute, not by a media query
+      document.documentElement.dataset.theme = window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
       root.textContent = "";
       preact.render(<BundleMissing lang={data.quizzes[0]?.uiLang} />, root);
       return;
