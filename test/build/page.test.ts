@@ -123,15 +123,16 @@ describe("page runtime budget", () => {
 
 describe("the bundle runtime (TECHNICAL_DESIGN.md, section 7)", () => {
   for (const lang of ["en", "vi"] as const) {
-    it(`the page runtime and the bundle runtime are each under 64 KB gzipped, and the page runtime holds no bundle code: ${lang}`, () => {
+    it(`the page runtime is under 64 KB gzipped and the bundle runtime under 32 KB, and the page runtime holds no bundle code: ${lang}`, () => {
       const page = readFileSync(join(dist, `page.${lang}.js`), "utf8");
       const bundle = readFileSync(join(dist, `bundle.${lang}.js`), "utf8");
       const sizes = [page, bundle].map((s) => gzipSync(Buffer.from(s)).length);
       console.log(
-        `runtimes (${lang}): page ${sizes[0]} + bundle ${sizes[1]} = ${(sizes[0] ?? 0) + (sizes[1] ?? 0)} bytes gzipped (each limit ${64 * 1024})`,
+        `runtimes (${lang}): page ${sizes[0]} + bundle ${sizes[1]} = ${(sizes[0] ?? 0) + (sizes[1] ?? 0)} bytes gzipped (limits ${64 * 1024} and ${32 * 1024})`,
       );
       expect(sizes[0]).toBeLessThan(64 * 1024);
-      expect(sizes[1]).toBeLessThan(64 * 1024);
+      // the bundle runtime has a limit of its own (step 9, G43; TECHNICAL_DESIGN.md, "Budgets")
+      expect(sizes[1]).toBeLessThan(32 * 1024);
       // the home's own class is in the bundle runtime alone
       expect(bundle).toContain("fm-home-cards");
       expect(page).not.toContain("fm-home-cards");
