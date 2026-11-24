@@ -1,7 +1,8 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { runBundleCheck } from "../src/cli/bundle-check";
 import { checkFile } from "../src/cli/check";
 import { capture } from "./helpers/cli";
 import { type Fenced, fencedBlocks } from "./helpers/fenced";
@@ -100,4 +101,39 @@ describe("the examples of guide/GUIDE.md", () => {
       expect(text, type).toContain(`type=${type}`);
     }
   });
+});
+
+/**
+ * The "Bundles" part's `bundle-example` blocks (step 9): each is a `BUNDLE.yaml`, written beside the papers of
+ * `examples/course/` (the guide names them) and held to `quiz bundle check --strict`: no error and no warning.
+ */
+const bundles = fencedBlocks(readFileSync(guidePath, "utf8")).filter((b) => b.info === "bundle-example");
+
+describe("the bundle examples of guide/GUIDE.md", () => {
+  it("has a bundle example, and the guide points at the course", () => {
+    expect(bundles.length).toBeGreaterThanOrEqual(2);
+    expect(readFileSync(guidePath, "utf8")).toContain("examples/course/");
+  });
+
+  for (const block of bundles) {
+    it(`the bundle-example block at line ${block.line} passes bundle check`, () => {
+      const dir = mkdtempSync(join(tmpdir(), "fullmark-guide-bundle-"));
+      try {
+        // a `.git` stops the search for a `fullmark.toml` above the temporary folder
+        mkdirSync(join(dir, ".git"));
+        cpSync(join(root, "examples", "course"), dir, { recursive: true });
+        writeFileSync(join(dir, "bundle.yaml"), `${block.text}\n`);
+        const { io, out, err } = capture(dir);
+        const code = runBundleCheck(
+          "bundle.yaml",
+          { profile: null, config: null, strict: true, json: false, plain: true },
+          io,
+        );
+        expect([code, ...err], `guide/GUIDE.md line ${block.line}: ${out.join("\n")}`).toEqual([0]);
+        expect(out.at(-1)).toBe("bundle.yaml: 0 errors, 0 warnings");
+      } finally {
+        rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+      }
+    });
+  }
 });

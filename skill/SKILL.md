@@ -44,6 +44,8 @@ For a new quiz, look for `brief.yaml` in the quiz folder and read it before aski
 
 While the user watches you iterate, they can run `quiz build quiz.md --watch --serve`; that is theirs to start.
 
+**Offer a bundle** when the user wants a course sent as one file, papers taken in turn (each opening on the one before), or a mock exam made from several papers with one clock and one score: write a `BUNDLE.yaml` beside the papers as `quiz guide` says (the "Bundles" part). Run `quiz bundle check BUNDLE.yaml --strict` before `quiz bundle build BUNDLE.yaml`, and fix the papers, never the bundle, when a `bundle.*` rule fires. An `exam` bundle's learner sends back one sitting file: grade it with `quiz grade sitting.json --quiz paper1.md --quiz paper2.md ...`, one `--quiz` for each paper.
+
 ## Review what you wrote
 
 An agent-written quiz can have a wrong answer key, or a question that is not in the material. Only the learner can judge that.
