@@ -15,13 +15,14 @@ As in step 9 ([archive/STEP9.md](archive/STEP9.md), Handoff): the planner writes
 | Slice | State | Commits |
 |---|---|---|
 | plan | **drafted (2026-11-24)** while step 9's last slice was being built, from the owner's direction: 1.5.0 is a refactor, bug fixes and the first three small features; the next three are 1.6.0. **G1 to G7 decided as recommended (2026-11-24)** | this file |
-| 10a to 10e | outlined; each briefed in turn; **10a next** | |
+| 10a | briefed (2026-11-24) from G1; **waiting on the owner's approval** and G8 (in the brief); Opus | |
+| 10b to 10e | outlined; each briefed in turn | |
 
 ### Next
 
 1. **Step 9 is done:** 1.4.0 shipped and step 9 archived on 2026-11-24 ([archive/STEP9.md](archive/STEP9.md)). Carried into 10b from its last review: `quiz grade --help` says `--quiz` may be repeated (step 9, G42); the budget test holds the bundle runtime to 32 KB gzipped per language (step 9, G43); the finished course's overall card leaves no band under its title on a wide screen. Still with the owner: pushing `main` and the tags `v1.1.0` to `v1.4.0`. `docs/README.md`'s doubled sentence and step 9's modes were fixed while archiving step 9, so 10b's docs item is `docs/design/TODO.md` alone.
 2. **Waiting on the owner:** any bugs they have met using 1.x (they go into 10b).
-3. Then the planner briefs 10a.
+3. **Waiting on the owner:** approving 10a's brief and deciding G8 (in the brief). Then one Opus agent builds it in its own worktree from `main`.
 
 ## Goal
 
@@ -48,7 +49,7 @@ Step 9's rules hold ([archive/STEP9.md](archive/STEP9.md), "Rules for every slic
 
 ## Gaps
 
-G1 to G7 are decided ([STEP10-GAPS.md](STEP10-GAPS.md)), all as recommended; G4 to G6 are written into COMMANDS.md (`quiz bundle grade`, `quiz guide`, `quiz library list`) and the library-query proposal says it is adopted. New gaps are added here from G8.
+G1 to G7 are decided ([STEP10-GAPS.md](STEP10-GAPS.md)), all as recommended; G4 to G6 are written into COMMANDS.md (`quiz bundle grade`, `quiz guide`, `quiz library list`) and the library-query proposal says it is adopted. G8 is in 10a's brief. New gaps are added here from G9.
 
 
 ## Slices (outline)
@@ -62,6 +63,42 @@ G1 to G7 are decided ([STEP10-GAPS.md](STEP10-GAPS.md)), all as recommended; G4 
 | **10e** | Filters on `quiz library list` (G6); then the guide, the skill and `1.5.0`; ship | Sonnet | 10b to 10d reviewed, G6 |
 
 10c and 10d touch different files and can be built side by side once 10a is in `main`.
+
+## Slice 10a: the refactor
+
+**Briefed on 2026-11-24**, from G1 as decided ([STEP10-GAPS.md](STEP10-GAPS.md)) and G8 below once the owner decides it. Built on **Opus**, in its own worktree on a branch built on `main` (1.4.0). Not shipped on its own.
+
+### Gap to decide before the slice starts
+
+- **G8. What "byte-identical" means for code that moves inside a runtime.** The page runtime, the bundle runtime and the three forms' scripts are minified bundles inlined into pages; moving code between modules changes their bytes (module order, minified names) even when nothing behaves differently, so a page golden cannot stay byte-identical through task 1 or 2. *Recommendation:* the CLI's output, every non-page golden, and every page outside its inline scripts stay byte-identical; a page may change only in an inline script and its CSP hash, checked as the step 9 reviews did (the scripts and hashes set aside); each runtime's gzipped size may grow by at most 256 bytes, and the report gives each before and after.
+
+### Read first
+
+- This plan: Goal, Rules (a refactor changes no output; one move per commit), G1. CLAUDE.md.
+- **The design, which wins:** TECHNICAL_DESIGN.md, section 7 (the architecture, the foundations, "Bundles, as built in 1.4", the budgets) and section 11 (testing). The code comments cite the design and the plans; a moved comment keeps its citation.
+- The guards that must keep passing: `test/cli-graph.test.ts` (a command loads only what it uses), `test/startup.test.ts` and its budget, `e2e/budget.spec.ts`, the goldens.
+- Code: `src/page/store.ts`; `src/page/bundle/` and `src/page/seam.ts` (the bundle runtime, 9d); `src/brief-form/`, `src/review/`, `src/grade-form/` (each `main.tsx`, `state.ts`, `keys.ts`, `logic.ts`, and `review/look.ts`, which the others already share); `src/grade-form/Form.tsx`; `src/cli/main.ts`; `scripts/build-page.mjs`, `scripts/bundles.mjs`.
+
+### Tasks
+
+Measure first: before any move, record each runtime's gzipped size (`dist/page.en.js`, `page.vi.js`, `bundle.en.js`, `bundle.vi.js`, and the three forms' scripts) and the check's time, for the report.
+
+1. **The bundle's state out of `src/page/store.ts`** (1,286 lines, about 120 of them the bundle's: the sitting and its lifecycle, `submitted`, `reached` and unlocking, the record, the paper on show, `go`, `startSitting`, `newSitting`, `again`, `sittingFor`). Into a module of its own, for example `src/page/store-bundle.ts`, which `createStore` calls with what it needs (the quizzes, the saver, the clock, the seed) and which returns the bundle's part of `Store`. It stays in the page runtime: the store needs it before the bundle runtime runs, and moving it into the bundle runtime would be a new seam, not a move. The `Store` type and every caller stay as they are. Its tests move with it, unchanged.
+2. **One kit for the three browser forms.** `brief-form`, `review` and `grade-form` each boot the same way (read `#fm-data`, find `#fm-root`, the look, the phone's media query closing the sidebar, render, keys, the `ready` flag on `window`) and keep the same state for the same jobs (`phone`, `sidebar`, `dialog`, `sending`, `problem`, `current`). Put the shared part in `src/form-kit/` (`boot.tsx`, `state.ts`, `keys.ts`, and `look.ts` moved from `review/`), each form keeping only what is its own. A difference between the forms (the review form's scroll on save, the grade form's code focus) stays the form's, passed in, never merged away. Each form's served page behaves as before: its e2e specs pass unchanged.
+3. **`src/grade-form/Form.tsx` cut by part** (1,665 lines): the icons (`icons.tsx`), the grading box and its controls (`Box.tsx`: `Control`, `VerdictGroup`, `NoteField`, `GivenChip`, `Box`), the answer and sample (`Answer.tsx`), the cards (`Card.tsx`), the top bar (`Bar.tsx`), the sidebar (`Side.tsx`), the dialog (`Dialog.tsx`), and the foot and saved card (`Foot.tsx`); `Form.tsx` keeps `Form` alone. Pure moves: no component's markup, props or classes change.
+4. **`src/cli/main.ts` registering each command from the command's own file** (1,084 lines, 41 `.command(...)` calls). Each command's registration (its arguments, options, help and the action that lazily imports its module) moves to `src/cli/commands/<name>.ts`, exporting one `register(program, run)`; `main.ts` keeps the program, the shared options, `terminalIo`, the outcome and the order of registration. A registration file imports only `commander`, `choices` and types: the command's own module is still loaded only by its action (`await import(...)`), so `cli-graph.test.ts` and the startup budget hold, and `quiz --help` and each `quiz <command> --help` are byte-identical (their goldens).
+5. **The check.** `npm run build && npm run check` passes after each task's commits; the report gives the final run.
+
+### Done when
+
+- `npm run build`, then `npm run check` as one command, nothing else running, passes; each part's counts and times, the budgets and the startup time reported, before and after.
+- Goldens as G8 decides: list every changed golden and show it differs only in an inline script and its CSP hash; each runtime's gzipped size before and after.
+- One move per commit, each passing the typecheck and its unit tests; explicit paths; the model's `Co-Authored-By` line; no push, no tag.
+- No test removed or loosened; every moved test says where it went.
+
+### Report
+
+What moved, per task, with the commits; the sizes and times before and after; the changed goldens; anything done differently and why; any new gap from G9 with a recommendation; and, from what the moves showed, any further refactor worth doing (named, not done).
 
 ## After 1.5: 1.6.0 (the owner's order)
 
