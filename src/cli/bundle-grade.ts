@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { type Attempt, parseResults } from "../core/attempt";
-import { SITTING_FORMAT } from "../core/attempt/serialise";
+import { isSittingFile } from "../core/attempt/serialise";
 import { grade } from "../core/grade";
 import { en } from "../core/i18n";
 import type { Quiz } from "../core/ir";
@@ -31,14 +31,6 @@ const percentOf = (earned: number, points: number): number | null =>
 
 /** What a results file says of its bundle: the stamp, or why it has none. */
 type Stamp = { ok: true; hash: string; sitting: string } | { ok: false; message: string };
-
-function isSittingFile(text: string): boolean {
-  try {
-    return (JSON.parse(text.replace(/^﻿/, "")) as { format?: unknown } | null)?.format === SITTING_FORMAT;
-  } catch {
-    return false;
-  }
-}
 
 async function stampOf(text: string): Promise<Stamp> {
   if (isSittingFile(text)) {

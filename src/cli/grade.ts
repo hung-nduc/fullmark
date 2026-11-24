@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import type { Attempt, parseResults } from "../core/attempt";
-import { SITTING_FORMAT } from "../core/attempt/serialise";
+import { isSittingFile } from "../core/attempt/serialise";
 import { grade } from "../core/grade";
 import { en, vi } from "../core/i18n";
 import type { Quiz } from "../core/ir";
@@ -199,7 +199,7 @@ export async function runGrade(patterns: readonly string[], opts: GradeOptions, 
       continue;
     }
     const text = peek(resolve(io.cwd, item.file));
-    if (text === null || !text.includes(SITTING_FORMAT)) {
+    if (text === null || !isSittingFile(text)) {
       units.push({ kind: "file", file: item.file });
       continue;
     }

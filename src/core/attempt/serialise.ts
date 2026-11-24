@@ -8,6 +8,15 @@ export const RESULTS_VERSION = 2;
 export const SITTING_FORMAT = "fullmark-sitting";
 export const SITTING_VERSION = 1;
 
+/** Whether the text of a file is a sitting file: a JSON object whose `format` says so (a word in an answer does not). */
+export function isSittingFile(text: string): boolean {
+  try {
+    return (JSON.parse(text.replace(/^\uFEFF/, "")) as { format?: unknown } | null)?.format === SITTING_FORMAT;
+  } catch {
+    return false;
+  }
+}
+
 /** The sitting file: the papers' results in the bundle's order, each unchanged. */
 export function sittingOf(
   bundle: { hash: string; sitting: string },

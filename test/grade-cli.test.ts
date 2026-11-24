@@ -261,4 +261,17 @@ describe("quiz grade", () => {
     expect(readFileSync(join(t.dir, "a-report.md"), "utf8")).toBe(md);
     t.done();
   });
+
+  it("grades a results file whose answer mentions the sitting format: only its own `format` makes a file a sitting file", async () => {
+    const t = setup();
+    writeFileSync(
+      join(t.dir, "a.json"),
+      results(t.dir, { prime: { choice: 0 }, essay: { text: "a file of format fullmark-sitting holds papers" } }),
+    );
+    const c = capture(t.dir);
+    expect(await runGrade(["a.json"], OPTS, c.io)).toBe(0);
+    expect(c.err.join("\n")).toBe("");
+    expect(readFileSync(join(t.dir, "a-report.md"), "utf8")).toContain("# Report: Mixed");
+    t.done();
+  });
 });
