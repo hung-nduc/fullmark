@@ -7,8 +7,9 @@ gitHeavy(); // a git call costs about 225 ms on Windows: see test/helpers/git-ti
 
 /**
  * Every library command has a contract test (STEP4.md, step 4's "Done when"): a test that runs it as a subprocess with
- * `--json` and checks the object it prints. This reads the commands of the `library` group in `src/cli/main.ts` and fails
- * for one with no such test, so a command added later cannot go without.
+ * `--json` and checks the object it prints. This reads the commands of the `library` group where they are registered,
+ * `src/cli/commands/library.ts` (in `src/cli/main.ts` until step 10, 10a), and fails for one with no such test, so a
+ * command added later cannot go without.
  *
  * A contract test is either a golden case (`test/golden/library/<case>/`, which runs `node dist/cli.js` as a subprocess and
  * holds `stdout.txt`) whose arguments are `library COMMAND ... --json`, or, for the commands that serve a form and wait
@@ -16,7 +17,7 @@ gitHeavy(); // a git call costs about 225 ms on Windows: see test/helpers/git-ti
  * its `listening` line and its outcome.
  */
 const root = resolve(import.meta.dirname, "..");
-const main = readFileSync(join(root, "src", "cli", "main.ts"), "utf8");
+const main = readFileSync(join(root, "src", "cli", "commands", "library.ts"), "utf8");
 const golden = join(root, "test", "golden", "library");
 
 /** The commands of the `library` group, `template add` as `template add`. */
