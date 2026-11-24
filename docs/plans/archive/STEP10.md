@@ -2,7 +2,7 @@
 
 > **Archived (2026-11-24).** Step 10 is closed and 1.5.0 is shipped (tag `v1.5.0` on `653186e4`, `~/fullmark-dist/fullmark-1.5.0.tgz`, installed in `~/.local`). Its Goal holds: every golden the refactor touched is byte-identical, and every one that changed is a fixed bug or a feature, listed in the reviews; `npm run check` passes in both browsers in 7 min 38 s, nothing skipped (7 min 36 s at step 9's end); `quiz bundle grade` gives the score of the overall card (checked in e2e); `quiz guide` is styled in a terminal and byte for byte the Markdown when piped; `quiz library list` filters as COMMANDS.md says. Smoke test of the installed CLI: `quiz --version` gives `fullmark 1.5.0`; `quiz guide` styled in a terminal, the Markdown when piped; `quiz bundle check examples/course/exam.yaml` clean; `quiz bundle grade` on the sitting golden's file gives "Overall 4 of 21 points, 19%", as its golden; `quiz bundle build` writes the page; `quiz library list -taken:never` and `tags:` (refused, "did you mean `tag:`?") as designed.
 >
-> **After step 10:** step 11 (1.6.0) is not planned yet. The owner's order ("After 1.5" below): Retry missed across a course; `--log FILE`; `--background` for the one-shot server. The planner drafts `docs/plans/STEP11.md` on the owner's word. The owner pushes `main` and the tags `v1.1.0` to `v1.5.0` to GitHub.
+> **After step 10:** step 11 (1.6.0), the three features of the owner's order ("After 1.5" below), in [../STEP11.md](../STEP11.md). The owner pushes `main` and the tags `v1.1.0` to `v1.5.0` to GitHub.
 
 ## Handoff (2026-11-24): start here
 
