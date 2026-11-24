@@ -219,3 +219,21 @@ The course's home itself is drawn three ways beside the first draft, each in the
 **G36. How a paper is taken again from the finished course.** Once every paper is submitted, Papers becomes Home 3's cards, so the split list and its Take again are gone. **Recommendation:** each card's head carries the paper's own actions, **Review** and, under `free` and `level`, **Take again** (which starts the paper at once, beginning a new sitting by G22, and the home returns to the split list); under `exam` only Review, the sitting being taken again from the overall card. (9c)
 
 **Decided by the owner on 2026-11-24, as recommended.**
+
+## From 9c's review (2026-11-24)
+
+**G37. The runtime near its limit again.** `page.vi.js` 64,699 of 65,536 bytes gzipped after 9c; 9d's sitting file adds more. **Recommendation:** 9d's first task moves the bundle-only page code (the home, the finished course, the paper list, the Submit all dialog) into a bundle runtime that only `bundle build` uses, as `bundle.css` is; single-quiz pages get smaller and change in the runtime only. (9d)
+
+**Decided by the owner on 2026-11-24, as recommended.**
+
+**G38. The overall card says the score three times.** **Recommendation:** drop the line "N of M points, X% overall" under its title; the card keeps its label, title, percentage and facts, with its action under them. (9d)
+
+**Decided by the owner on 2026-11-24, as recommended.**
+
+**G39. Take the sitting again starts the clock at once.** **Recommendation:** it returns the home to a sitting not started, every paper new, where Start begins the clock; Take again on one paper under `free` and `level` (G36) stays as it is. (9d)
+
+**Decided by the owner on 2026-11-24, as recommended.**
+
+**G40. A Retry missed after every paper is submitted, under `free` and `level`.** **Recommendation:** accept 9c's record: the finished course shows each paper's last whole submit, in every mode, and a Retry missed never changes it. (9c, in the design)
+
+**Decided by the owner on 2026-11-24, as recommended.**
