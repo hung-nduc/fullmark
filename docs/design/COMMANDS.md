@@ -244,7 +244,7 @@ quiz bundle grade BUNDLE.yaml RESULTS... [--json]
 
 `RESULTS` is a sitting file (from an `exam` bundle), or the `results-v2` files of one `free` or `level` sitting: every file carries the same `bundle.hash` and `bundle.sitting`. The bundle file is checked first, as `quiz bundle check` does, and its papers are the `--quiz` files: each paper is graded on its own, as `quiz grade` grades it, then one overall line follows: `Overall 45 of 64 points, 70%`, points waiting for a grader shown as `quiz grade` shows them. There is no overall pass mark. With `--json`, the papers as `quiz grade --json` reports several files, and `"overall": {"earned", "possible", "pending", "percent"}` beside them.
 
-Exit `2` when the files belong to different sittings or to another bundle (the message names which), when a file is neither a sitting file nor a `results-v2` with a `bundle`, or when the bundle file does not pass its check. A paper of the bundle with no results in the files is graded as not taken (0 of its points) and named on stderr.
+Exit `2` when the files belong to different sittings or to another bundle (the message names which), when a file is neither a sitting file nor a `results-v2` with a `bundle`, or when the bundle file does not pass its check.
 
 ### quiz bundle check
 

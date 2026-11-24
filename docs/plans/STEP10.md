@@ -48,7 +48,9 @@ Step 9's rules hold ([STEP9.md](STEP9.md), "Rules for every slice", extending st
 
 ## Gaps
 
-G1 to G6 are decided ([STEP10-GAPS.md](STEP10-GAPS.md)), all as recommended; G4 to G6 are written into COMMANDS.md (`quiz bundle grade`, `quiz guide`, `quiz library list`) and the library-query proposal says it is adopted. New gaps are added here from G7.
+G1 to G6 are decided ([STEP10-GAPS.md](STEP10-GAPS.md)), all as recommended; G4 to G6 are written into COMMANDS.md (`quiz bundle grade`, `quiz guide`, `quiz library list`) and the library-query proposal says it is adopted. New gaps are added here from G8.
+
+- **G7. `quiz bundle grade` with a paper missing.** Under `free` and `level` the learner may send the files of some papers only. *Recommendation:* a paper with no results among the files counts as not taken (0 of its points) in the overall line, and stderr names it, so the overall is always over the whole course; `--json` lists it with `"taken": false`.
 
 ## Slices (outline)
 
