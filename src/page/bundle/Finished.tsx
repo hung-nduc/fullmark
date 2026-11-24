@@ -6,9 +6,10 @@ import { Percent, Points } from "../ResultsCard";
 import { PaperRing } from "../Ring";
 import { num, percentOf } from "../results";
 import { ResultCellButton } from "../Sidebar";
-import { clockText, download, type Store, sittingFor } from "../store";
+import { clockText, download, type Store } from "../store";
 import type { PaperInfo } from "./info";
 import { opens } from "./logic";
+import { sittingFor } from "./store";
 
 /** The pass colour of a score (G33): the paper's `pass_mark` reached or, under `level`, the share that opens the next. */
 function passes(store: Store, x: PaperInfo, graded: Graded): boolean {
