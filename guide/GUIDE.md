@@ -1,6 +1,6 @@
 # Writing a quiz for fullmark
 
-This is the authoring guide, printed by `quiz guide`. It says how a quiz is written in Markdown, from the smallest file to a timed exam. The commands that work on a quiz are in `quiz --help`; the rules an agent follows are in `quiz agent-guide`.
+This is the authoring guide, printed by `quiz guide` (styled in a terminal, this Markdown as it is when piped or with `--plain`). It says how a quiz is written in Markdown, from the smallest file to a timed exam. The commands that work on a quiz are in `quiz --help`; the rules an agent follows are in `quiz agent-guide`.
 
 A quiz is one UTF-8 Markdown file. `quiz build` turns it into one offline HTML page; `quiz check` tells you what is wrong with it, with a line number and a fix for every finding. Every example below is a `quiz-example` block that passes `quiz check` (a test runs each one), so you can copy any of them.
 
@@ -745,7 +745,13 @@ quiz bundle build exam.yaml
 quiz grade exam-sitting-20261124-090200.json --quiz 01-waves.md --quiz 02-spectra.md --quiz 03-drill.md
 ```
 
-It prints one line for each paper and no overall line. `quiz replay` and the library commands do not read a sitting file.
+It prints one line for each paper and no overall line. For the sitting's overall score, name the bundle and give `quiz bundle grade` the sitting file (under `free` and `level`, the results files of one sitting):
+
+```text
+quiz bundle grade exam.yaml exam-sitting-20261124-090200.json
+```
+
+It grades each paper as `quiz grade` does, then adds one line, `Overall 45 of 64 points, 70%`; there is no overall pass mark, and a paper with no results counts as not taken. `quiz replay` and the library commands do not read a sitting file.
 
 A complete course, with a bundle for each mode, is in `examples/course/` of the fullmark repository.
 
