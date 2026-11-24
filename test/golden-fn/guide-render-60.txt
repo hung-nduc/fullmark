@@ -1,0 +1,67 @@
+\e[35m\e[1mThe\e[22m \e[1mrenderer's\e[22m \e[1mfixture\e[22m\e[39m
+\e[2m━━━━━━━━━━━━━━━━━━━━━━\e[0m
+
+A paragraph with \e[3memphasis\e[23m, \e[1mstrong\e[22m \e[1mtext\e[22m, \e[9mstruck\e[29m words, \e[36minline\e[39m
+\e[36mcode\e[39m, a \e[4mlink\e[24m \e[4mto\e[24m \e[4ma\e[24m \e[4mpage\e[24m \e[2m(https://example.com/page)\e[22m, an
+autolink \e[4mhttps://example.com/auto\e[24m, a \e[4mjump\e[24m inside the page
+and an image \e[2m[image:\e[22m \e[2ma\e[22m \e[2mchart]\e[22m. It is long enough to be
+wrapped at a narrow width, and it ends with a hard break
+and a second line.
+
+\e[36m\e[1mSecond\e[22m \e[1mlevel\e[22m\e[39m
+
+\e[33m\e[1mThird\e[22m \e[1mlevel\e[22m\e[39m
+
+#### \e[1mFourth\e[22m \e[1mlevel\e[22m
+
+\e[2m•\e[0m A bullet that is long enough to wrap onto a second line
+  when the terminal is narrow
+\e[2m•\e[0m A second bullet with \e[36mcode\e[39m in it
+  \e[2m•\e[0m A nested bullet
+  \e[2m•\e[0m Another nested bullet
+\e[2m•\e[0m A third bullet
+
+\e[2m3.\e[0m An ordered list that starts at three
+\e[2m4.\e[0m And goes on
+
+\e[2m•\e[0m A loose list
+
+\e[2m•\e[0m Its items are set apart
+
+\e[2m│\e[0m A block quote of one paragraph, long enough to wrap when
+\e[2m│\e[0m the terminal is narrow.
+\e[2m│\e[0m
+\e[2m│\e[0m \e[2m│\e[0m A quote inside a quote.
+
+\e[1mKey\e[22m\e[2m │ \e[0m\e[1mMeaning\e[22m
+\e[2m────┼───────────────────────────────────────────────────────\e[0m
+\e[36ma\e[39m  \e[2m │ \e[0mThe first, short
+\e[36mbb\e[39m \e[2m │ \e[0mThe second, which is long enough that its cell must
+   \e[2m │ \e[0mwrap when the table is drawn to a narrow width
+
+\e[1mAlpha\e[22m    aaaaaaaaaaaaaaaaaaaa
+\e[1mBravo\e[22m    bbbbbbbbbbbbbbbbbbbb
+\e[1mCharlie\e[22m  cccccccccccccccccccc
+\e[1mDelta\e[22m    dddddddddddddddddddd
+
+\e[1mAlpha\e[22m    one
+\e[1mBravo\e[22m    two
+\e[1mCharlie\e[22m  three
+\e[1mDelta\e[22m    four
+
+\e[2m────────────────────────────────────────────────────────────\e[0m
+
+    \e[35mdef\e[39m \e[34mtotal\e[39m(\e[33mxs\e[39m):
+        \e[90m# the sum\e[39m
+        \e[35mreturn\e[39m \e[34msum\e[39m(x \e[35m*\e[39m \e[36m2\e[39m \e[35mfor\e[39m x \e[35min\e[39m xs) \e[35m+\e[39m \e[36m1\e[39m  \e[90m# "two"\e[39m
+
+    plain text, as it is
+      indented
+
+    ## A question {type=single}
+
+    - [x] yes
+
+Vietnamese stays whole: Ước lượng và đánh giá, chữ ký.
+
+<div>raw html block</div>

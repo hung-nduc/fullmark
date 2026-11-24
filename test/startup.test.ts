@@ -23,6 +23,8 @@ const LIMIT_CHECK_MS = 180;
  * a value read from the library (a quiz name) has the 100 ms COMMANDS.md gives it. Measured on 2026-11-23: about 25 and 65 ms.
  */
 const LIMIT_COMPLETE_MS = LIMIT_VERSION_MS;
+/** `quiz guide --plain` prints a file of the package, as `--version` prints a line: it has its limit (step 10, 10d). */
+const LIMIT_GUIDE_MS = LIMIT_VERSION_MS;
 const LIMIT_COMPLETE_LIBRARY_MS = 100;
 const RUNS = 7;
 const ROUNDS = 2;
@@ -114,6 +116,11 @@ describe("startup budget", () => {
 
   it("quiz check on a small quiz costs under its limit beyond bare Node", () => {
     expect(share("quiz check", ["check", "quiz.md"], LIMIT_CHECK_MS)).toBeLessThan(LIMIT_CHECK_MS);
+  }, 60_000);
+
+  it("quiz guide --plain (and a guide piped, which is the same) costs under the limit of quiz --version beyond bare Node", () => {
+    // the Markdown as it is: it loads no parser, no renderer, no highlighter (test/cli-graph.test.ts)
+    expect(share("quiz guide --plain", ["guide", "--plain"], LIMIT_GUIDE_MS)).toBeLessThan(LIMIT_GUIDE_MS);
   }, 60_000);
 
   it("quiz __complete for a subcommand costs under its limit beyond bare Node", () => {

@@ -314,6 +314,36 @@ describe("what each command loads", () => {
       expect(closure(entry(name))).not.toContain(chunk);
   });
 
+  it("plain guide loads nothing new: the styled renderer is a chunk of its own, reached from guide by a dynamic import() alone, and so is the highlighter, which loads Shiki only when a block needs it", () => {
+    const guide = chunkWith("// src/cli/guide.ts");
+    const render = chunkWith("// src/cli/guide-render.ts");
+    const highlight = chunkWith("// src/build/highlight.ts");
+    expect(render).not.toBe(guide);
+    // the guide's own closure (what `quiz guide --plain` loads) holds no Markdown parser, no renderer, no highlighter
+    const plain = closure(guide);
+    expect(plain).not.toContain(render);
+    expect(plain).not.toContain(highlight);
+    const plainText = textOf(plain);
+    for (const m of ["// src/cli/guide-render.ts", "// node_modules/markdown-it/", ...HIGHLIGHT])
+      expect(plainText, m).not.toContain(m);
+    expect(readFileSync(join(dist, guide), "utf8")).toContain(`import("./${render}")`);
+    // the renderer is the parser and the renderer: no page builder, server, library or prompts, and no Shiki yet
+    const styled = closure(render);
+    expect(styled).not.toContain(highlight);
+    const styledText = textOf(styled);
+    expect(styledText).toContain("// node_modules/markdown-it/");
+    for (const m of [...BUILD_ONLY, ...SERVE_ONLY, ...LIBRARY_ONLY, ...CLACK, ...HIGHLIGHT])
+      expect(styledText, m).not.toContain(m);
+    expect(styled.some((f) => f.startsWith("build-"))).toBe(false);
+    // the highlighter is reached by a dynamic import() of the renderer, and it loads Shiki by one of its own
+    expect(readFileSync(join(dist, render), "utf8")).toMatch(/import\("\.\/highlight-[A-Z0-9]+\.js"\)/);
+    expect(readFileSync(join(dist, highlight), "utf8")).toContain('import("shiki/core")');
+    expect(readFileSync(join(dist, highlight), "utf8")).not.toMatch(/^import\b[^\n]*from "shiki/m);
+    // no other command reaches the renderer
+    for (const name of ["main", "check", "grade", "inspect", "stats", "build"])
+      expect(closure(entry(name)), name).not.toContain(render);
+  });
+
   it("__complete is a chunk of its own, reached by a dynamic import() from main, and loads nothing but the command tree: its sources are a second chunk, loaded only for a value, and neither reaches the page builder, the renderer, the server, the highlighter or the prompts", () => {
     const chunk = chunkWith("// src/cli/complete.ts");
     const sources = chunkWith("// src/cli/complete-sources.ts");
