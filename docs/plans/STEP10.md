@@ -17,7 +17,7 @@ As in step 9 ([archive/STEP9.md](archive/STEP9.md), Handoff): the planner writes
 | plan | **drafted (2026-11-24)** while step 9's last slice was being built, from the owner's direction: 1.5.0 is a refactor, bug fixes and the first three small features; the next three are 1.6.0. **G1 to G7 decided as recommended (2026-11-24)** | this file |
 | 10a | briefed (2026-11-24) from G1; built by one Opus agent and **reviewed (2026-11-24)**: `npm run check` passes; brought into `main` (2026-11-24); G9 decided as recommended | `f7798a32` to `5fcaead5` (rebased from `53ed0262` … `c53bf27c`) and the review | |
 | 10c | built by one Sonnet agent and **reviewed (2026-11-24)**: `npm run check` passes (after `/tmp` was cleared of old test folders); brought into `main` (2026-11-24); G10 to G12 decided as recommended | `bd826378`, `c42d671e` (rebased from `f9646434`, `b7f90c84`) and the review |
-| 10d | briefed (2026-11-24); **started (2026-11-24)** on the owner's word, one Sonnet agent in its own worktree | |
+| 10d | built by one Sonnet agent and **reviewed (2026-11-24)**: `npm run check` passes; no new gap; waits for the owner's word to come into `main` | `dc6ca11f` to `a7de6ec2` and the review |
 | 10b | briefed (2026-11-24); after 10d, on the owner's word | |
 | 10e | outlined; briefed after 10b to 10d are reviewed | |
 
@@ -25,7 +25,7 @@ As in step 9 ([archive/STEP9.md](archive/STEP9.md), Handoff): the planner writes
 
 1. **Step 9 is done:** 1.4.0 shipped and step 9 archived on 2026-11-24 ([archive/STEP9.md](archive/STEP9.md)). Carried into 10b from its last review: `quiz grade --help` says `--quiz` may be repeated (step 9, G42); the budget test holds the bundle runtime to 32 KB gzipped per language (step 9, G43); the finished course's overall card leaves no band under its title on a wide screen. Still with the owner: pushing `main` and the tags `v1.1.0` to `v1.4.0`. `docs/README.md`'s doubled sentence and step 9's modes were fixed while archiving step 9, so 10b's docs item is `docs/design/TODO.md` alone.
 2. **Waiting on the owner:** any bugs they have met using 1.x (they go into 10b).
-3. **Next:** 10d (the styled guide) is being built; review it when its agent reports; then 10b (which gains the `/tmp` clean-up and G12's fix).
+3. **Next:** 10d (the styled guide) into `main` on the owner's word (`worktree-agent-a17196466303bede4` rebased onto `main`, as 10c was); then 10b (which gains the `/tmp` clean-up and G12's fix).
 
 ## Goal
 
@@ -150,7 +150,8 @@ Built by one Opus agent in its own worktree (branch `worktree-agent-a490c8656e59
 4. **A review of step 9's code** (G3), at high effort, for correctness: each place where the code does not do what the design says, or where a state, a reload, a clock or a file breaks it (a sitting across a reload at the deadline, unlocking with pending points, a sitting file with a paper missing, storage that is full or refused, a fragment naming a locked paper, the bundle runtime missing). For each finding: a test that fails first, then the fix, in its own commit, **only** when the design says plainly what the code must do; anything that needs a decision is reported as a gap from G10 with a recommendation and left as it is. The report lists every finding, fixed or not, with its file and line.
 5. **Tests that leave their folders in `/tmp`.** One full check leaves about 1,350 folders (`/tmp/fm-e2e-*`, `fm-review-*`, `fm-grade-*`, `fm-serve-unit-*` and others, about 350 MB) behind; over many runs they filled `/tmp` and failed a test with `EDQUOT` (10c's review). Every test that makes a temporary folder removes it when it ends (an `afterAll`/`afterEach`, or a fixture), and a guard test fails the check when a run leaves an `fm-*` folder behind.
 6. **A paper's result is its last whole submit (G12):** the page's record (`src/page/bundle/store.ts`, `submitted`) and `quiz bundle grade`'s choice of a paper's file count only a submit of the whole paper or its bank draw, never a one-part attempt or a Retry missed; a test for each, failing first.
-7. **The owner's bugs:** any the owner reports before the slice starts are added here as tasks; none yet.
+7. **From 10d's review:** in the styled guide, inline code in a heading leaves the heading's colour on after it; a wrapped table row whose last cell is empty draws no trailing `│ `. Its renderer goldens change by these, each explained.
+8. **The owner's bugs:** any the owner reports before the slice starts are added here as tasks; none yet.
 
 ### Done when
 
@@ -232,6 +233,22 @@ Built by one Sonnet agent in its own worktree (branch `worktree-agent-adbd9973cd
 ### Report
 
 What was done per task; a sample of the styled output (a heading, a table and a code block) in the report; the goldens; the counts, times and budgets; anything done differently and why; any new gap from G10 with a recommendation.
+
+### Review (2026-11-24)
+
+Built by one Sonnet agent in its own worktree (branch `worktree-agent-a17196466303bede4`), from `main` at `b0993ecf`, in three commits: `dc6ca11f` (the renderer, `src/cli/guide-render.ts`), `9a8c8975` (the wiring: `guide.ts`, `package-file.ts`, the two registrations), `a7de6ec2` (the tests, the fixture, two goldens).
+
+**The check.** My run, `npm run build && npm run check` with nothing else running, passes in 7 min 41 s (7 min 37 s at 10c's review): typecheck, Biome (675 files) and knip clean; startup tests 5 of 5 (one new); Vitest 4320 passed, 3 skipped, in 180 files; Playwright 987 passed and 671 skipped by design. Budgets, Chromium / Firefox: 300 questions 354 / 602 ms; ten-paper bundle 252 / 420 ms; large course 267 / 438 ms. The agent's startup shares: `--version` 37 ms, `check` 131 ms, `guide --plain` 40 ms (new, limit 60 ms).
+
+**Goldens.** None changed: every `test/golden/guide/` golden is byte-identical. Two added, the renderer's: `test/golden-fn/guide-render-60.txt` and `-100.txt`, the fixture `test/fixtures/guide-render.md` at two widths, escape codes written as `\e`.
+
+**Tried by hand** (the built CLI in a pseudo-terminal, 90 columns): the real guide renders in 1,069 lines; no prose, list or table line is wider than 90 columns (the 14 wider lines are all code, which is not wrapped). Piped, `quiz guide` is `guide/GUIDE.md` byte for byte; with `NO_COLOR` in a terminal, `quiz agent-guide` is `AGENTS.md` byte for byte. Taller than the screen, it opens in `less -R`, styled; `q` exits 0; Ctrl+C ends both; a `$PAGER` that cannot start falls back to printing. Time to the first screen, styled: 180 to 190 ms, of which bare Node is 70 ms.
+
+**Read.** As the brief and COMMANDS.md describe. Plain output goes through `printPackageFile` as before and loads nothing new (the cli-graph test checks it: no `markdown-it`, renderer or highlighter in `guide`'s closure); the renderer is its own chunk, reached by a dynamic `import()`, and reaches Shiki only through the highlighter's own dynamic import, for a fence in a language the pages highlight. The English guide has none at the top level, so Shiki never loads for it. Two cosmetic nits, left for 10b's sweep: inline code in a heading ends the heading's colour at its close; a wrapped table row whose last cell is empty keeps a trailing `│ `.
+
+**Done differently** (accepted): `runGuide` and `runAgentGuide` are `async`; `readPackageFile` split out of `printPackageFile`; a table too wide first shrinks its columns and wraps its cells, down to each column's longest word (at least 8), and only then falls back to one cell per line (the brief's form), which keeps the guide's wide tables readable as tables; the goldens write the escape as `\e`; the `NO_COLOR` test registers the two commands on a bare `Command`, since importing `main.ts` runs the CLI. COMMANDS.md's "First form, until 1.5" paragraph is rewritten as history (by the planner).
+
+**Verdict:** 10d does what its brief asks and passes the check. No new gap.
 
 ## After 1.5: 1.6.0 (the owner's order)
 
