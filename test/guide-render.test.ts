@@ -66,7 +66,9 @@ describe("the guide's terminal renderer", () => {
     let fg = "default";
     const drawn: { ch: string; fg: string }[] = [];
     const line = text.split("\n")[0] as string;
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: the escape character is what is being matched
     for (const part of line.split(/(\u001b\[[0-9;]*m)/)) {
+      // biome-ignore lint/suspicious/noControlCharactersInRegex: the escape character is what is being matched
       const code = /^\u001b\[(\d+)m$/.exec(part)?.[1];
       if (code === undefined) for (const ch of part) drawn.push({ ch, fg });
       else if (code === "39") fg = "default";
