@@ -18,14 +18,14 @@ As in step 9 ([archive/STEP9.md](archive/STEP9.md), Handoff): the planner writes
 | 10a | briefed (2026-11-24) from G1; built by one Opus agent and **reviewed (2026-11-24)**: `npm run check` passes; brought into `main` (2026-11-24); G9 decided as recommended | `f7798a32` to `5fcaead5` (rebased from `53ed0262` … `c53bf27c`) and the review | |
 | 10c | built by one Sonnet agent and **reviewed (2026-11-24)**: `npm run check` passes (after `/tmp` was cleared of old test folders); brought into `main` (2026-11-24); G10 to G12 decided as recommended | `bd826378`, `c42d671e` (rebased from `f9646434`, `b7f90c84`) and the review |
 | 10d | built by one Sonnet agent and **reviewed (2026-11-24)**: `npm run check` passes; no new gap; brought into `main` (2026-11-24) | `be5e8ca5`, `9744e020`, `b54d6deb` (rebased from `dc6ca11f` … `a7de6ec2`) and the review |
-| 10b | briefed (2026-11-24); **started (2026-11-24)** on the owner's word, one Sonnet agent in its own worktree; no owner's bugs reported | |
+| 10b | built by one Sonnet agent and **reviewed (2026-11-24)**: `npm run check` passes in 7 min 34 s, nothing skipped, nothing left in `/tmp`; **G13 to G15 for the owner**; comes into `main` once they are decided | `508a3ca5` to `ec71e595` (11 commits) and the review |
 | 10e | outlined; briefed after 10b to 10d are reviewed | |
 
 ### Next
 
 1. **Step 9 is done:** 1.4.0 shipped and step 9 archived on 2026-11-24 ([archive/STEP9.md](archive/STEP9.md)). Carried into 10b from its last review: `quiz grade --help` says `--quiz` may be repeated (step 9, G42); the budget test holds the bundle runtime to 32 KB gzipped per language (step 9, G43); the finished course's overall card leaves no band under its title on a wide screen. Still with the owner: pushing `main` and the tags `v1.1.0` to `v1.4.0`. `docs/README.md`'s doubled sentence and step 9's modes were fixed while archiving step 9, so 10b's docs item is `docs/design/TODO.md` alone.
 2. **Waiting on the owner:** any bugs they have met using 1.x (they go into 10b).
-3. **Next:** 10b is being built; review it when its agent reports; then 10e, briefed once 10b is reviewed.
+3. **Waiting on the owner:** G13 to G15 (from 10b's review, under Gaps). Then 10b into `main` (`worktree-agent-abf9675eb90276001` rebased onto `main`), and 10e is briefed, its first tasks the decisions.
 
 ## Goal
 
@@ -56,6 +56,12 @@ G1 to G7 are decided ([STEP10-GAPS.md](STEP10-GAPS.md)), all as recommended; G4 
 
 G9 (from 10a's review) is decided as recommended and written into the Rules. 
 G10 to G12 (from 10c's review) are decided as recommended; G10 is written into COMMANDS.md, G12 into TECHNICAL_DESIGN.md and 10b's tasks. New gaps are added here from G13.
+
+**G13. An `exam` sitting reloaded with one paper's saved attempt gone** (10b's review). `src/page/store.ts`, `restore()` (about lines 927 to 944): if the browser kept paper a's attempt but lost paper b's, after a reload b is at its start while a is answering. Submit all then leaves b unstarted, the sitting never finishes, and the home offers Start, which begins a new sitting and silently drops a's result. The design does not say what a partly saved sitting is. **Recommendation:** a paper of a running `exam` sitting that has no saved attempt counts as started at the sitting's start (the sitting's deadline is absolute), so Submit all and the deadline end the sitting whole, the lost paper with no answers.
+
+**G14. A bundle page whose bundle runtime is missing when it loads** (10b's review). `src/page/main.tsx` (line 55), `src/page/seam.ts`: the page is blank, since `bundleParts()` throws while the page starts. The design says only that `bundle build` refuses when the runtime is missing; the page itself is not covered. Related: `bundle-build.ts` (line 118) says "the page runtime is missing" when the missing one is the bundle runtime or its CSS. **Recommendation:** the page shows one plain line in its language, that the course's runtime is missing and the page should be built again; and `bundle build`'s message names the file that is missing. Both in 10e.
+
+**G15. What a paper's home row says after a one-part attempt** (10b's review). `src/page/bundle/info.ts` (line 66): the row shows "Submitted · x%" from the paper's live attempt, a one-part one included, while the papers-submitted count and the finished course (after G12) follow the last whole submit. **Recommendation:** the row keeps the paper's last whole result ("Submitted · x%", or "Not started" if there is none) and, when a one-part attempt is newer, adds it on a second line ("Part 2 · y%"), so the row never contradicts the overall card. The simpler alternative: the row follows the whole result alone.
 
 
 ## Slices (outline)
@@ -249,6 +255,22 @@ Built by one Sonnet agent in its own worktree (branch `worktree-agent-a171964663
 **Done differently** (accepted): `runGuide` and `runAgentGuide` are `async`; `readPackageFile` split out of `printPackageFile`; a table too wide first shrinks its columns and wraps its cells, down to each column's longest word (at least 8), and only then falls back to one cell per line (the brief's form), which keeps the guide's wide tables readable as tables; the goldens write the escape as `\e`; the `NO_COLOR` test registers the two commands on a bare `Command`, since importing `main.ts` runs the CLI. COMMANDS.md's "First form, until 1.5" paragraph is rewritten as history (by the planner).
 
 **Verdict:** 10d does what its brief asks and passes the check. No new gap.
+
+### Review (2026-11-24)
+
+Built by one Sonnet agent in its own worktree (branch `worktree-agent-abf9675eb90276001`), from `main` at `02a35089`, in 11 commits: `508a3ca5` (TODO.md), `d626a529` (what the check schedules), `7b5d4dca` and `d1a1cefa` (10d's two nits, and the format they needed), `f58abbe1` (the run's temporary folders), `eda6a1f3` (G42), `306d1510` (G43), `91d12b75` (the overall card), `243b97dd` and `af21f010` (G12 in `bundle grade` and in the page), `ec71e595` (a sitting file told by its `format`).
+
+**The check.** My run, `npm run build && npm run check` with nothing else running, passes in 7 min 34 s (7 min 41 s at 10d's review): typecheck, Biome and knip clean; startup tests 5 of 5; Vitest 4331 passed, 3 skipped (powershell and fish not installed here, and a check that runs only in CI), in 182 files; Playwright 987 passed and **0 skipped** (671 before): it now schedules 987 tests, not 1,658. Budgets, Chromium / Firefox: 300 questions 355 / 621 ms; ten-paper bundle 251 / 406 ms; large course 257 / 422 ms. `/tmp` held the same entries before and after the run: no `fm-*` folder left (about 1,350 a run before). `FULLMARK_SCREENS=1 npx playwright test e2e/screens-9d.spec.ts --project=chromium --list` still lists its 16 tests; Firefox's list holds no `@chromium` test.
+
+**Goldens: 35 changed**, checked by script against `02a35089`: 25 pages identical with scripts and `sha256-` hashes set aside (the page runtime, G12); 3 bundle pages identical with scripts, styles and hashes set aside (the card's CSS, +340 bytes each); the printed `bytes` of `json-built` and `json-two-files` (+5) and of `bundle/build-exam-json` (+340); the shelf commit hash (G9); `help-grade` (G42, its two wrapped lines); the two renderer goldens, which only gain lines (the fixture's new heading with code and table with an empty last cell). Gzipped, the page runtime grows by 2 bytes.
+
+**Seen.** The overall card's screenshots (`docs/screens/10b/`, before and after): on a wide screen the band under the title is gone, the actions under the title beside the facts; on a phone the title, the facts and the actions follow one another.
+
+**Read.** G12 holds in both places, each with a test that failed first: `bundle grade` takes a paper's file only when its plan is the whole paper or its bank draw, and the page's `submitted` hook records, and counts as submitted, only such a submit, which the design's "every paper submitted" needs. The task-4 finding fixed outside G12, `quiz grade` taking a results file that mentions `fullmark-sitting` in an answer for a sitting file, is a plain bug: `isSittingFile` now reads the `format` field, shared with `bundle grade`. The other probes the agent ran (a reload past the deadline, storage refusing every write, a fragment naming a locked paper, `unlock: 80%` with pending points) found nothing.
+
+**Done differently** (accepted): task 5 scopes `TMPDIR` to one folder per run (`test/helpers/tmp-scope.ts`, from both runners' global setup), which also catches the folders of the commands the tests run, instead of an `afterEach` in some 90 places; the folders go when the run ends, not each test, and the guard removes and fails on any new `fm-*` folder beside the run's own (so two runs at once, already against the rules, would trip it). The `screens-*` specs keep their own skip as a second guard. The time before was the parts' sum (463 s), not one run.
+
+**Verdict:** 10b does what its brief asks and passes the check. Three gaps for the owner, G13 to G15; it comes into `main` once they are decided, and the decisions open 10e.
 
 ## After 1.5: 1.6.0 (the owner's order)
 
