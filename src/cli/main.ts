@@ -22,7 +22,7 @@ import { EXIT } from "./exit-codes";
 import type { Io } from "./ids";
 import { seededIds } from "./seed";
 
-export const VERSION = "1.4.0";
+export const VERSION = "1.5.0";
 
 function terminalIo(): Io {
   return {

@@ -6,7 +6,7 @@ You write a quiz in Markdown. `quiz build` checks it and writes a single self-co
 
 An example: [biomed-quizzes](https://hung-nduc.github.io/biomed-quizzes/), a shelf of practice quizzes for biomedical engineering courses, published with `quiz library publish`. Each quiz opens in the browser and grades itself.
 
-**This is fullmark 1.0 (now `1.4.0`), a rewrite in TypeScript.** It isn't published to npm: it's installed from a packed tarball (`npm pack`, then `npm install -g` on the file). The Python prototype, fullmark 0.x, is at the tag `v0.10.2` and lives on as `fullmark-py` (<https://github.com/hung-nduc/fullmark-py>). 1.0 isn't compatible with it: [docs/design/fullmark-migration.md](docs/design/fullmark-migration.md) explains why.
+**This is fullmark 1.0 (now `1.5.0`), a rewrite in TypeScript.** It isn't published to npm: it's installed from a packed tarball (`npm pack`, then `npm install -g` on the file). The Python prototype, fullmark 0.x, is at the tag `v0.10.2` and lives on as `fullmark-py` (<https://github.com/hung-nduc/fullmark-py>). 1.0 isn't compatible with it: [docs/design/fullmark-migration.md](docs/design/fullmark-migration.md) explains why.
 
 ## What works today
 
@@ -20,7 +20,7 @@ An example: [biomed-quizzes](https://hung-nduc.github.io/biomed-quizzes/), a she
 | Learn the syntax | `guide` (the authoring guide), `agent-guide` (the rules for AI agents); the Claude Code skill is `skill/SKILL.md` |
 | Complete with Tab | `shell-init SHELL` prints the script for PowerShell, bash, zsh or fish; one line in the shell's start-up file, and Tab completes commands, flags, values and the library's quiz names |
 
-Steps 1 to 6 are done, the library and the move from 0.x included (the plans: [docs/plans/archive/](docs/plans/archive/)); steps 7 (the guides, Tab completion), 8 (rapid response, `view: rapid`, 1.3.0) and 9 (several quizzes in one file, `quiz bundle`, 1.4.0) are done too.
+Steps 1 to 6 are done, the library and the move from 0.x included (the plans: [docs/plans/archive/](docs/plans/archive/)); steps 7 (the guides, Tab completion), 8 (rapid response, `view: rapid`, 1.3.0) and 9 (several quizzes in one file, `quiz bundle`, 1.4.0) are done, and step 10 (a refactor, a bug sweep, `quiz bundle grade`, the styled `quiz guide`, filters on `quiz library list`, 1.5.0) is done in 1.5.0.
 
 ## Try it from source
 

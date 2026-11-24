@@ -2,7 +2,7 @@
 
 fullmark turns one Markdown file into one offline, self-grading HTML quiz. Its program is `quiz` (also `fullmark`). This file, printed by `quiz agent-guide`, holds the rules an agent follows, the grading contract, the JSON formats and the exit codes. It does not repeat the quiz syntax: run `quiz guide` before you write a quiz, and do not write syntax from memory. Every flag is in `quiz --help` and `quiz COMMAND --help`, which are always current.
 
-`quiz agent-guide > AGENTS.md` writes this file as it is.
+`quiz agent-guide > AGENTS.md` writes this file as it is: `quiz agent-guide` and `quiz guide` are styled in a terminal, and print this Markdown byte for byte when piped or with `--plain`.
 
 ## 1. The rules
 
@@ -43,6 +43,8 @@ More rules that follow from the same idea:
 7. Then tell the learner the weak tags first, what to revisit, and a correction for each wrong answer. Do not edit the learner's answers.
 
 A question left entirely `null` stays pending; a question filled in part is an error.
+
+For a bundle's sitting, `quiz bundle grade BUNDLE.yaml RESULTS...` grades each paper as `quiz grade` does and adds the sitting's overall score (`--json` adds `overall`); the grading contract above holds for each paper.
 
 ## 3. The files and their formats
 
