@@ -33,3 +33,7 @@ Each gap as it was put to the owner, with the decision under it. The plan is [ST
 **G8. What "byte-identical" means for code that moves inside a runtime.** Moving code between modules changes a minified runtime's bytes even when nothing behaves differently. **Recommendation:** the CLI's output, every non-page golden, and every page outside its inline scripts stay byte-identical; a page may change only in an inline script and its CSP hash, checked with those set aside; each runtime's gzipped size may grow by at most 256 bytes, reported before and after. Written into this step's Rules. (10a)
 
 **Decided by the owner on 2026-11-24, as recommended.**
+
+**G9. Non-page goldens that report a page.** A page whose inline script changes (G8) changes the size the CLI prints for it and the hash of a commit that holds it. **Recommendation:** allow exactly these: a reported size may change by the page's own size change, and a commit hash may change when its commit holds pages changed as G8 allows; each checked by script. Written into this step's Rules. (10a)
+
+**Decided by the owner on 2026-11-24, as recommended.**

@@ -15,14 +15,14 @@ As in step 9 ([archive/STEP9.md](archive/STEP9.md), Handoff): the planner writes
 | Slice | State | Commits |
 |---|---|---|
 | plan | **drafted (2026-11-24)** while step 9's last slice was being built, from the owner's direction: 1.5.0 is a refactor, bug fixes and the first three small features; the next three are 1.6.0. **G1 to G7 decided as recommended (2026-11-24)** | this file |
-| 10a | briefed (2026-11-24) from G1; built by one Opus agent and **reviewed (2026-11-24)**: `npm run check` passes; on its branch, not yet in `main`; G9 waits for the owner | `53ed0262` to `c53bf27c` and the review | |
+| 10a | briefed (2026-11-24) from G1; built by one Opus agent and **reviewed (2026-11-24)**: `npm run check` passes; brought into `main` (2026-11-24); G9 decided as recommended | `53ed0262` to `c53bf27c` and the review | |
 | 10b to 10e | outlined; each briefed in turn | |
 
 ### Next
 
 1. **Step 9 is done:** 1.4.0 shipped and step 9 archived on 2026-11-24 ([archive/STEP9.md](archive/STEP9.md)). Carried into 10b from its last review: `quiz grade --help` says `--quiz` may be repeated (step 9, G42); the budget test holds the bundle runtime to 32 KB gzipped per language (step 9, G43); the finished course's overall card leaves no band under its title on a wide screen. Still with the owner: pushing `main` and the tags `v1.1.0` to `v1.4.0`. `docs/README.md`'s doubled sentence and step 9's modes were fixed while archiving step 9, so 10b's docs item is `docs/design/TODO.md` alone.
 2. **Waiting on the owner:** any bugs they have met using 1.x (they go into 10b).
-3. **Waiting on the owner:** G9 (the Gaps section), and bringing 10a's branch into `main` (rebased, fast-forwarded). Then 10b is briefed; 10c and 10d can be briefed beside it.
+3. **Next for the planner:** brief 10b (the bug sweep and the check's time); 10c and 10d can be briefed beside it.
 
 ## Goal
 
@@ -44,18 +44,14 @@ As in step 9 ([archive/STEP9.md](archive/STEP9.md), Handoff): the planner writes
 
 Step 9's rules hold ([archive/STEP9.md](archive/STEP9.md), "Rules for every slice", extending step 8's and earlier). In addition, for the refactor:
 
-- **A refactor changes no output** (G8). The CLI's output, every golden that is not a page, and every page outside its inline scripts stay byte-identical; a page may change only in an inline script and its CSP hash, checked with those set aside; each runtime's gzipped size may grow by at most 256 bytes. No test is removed or loosened to make a move pass; a test that moves with its code says where it went.
+- **A refactor changes no output** (G8). The CLI's output, every golden that is not a page, and every page outside its inline scripts stay byte-identical; a page may change only in an inline script and its CSP hash, checked with those set aside; each runtime's gzipped size may grow by at most 256 bytes. A golden that reports a page may change only with it (G9): a printed size by the page's own change, and a commit's hash when the commit holds pages changed as G8 allows; each checked by script. No test is removed or loosened to make a move pass; a test that moves with its code says where it went.
 - **One move per commit**, each passing the typecheck and its unit tests, so a review can follow it and a revert takes one move back.
 
 ## Gaps
 
 G1 to G7 are decided ([STEP10-GAPS.md](STEP10-GAPS.md)), all as recommended; G4 to G6 are written into COMMANDS.md (`quiz bundle grade`, `quiz guide`, `quiz library list`) and the library-query proposal says it is adopted. G8 (from 10a's brief) is decided too.
 
-**Open, from 10a's review (2026-11-24), for the owner:**
-
-- **G9. Non-page goldens that report a page.** G8 lets a page's inline script change, but the CLI then prints the page's new size (`bytes` in `build --json`, the KB in `library share`) and a shelf commit holding the page gets a new hash, so "every non-page golden byte-identical" cannot hold for a move inside the page runtime. 10a changed six such goldens: three `bytes` (+482, the page runtime's growth), two KB values (254 → 255) and one commit hash. *Recommendation:* allow exactly these: a reported size may change by the page's own size change, and a commit hash may change when its commit holds pages changed as G8 allows; each checked by script, as 10a did. Written into this step's Rules.
-
-New gaps are added here from G10.
+G9 (from 10a's review) is decided as recommended and written into the Rules. New gaps are added here from G10.
 
 
 ## Slices (outline)
@@ -122,7 +118,7 @@ Built by one Opus agent in its own worktree (branch `worktree-agent-a490c8656e59
 
 **Further refactors the agent names** (not done; candidates for later): `page/store.ts`'s look and clock as modules; one look factory for the page and the forms; one `KeyLike`; one form-kit helper for posting to the server; `brief-form/Form.tsx` and `review/` cut by part; `commands/library.ts` per subcommand. The page runtime's +247 bytes leaves little room for the first two under G8's allowance.
 
-**Verdict:** 10a does what its brief asks and passes the check. G9 waits for the owner; then 10a comes into `main`.
+**Verdict:** 10a does what its brief asks and passes the check. The owner decided G9 as recommended, and 10a came into `main`.
 
 ## After 1.5: 1.6.0 (the owner's order)
 
