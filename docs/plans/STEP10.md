@@ -20,7 +20,7 @@ As in step 9 ([archive/STEP9.md](archive/STEP9.md), Handoff): the planner writes
 | 10d | built by one Sonnet agent and **reviewed (2026-11-24)**: `npm run check` passes; no new gap; brought into `main` (2026-11-24) | `be5e8ca5`, `9744e020`, `b54d6deb` (rebased from `dc6ca11f` … `a7de6ec2`) and the review |
 | 10b | built by one Sonnet agent and **reviewed (2026-11-24)**: `npm run check` passes in 7 min 34 s, nothing skipped, nothing left in `/tmp`; G13 to G15 decided as recommended; brought into `main` (2026-11-24) | `42e6395d` to `dd363560` (11 commits, rebased from `508a3ca5` … `ec71e595`) and the review |
 | 10e | briefed (2026-11-24) and built by one Sonnet agent; **reviewed (2026-11-24)**: `npm run check` passes in 7 min 38 s; G16 to G18 and G20 decided as recommended (G19 needed none); brought into `main` (2026-11-24) | `240095e2` to `e4d91156` (9 commits, rebased from `9d91b7de` … `7a596e52`) and the review |
-| 10f | briefed (2026-11-24) from G16, G18, G20; built by one Sonnet agent and **reviewed (2026-11-24)**: `npm run check` passes; no new gap; brought into `main` (2026-11-24) | see 10f's review |
+| 10f | briefed (2026-11-24) from G16, G18, G20; built by one Sonnet agent and **reviewed (2026-11-24)**: `npm run check` passes; no new gap; brought into `main` (2026-11-24) | `d1205073` to `c3bbbf19` (rebased from `4183e6b6` … `c1d0430e`) and the review |
 
 ### Next
 
