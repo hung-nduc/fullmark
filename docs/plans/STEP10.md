@@ -19,13 +19,13 @@ As in step 9 ([archive/STEP9.md](archive/STEP9.md), Handoff): the planner writes
 | 10c | built by one Sonnet agent and **reviewed (2026-11-24)**: `npm run check` passes (after `/tmp` was cleared of old test folders); brought into `main` (2026-11-24); G10 to G12 decided as recommended | `bd826378`, `c42d671e` (rebased from `f9646434`, `b7f90c84`) and the review |
 | 10d | built by one Sonnet agent and **reviewed (2026-11-24)**: `npm run check` passes; no new gap; brought into `main` (2026-11-24) | `be5e8ca5`, `9744e020`, `b54d6deb` (rebased from `dc6ca11f` … `a7de6ec2`) and the review |
 | 10b | built by one Sonnet agent and **reviewed (2026-11-24)**: `npm run check` passes in 7 min 34 s, nothing skipped, nothing left in `/tmp`; G13 to G15 decided as recommended; brought into `main` (2026-11-24) | `42e6395d` to `dd363560` (11 commits, rebased from `508a3ca5` … `ec71e595`) and the review |
-| 10e | outlined; to be briefed now that 10b to 10d are in `main`; gains G13 to G15 | |
+| 10e | briefed (2026-11-24) and **started (2026-11-24)** on the owner's word ("brief and execute"), one Sonnet agent in its own worktree | |
 
 ### Next
 
 1. **Step 9 is done:** 1.4.0 shipped and step 9 archived on 2026-11-24 ([archive/STEP9.md](archive/STEP9.md)). Carried into 10b from its last review: `quiz grade --help` says `--quiz` may be repeated (step 9, G42); the budget test holds the bundle runtime to 32 KB gzipped per language (step 9, G43); the finished course's overall card leaves no band under its title on a wide screen. Still with the owner: pushing `main` and the tags `v1.1.0` to `v1.4.0`. `docs/README.md`'s doubled sentence and step 9's modes were fixed while archiving step 9, so 10b's docs item is `docs/design/TODO.md` alone.
 2. **Waiting on the owner:** any bugs they have met using 1.x (they go into 10b).
-3. **Next:** brief 10e (G13 to G15's fixes first, then G6's filters on `quiz library list`, the guide, the skill and `1.5.0`) for the owner's approval.
+3. **Next:** 10e is being built; review it when its agent reports; then ship 1.5.0 on the owner's yes (10e's section, "After the review") and archive step 10.
 
 ## Goal
 
@@ -265,6 +265,44 @@ Built by one Sonnet agent in its own worktree (branch `worktree-agent-abf9675eb9
 **Done differently** (accepted): task 5 scopes `TMPDIR` to one folder per run (`test/helpers/tmp-scope.ts`, from both runners' global setup), which also catches the folders of the commands the tests run, instead of an `afterEach` in some 90 places; the folders go when the run ends, not each test, and the guard removes and fails on any new `fm-*` folder beside the run's own (so two runs at once, already against the rules, would trip it). The `screens-*` specs keep their own skip as a second guard. The time before was the parts' sum (463 s), not one run.
 
 **Verdict:** 10b does what its brief asks and passes the check. Three gaps for the owner, G13 to G15; it comes into `main` once they are decided, and the decisions open 10e.
+
+## Slice 10e: G13 to G15, filters on `quiz library list`, and 1.5.0
+
+**Briefed on 2026-11-24**, from G13 to G15 (10b's review) and G6, as decided ([STEP10-GAPS.md](STEP10-GAPS.md)) and written into the design. Built on **Sonnet**, in its own worktree on a branch built on `main` (10a to 10d are in it). The last slice of step 10: it ends in `1.5.0`, shipped by the planner after the review, on the owner's yes.
+
+### Read first
+
+- This plan: Goal, Rules (G8, G9), and the reviews of 10a to 10d. CLAUDE.md.
+- **The design, which wins:** TECHNICAL_DESIGN.md, "The exam sitting" (a sitting partly saved, G13), "Bundles, as built in 1.4" (the bundle runtime missing, G14), "Bundle home" (a paper's row, G15), section 7 (foundation 6, the fixed comparison; a command loads only what it uses); COMMANDS.md, `quiz library list` (the row's fields, **Filters (new in 1.5)**, `--sort`, `--names`, the output, and "What Tab completes" under `quiz shell-init`); [proposals/library-query.md](../design/proposals/library-query.md), adopted.
+- Code: `src/page/store.ts` (`restore()`), `src/page/bundle/` (`store.ts`, `info.ts`, the home's rows), `src/page/main.tsx`, `src/page/seam.ts`, `src/cli/bundle-build.ts`; `src/cli/library-list.ts`, `src/cli/library-row.ts`, `src/cli/commands/library.ts`, `src/cli/complete*.ts`; `test/cli-graph.test.ts`, `test/startup.test.ts`; `guide/GUIDE.md`, `skill/SKILL.md`, `README.md`.
+
+### Tasks
+
+1. **G13, a sitting partly saved.** When the page reloads a running `exam` sitting and one paper's saved attempt is gone while others remain, that paper counts as started at the sitting's start with no answers, so Submit all and the deadline end the sitting whole, and Start never drops the other papers' results. A unit test that fails first (the store, a sitting with one paper's attempt removed from storage), then a Playwright test in both browsers (an exam sitting, one paper's key removed, reload, Submit all, the finished course).
+2. **G14, the bundle runtime missing.** A bundle page whose bundle runtime is missing when it loads shows one plain line in the page's language (a new string in both catalogs), that the course's runtime is missing and the page should be built again, never a blank page; a single-quiz page is unchanged (byte-identical apart from its runtime script and CSP hash, G8). `bundle build` refusing for a missing file names that file (the bundle runtime, its CSS, or the page runtime). Tests: a unit test of the seam or the page's start with an empty registry; a golden for each `bundle build` refusal.
+3. **G15, a paper's home row.** The row keeps the paper's last whole submit (the whole paper or its bank draw) and its score; when a one-part attempt is newer, that part's score is on a second line ("Part 2 · 60%"; both languages); the pass colour follows the whole result. Tests: unit for the row's text in each case (never taken, whole only, one-part only, whole then a newer part, a part then a newer whole); a Playwright check of the row and its accessible name.
+4. **The filters (G6),** exactly as COMMANDS.md gives them: `TERM...` (`field:value`, AND; `-` negates; a comma means any of; `<`, `<=`, `>`, `>=` on numbers and dates; `YYYY-MM-DD` dates; `taken:never`; a bare word on name or title, ignoring case and Vietnamese diacritics), every field listed, `--sort FIELD` (`-` for descending, the fixed comparison; default by name), `--names` (one name per line, nothing else). An unknown field or a malformed value exits `2` with the list of fields and the nearest match (`tags:` → `tag:`). The terms filter the rows `--json` already reports, so `--plain`, `--json` and the table show the same quizzes; the header line's counts are of the quizzes shown (if the design does not say, report it as a gap and keep the counts of the whole library). The parser is pure (`src/core/` or `src/cli/library-query.ts`), tested on its own; `check` and every command but `library list` load none of it (`cli-graph.test.ts`).
+5. **Tab completion** for `quiz library list`: if "What Tab completes" says what a term completes to (field names, values), build that; if it is silent, complete the field names with their colon, and report it as a gap with a recommendation.
+6. **Tests for 4 and 5:** the parser, each operator and each field, negation, any-of, dates and `taken:never`, a quiz never taken against `score` and `best`, diacritics (`luong` finds "Ước lượng"), each refusal's message; goldens under `test/golden/library/list-*` for a filtered table, `--json`, `--names`, `--sort -score`, an empty result, and each refusal; `quiz library list --help`'s golden by its new lines.
+7. **The guide:** `guide/GUIDE.md` names `quiz bundle grade` where it shows how a sitting is graded (COMMANDS.md), and says in a line that `quiz guide` is styled in a terminal and the Markdown when piped. The guide's example tests still pass; `quiz agent-guide`'s `AGENTS.md` says the same where it names these commands.
+8. **The skill:** `skill/SKILL.md` gains a line that `quiz bundle grade` gives a sitting's overall score, and one that `quiz library list` takes filters (with one example, `quiz library list tag:laplace -taken:never --sort -score`) and `--names` for commands that take several names.
+9. **The version** `1.5.0` in every place `1.4.0` is (`package.json`, `package-lock.json`, `src/cli/main.ts`, `src/cli/brief.ts`, `README.md`, `test/cli.test.ts`, and any other the search finds), and README's status paragraph saying step 10 (a refactor, a bug sweep, `quiz bundle grade`, the styled guide, filters on `quiz library list`) is done in 1.5.0; then `npm run golden:update`, each changed golden shown to differ only in the version (pages: in the runtime, its hash and the version too).
+10. **Screenshots** in `docs/screens/10e/` from one spec run only with `FULLMARK_SCREENS`: the home row of G15 (whole only, and whole with a newer part) and the page of G14, light and dark, 1280 × 940 and 390 × 844.
+
+### Done when
+
+- `npm run build`, then `npm run check` as one command, nothing else running, passes; counts, times and budgets reported (each runtime's gzipped size, before and after); the check takes no longer than at 10b's review (7 min 34 s) by more than its usual spread.
+- The step's Goal holds: `quiz library list` filters as COMMANDS.md says; G13 to G15 behave as the design says, in both browsers.
+- Every changed golden listed and explained, pages compared with `main` with scripts and hashes set aside (G8, G9); no test removed or loosened.
+- A few commits, one per task or two, explicit paths; the model's `Co-Authored-By` line; no push, no tag, no install (shipping is the planner's, on the owner's yes).
+
+### Report
+
+What was done per task; the commits; the counts, times and budgets; the goldens; the screenshots' paths; anything done differently and why; any new gap from G16 with a recommendation.
+
+### After the review: shipping 1.5.0 (the planner, on the owner's yes)
+
+As 1.4.0 was: `main` at the reviewed branch; an annotated tag `v1.5.0`; a fresh `npm run build`, packed to `~/fullmark-dist/fullmark-1.5.0.tgz` and installed with `npm install -g --prefix ~/.local`; smoke test: `quiz --version` gives `fullmark 1.5.0`, `quiz guide` is styled in a terminal, `quiz bundle grade` grades `examples/course/`'s exported files, and `quiz library list` filters. Then step 10 is closed and archived.
 
 ## After 1.5: 1.6.0 (the owner's order)
 
