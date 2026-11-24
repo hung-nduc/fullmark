@@ -1,10 +1,10 @@
 import { effect } from "@preact/signals";
 import { render } from "preact";
+import { createFormLook } from "../form-kit/look";
 import { applyLook } from "../page/look";
 import type { ReviewData } from "./data";
 import { Form } from "./Form";
 import { installKeys } from "./keys";
-import { createFormLook } from "./look";
 import { createFormState } from "./state";
 
 /**

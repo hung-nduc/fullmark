@@ -1,6 +1,6 @@
 import { render } from "preact";
+import { createFormLook } from "../form-kit/look";
 import { applyLook } from "../page/look";
-import { createFormLook } from "../review/look";
 import type { BriefData } from "./data";
 import { Form } from "./Form";
 import { installKeys } from "./keys";

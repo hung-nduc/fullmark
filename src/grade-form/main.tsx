@@ -1,8 +1,8 @@
 import { render } from "preact";
 import { en, vi } from "../core/i18n";
+import { createFormLook } from "../form-kit/look";
 import { applyLook } from "../page/look";
 import { focusScrollingCode } from "../page/scrollfocus";
-import { createFormLook } from "../review/look";
 import type { GradeData } from "./data";
 import { Form } from "./Form";
 import { installKeys } from "./keys";
