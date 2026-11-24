@@ -88,4 +88,18 @@ export function register(program: Command, run: Run): void {
         io,
       );
     });
+  bundle
+    .command("grade")
+    .description("grade a sitting's results paper by paper, then give the overall score of the whole course")
+    .argument("<bundle>", "the BUNDLE.yaml")
+    .argument("<results...>", "a sitting file, or the results files of one sitting (globs are expanded)")
+    .option("--json", "print quiz grade's JSON for each paper, then the overall")
+    .action(async (file: string, results: string[], options: { json?: boolean }) => {
+      outcome.exit = await (await import("../bundle-grade")).runBundleGrade(
+        file,
+        results,
+        { json: Boolean(options.json) },
+        io,
+      );
+    });
 }

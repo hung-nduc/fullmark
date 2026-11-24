@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
-import type { parseResults } from "../core/attempt";
+import type { Attempt, parseResults } from "../core/attempt";
 import { SITTING_FORMAT } from "../core/attempt/serialise";
 import { grade } from "../core/grade";
 import { en, vi } from "../core/i18n";
@@ -32,6 +32,8 @@ export type GradeOptions = {
   port: string | null;
   version: string;
   plain: boolean;
+  /** told of each attempt graded and written, for `quiz bundle grade`, which adds the papers' scores up */
+  onGraded?: (graded: { file: string; quizHash: string; attempt: Attempt; score: Report["score"] }) => void;
 };
 
 type FileResult =
@@ -156,6 +158,7 @@ async function gradeOne(
     }
   }
   warnings.push(...(gradesApplied?.warnings ?? []));
+  opts.onGraded?.({ file: results, quizHash, attempt, score: report.score });
   if (attempt.phase !== "submitted")
     warnings.push(`the attempt was never submitted (phase ${attempt.phase}); graded as it stands`);
   return {
