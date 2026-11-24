@@ -312,6 +312,28 @@ export const enPage = {
     partOf: (n: number, of: number, title: string | null) =>
       title === null ? `Part ${n} of ${of}` : `Part ${n} of ${of}, ${title}`,
     pendingOut: "points waiting for a grader do not count",
+    // 9c's words (the table the owner checked)
+    timeInAll: "Time in all",
+    toUnlock: "To unlock",
+    submitAll: "Submit all",
+    submitAllTitle: "Submit every paper?",
+    sittingRunning: "The sitting is running",
+    sittingLeftOf: (left: string, total: string) => `${left} left of ${total}`,
+    answeredAcross: (n: number, of: number, papers: number) => `${n} of ${of} answered across ${papers} papers`,
+    sittingLeft: (clock: string) => `Sitting ${clock} left`,
+    onSittingClock: "on the sitting's clock",
+    sittingOver: "The sitting is over",
+    everySubmitted: "Every paper is submitted",
+    overallLine: (earned: string, points: string, percent: string) =>
+      `${earned} of ${points} points, ${percent}% overall`,
+    overall: "Overall",
+    takeSittingAgain: "Take the sitting again",
+    oneClock: (minutes: string, papers: number) =>
+      `One clock: ${minutes} minutes for all ${papers} papers. Spend them as you like.`,
+    oneSubmit: "One Submit: Submit all ends the sitting. Until then every answer can change.",
+    timeRunsOut: "When time runs out: every paper is submitted as it is.",
+    feedbackAfter: "Feedback after the sitting: answers and explanations appear once the sitting is submitted.",
+    oneClockPaper: "One clock: the sitting's clock runs for every paper.",
   },
   timedOutNote: "Time ran out, so your answers were submitted.",
   storageBlocked: "This browser is not saving your progress. Export before you close the page.",

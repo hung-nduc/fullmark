@@ -166,7 +166,8 @@
     text-align: right;
   }
 
-  .fm-home-state[data-state="submitted"] {
+  /* a score in the pass colour only when it reaches the paper's pass mark, or under level the share that opens the next (G33) */
+  .fm-home-state[data-pass="true"] {
     color: var(--ok);
   }
 
@@ -271,7 +272,11 @@
     min-width: 0;
   }
 
+  /* a row keeps to two lines: its details are cut with an ellipsis, like its name */
   .fm-plist-sub {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-size: 0.8em;
     font-variant-numeric: tabular-nums;
     color: var(--muted);

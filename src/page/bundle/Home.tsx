@@ -200,7 +200,9 @@ export function Home({ store }: { store: Store }) {
   const open =
     xs.find((x) => x.phase === "answering" && x.id === store.last) ?? xs.find((x) => x.phase === "answering");
   const points = pages.map(quizPoints);
-  const times = pages.map(wholeTime).filter((n) => n !== undefined);
+  // the papers' own time limits, added (G30): a dash when no paper is timed
+  const limits = pages.map((p) => p.timeLimit).filter((n) => n !== undefined);
+  const unlock = bundle.unlock;
   const detail = (x: PaperInfo) => <Detail store={store} x={x} count={xs.length} />;
   return (
     <div class="fm-home" data-home={bundle.mode}>
@@ -247,11 +249,12 @@ export function Home({ store }: { store: Store }) {
                   ] as Row,
                 ]
               : []),
-            ...(bundle.mode === "exam" && bundle.timeLimit !== undefined
-              ? [["timer", t.factTimeLimit, t.duration(bundle.timeLimit)] as Row]
-              : times.length > 0
-                ? [["timer", b.time, t.duration(times.reduce((n, s) => n + s, 0))] as Row]
-                : []),
+            // the fourth tile, by mode (G30)
+            bundle.mode === "exam"
+              ? ["timer", t.factTimeLimit, bundle.timeLimit === undefined ? "–" : t.duration(bundle.timeLimit)]
+              : bundle.mode === "level"
+                ? ["lock", b.toUnlock, typeof unlock === "number" ? `${num(unlock, lang)}%` : t.submit]
+                : ["timer", b.timeInAll, limits.length > 0 ? t.duration(limits.reduce((n, s) => n + s, 0)) : "–"],
           ]}
         />
         <section class="fm-home-papers" aria-labelledby="fm-home-papers">
@@ -297,7 +300,11 @@ export function Home({ store }: { store: Store }) {
                           ].join(" · ")}
                         </span>
                       </span>
-                      <span class="fm-home-state" data-state={x.locked ? "locked" : x.phase}>
+                      <span
+                        class="fm-home-state"
+                        data-state={x.locked ? "locked" : x.phase}
+                        data-pass={x.pass ? "true" : undefined}
+                      >
                         {x.locked ? (
                           <>
                             <b>{b.locked}</b>
