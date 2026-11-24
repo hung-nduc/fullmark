@@ -15,14 +15,14 @@ As in step 9 ([archive/STEP9.md](archive/STEP9.md), Handoff): the planner writes
 | Slice | State | Commits |
 |---|---|---|
 | plan | **drafted (2026-11-24)** while step 9's last slice was being built, from the owner's direction: 1.5.0 is a refactor, bug fixes and the first three small features; the next three are 1.6.0. **G1 to G7 decided as recommended (2026-11-24)** | this file |
-| 10a | briefed (2026-11-24) from G1; **approved (2026-11-24)** with G8 as recommended; being built by one Opus agent in its own worktree, from `main` | |
+| 10a | briefed (2026-11-24) from G1; built by one Opus agent and **reviewed (2026-11-24)**: `npm run check` passes; on its branch, not yet in `main`; G9 waits for the owner | `53ed0262` to `c53bf27c` and the review | |
 | 10b to 10e | outlined; each briefed in turn | |
 
 ### Next
 
 1. **Step 9 is done:** 1.4.0 shipped and step 9 archived on 2026-11-24 ([archive/STEP9.md](archive/STEP9.md)). Carried into 10b from its last review: `quiz grade --help` says `--quiz` may be repeated (step 9, G42); the budget test holds the bundle runtime to 32 KB gzipped per language (step 9, G43); the finished course's overall card leaves no band under its title on a wide screen. Still with the owner: pushing `main` and the tags `v1.1.0` to `v1.4.0`. `docs/README.md`'s doubled sentence and step 9's modes were fixed while archiving step 9, so 10b's docs item is `docs/design/TODO.md` alone.
 2. **Waiting on the owner:** any bugs they have met using 1.x (they go into 10b).
-3. **10a is being built.** When its agent reports, the planner reviews it (the check, the goldens as G8 says, the sizes before and after) and brings the gaps to the owner. If the session ends first, the agent's worktree is under `.claude/worktrees/`; save its uncommitted work as a WIP commit and resume it.
+3. **Waiting on the owner:** G9 (the Gaps section), and bringing 10a's branch into `main` (rebased, fast-forwarded). Then 10b is briefed; 10c and 10d can be briefed beside it.
 
 ## Goal
 
@@ -49,7 +49,13 @@ Step 9's rules hold ([archive/STEP9.md](archive/STEP9.md), "Rules for every slic
 
 ## Gaps
 
-G1 to G7 are decided ([STEP10-GAPS.md](STEP10-GAPS.md)), all as recommended; G4 to G6 are written into COMMANDS.md (`quiz bundle grade`, `quiz guide`, `quiz library list`) and the library-query proposal says it is adopted. G8 (from 10a's brief) is decided too. New gaps are added here from G9.
+G1 to G7 are decided ([STEP10-GAPS.md](STEP10-GAPS.md)), all as recommended; G4 to G6 are written into COMMANDS.md (`quiz bundle grade`, `quiz guide`, `quiz library list`) and the library-query proposal says it is adopted. G8 (from 10a's brief) is decided too.
+
+**Open, from 10a's review (2026-11-24), for the owner:**
+
+- **G9. Non-page goldens that report a page.** G8 lets a page's inline script change, but the CLI then prints the page's new size (`bytes` in `build --json`, the KB in `library share`) and a shelf commit holding the page gets a new hash, so "every non-page golden byte-identical" cannot hold for a move inside the page runtime. 10a changed six such goldens: three `bytes` (+482, the page runtime's growth), two KB values (254 → 255) and one commit hash. *Recommendation:* allow exactly these: a reported size may change by the page's own size change, and a commit hash may change when its commit holds pages changed as G8 allows; each checked by script, as 10a did. Written into this step's Rules.
+
+New gaps are added here from G10.
 
 
 ## Slices (outline)
@@ -99,6 +105,24 @@ Measure first: before any move, record each runtime's gzipped size (`dist/page.e
 ### Report
 
 What moved, per task, with the commits; the sizes and times before and after; the changed goldens; anything done differently and why; any new gap from G9 with a recommendation; and, from what the moves showed, any further refactor worth doing (named, not done).
+
+### Review (2026-11-24)
+
+Built by one Opus agent in its own worktree (branch `worktree-agent-a490c8656e595dd41`), from `main` at `6f669a4a`, in seven commits: `53ed0262` (the bundle's state into `src/page/bundle/store.ts`), `62c48fc1`, `c507c6af`, `7a17aba1`, `b064e46a` (the form kit: look, state, keys, boot), `c1e43acb` (`grade-form/Form.tsx` cut by part), `c53bf27c` (one file per command in `src/cli/commands/`).
+
+**The check.** My run, `npm run build && npm run check` with nothing else running, passes in 7 min 36 s (7 min 38 s before the slice): typecheck, Biome and knip clean; startup tests 4 of 4; Vitest 4248 passed, 3 skipped, in 178 files, the same counts as before; Playwright 987 passed and 671 skipped by design. Budgets, Chromium / Firefox: 300 questions 360 / 621 ms; ten-paper bundle 242 / 420 ms; large course 251 / 404 ms (limit 1000 ms). Startup shares unchanged (the agent's: `--version` 37 ms, `check` 129 ms).
+
+**Sizes** (the agent's, gzipped, before and after): `page.en.js` 61,253 → 61,500 (+247), `page.vi.js` 62,053 → 62,297 (+244), the bundle runtimes +5 and +6, `review.js` +97, `grade.js` −105, `brief.js` +148: all within G8's 256 bytes, the page runtime close to it (the bundle part's hooks).
+
+**Goldens.** Only task 1 changed any. I compared the 28 changed pages with `6f669a4a` with every inline script and `sha256-` hash set aside: all 28 are identical. Six non-page goldens report those pages: three `bytes` (+482), two KB values (254 → 255) and the shelf commit's hash (G9). `--help` and every other golden are byte-identical; no test was removed (`library-contract.test.ts` now reads `commands/library.ts`, with the same expectations).
+
+**Read.** The moves are as the brief describes. Two changes the report names hold: the brief form's dropped line (`state.sidebar.value = !state.phone.value`) was a no-op, since the sidebar starts open and the phone's query closes it before; the grade form's `error`, renamed `problem`, holds and shows the same thing.
+
+**Done differently** (accepted): the module is `src/page/bundle/store.ts` (G1's folder), importing `localStamp` from `../store` in a safe cycle; a `shared.ts` in `grade-form/` for helpers several parts use; one file per top-level command (`library.ts`, 390 lines, keeps its subcommands); the dropped line; the rename.
+
+**Further refactors the agent names** (not done; candidates for later): `page/store.ts`'s look and clock as modules; one look factory for the page and the forms; one `KeyLike`; one form-kit helper for posting to the server; `brief-form/Form.tsx` and `review/` cut by part; `commands/library.ts` per subcommand. The page runtime's +247 bytes leaves little room for the first two under G8's allowance.
+
+**Verdict:** 10a does what its brief asks and passes the check. G9 waits for the owner; then 10a comes into `main`.
 
 ## After 1.5: 1.6.0 (the owner's order)
 
