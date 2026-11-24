@@ -49,3 +49,15 @@ Each gap as it was put to the owner, with the decision under it. The plan is [ST
 **G12. Does a one-part attempt count as a paper's result?** **Recommendation:** no, as the design says (step 9, G40): only a submit of the whole paper or its bank draw is a paper's result, in the page's record and in `bundle grade`, as unlocking already does (step 9, G31); fixed in 10b with a test each. (10b)
 
 **Decided by the owner on 2026-11-24, as recommended.**
+
+**G13. An `exam` sitting reloaded with one paper's saved attempt gone.** After a reload the lost paper was at its start, so Submit all could not end the sitting and Start dropped the other papers' results. **Recommendation:** a paper of a running `exam` sitting with no saved attempt counts as started at the sitting's start, with no answers (the deadline is absolute), so Submit all and the deadline end the sitting whole. Written into TECHNICAL_DESIGN.md, "The exam sitting". (10e)
+
+**Decided by the owner on 2026-11-24, as recommended.**
+
+**G14. A bundle page whose bundle runtime is missing when it loads.** The page was blank; and `bundle build` said "the page runtime is missing" when another file was. **Recommendation:** the page shows one plain line in its language, that the course's runtime is missing and the page should be built again; `bundle build` names the missing file. Written into TECHNICAL_DESIGN.md, "Bundles, as built in 1.4". (10e)
+
+**Decided by the owner on 2026-11-24, as recommended.**
+
+**G15. What a paper's home row says after a one-part attempt.** The row showed the one-part attempt's score as the paper's, against the overall card. **Recommendation:** the row keeps the paper's last whole result and, when a one-part attempt is newer, adds it on a second line ("Part 2 · 60%"). Written into TECHNICAL_DESIGN.md, "Bundle home". (10e)
+
+**Decided by the owner on 2026-11-24, as recommended.**

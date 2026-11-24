@@ -18,14 +18,14 @@ As in step 9 ([archive/STEP9.md](archive/STEP9.md), Handoff): the planner writes
 | 10a | briefed (2026-11-24) from G1; built by one Opus agent and **reviewed (2026-11-24)**: `npm run check` passes; brought into `main` (2026-11-24); G9 decided as recommended | `f7798a32` to `5fcaead5` (rebased from `53ed0262` … `c53bf27c`) and the review | |
 | 10c | built by one Sonnet agent and **reviewed (2026-11-24)**: `npm run check` passes (after `/tmp` was cleared of old test folders); brought into `main` (2026-11-24); G10 to G12 decided as recommended | `bd826378`, `c42d671e` (rebased from `f9646434`, `b7f90c84`) and the review |
 | 10d | built by one Sonnet agent and **reviewed (2026-11-24)**: `npm run check` passes; no new gap; brought into `main` (2026-11-24) | `be5e8ca5`, `9744e020`, `b54d6deb` (rebased from `dc6ca11f` … `a7de6ec2`) and the review |
-| 10b | built by one Sonnet agent and **reviewed (2026-11-24)**: `npm run check` passes in 7 min 34 s, nothing skipped, nothing left in `/tmp`; **G13 to G15 for the owner**; comes into `main` once they are decided | `508a3ca5` to `ec71e595` (11 commits) and the review |
-| 10e | outlined; briefed after 10b to 10d are reviewed | |
+| 10b | built by one Sonnet agent and **reviewed (2026-11-24)**: `npm run check` passes in 7 min 34 s, nothing skipped, nothing left in `/tmp`; G13 to G15 decided as recommended; brought into `main` (2026-11-24) | `508a3ca5` to `ec71e595` (11 commits) and the review |
+| 10e | outlined; to be briefed now that 10b to 10d are in `main`; gains G13 to G15 | |
 
 ### Next
 
 1. **Step 9 is done:** 1.4.0 shipped and step 9 archived on 2026-11-24 ([archive/STEP9.md](archive/STEP9.md)). Carried into 10b from its last review: `quiz grade --help` says `--quiz` may be repeated (step 9, G42); the budget test holds the bundle runtime to 32 KB gzipped per language (step 9, G43); the finished course's overall card leaves no band under its title on a wide screen. Still with the owner: pushing `main` and the tags `v1.1.0` to `v1.4.0`. `docs/README.md`'s doubled sentence and step 9's modes were fixed while archiving step 9, so 10b's docs item is `docs/design/TODO.md` alone.
 2. **Waiting on the owner:** any bugs they have met using 1.x (they go into 10b).
-3. **Waiting on the owner:** G13 to G15 (from 10b's review, under Gaps). Then 10b into `main` (`worktree-agent-abf9675eb90276001` rebased onto `main`), and 10e is briefed, its first tasks the decisions.
+3. **Next:** brief 10e (G13 to G15's fixes first, then G6's filters on `quiz library list`, the guide, the skill and `1.5.0`) for the owner's approval.
 
 ## Goal
 
@@ -55,14 +55,8 @@ Step 9's rules hold ([archive/STEP9.md](archive/STEP9.md), "Rules for every slic
 G1 to G7 are decided ([STEP10-GAPS.md](STEP10-GAPS.md)), all as recommended; G4 to G6 are written into COMMANDS.md (`quiz bundle grade`, `quiz guide`, `quiz library list`) and the library-query proposal says it is adopted. G8 (from 10a's brief) is decided too.
 
 G9 (from 10a's review) is decided as recommended and written into the Rules. 
-G10 to G12 (from 10c's review) are decided as recommended; G10 is written into COMMANDS.md, G12 into TECHNICAL_DESIGN.md and 10b's tasks. New gaps are added here from G13.
-
-**G13. An `exam` sitting reloaded with one paper's saved attempt gone** (10b's review). `src/page/store.ts`, `restore()` (about lines 927 to 944): if the browser kept paper a's attempt but lost paper b's, after a reload b is at its start while a is answering. Submit all then leaves b unstarted, the sitting never finishes, and the home offers Start, which begins a new sitting and silently drops a's result. The design does not say what a partly saved sitting is. **Recommendation:** a paper of a running `exam` sitting that has no saved attempt counts as started at the sitting's start (the sitting's deadline is absolute), so Submit all and the deadline end the sitting whole, the lost paper with no answers.
-
-**G14. A bundle page whose bundle runtime is missing when it loads** (10b's review). `src/page/main.tsx` (line 55), `src/page/seam.ts`: the page is blank, since `bundleParts()` throws while the page starts. The design says only that `bundle build` refuses when the runtime is missing; the page itself is not covered. Related: `bundle-build.ts` (line 118) says "the page runtime is missing" when the missing one is the bundle runtime or its CSS. **Recommendation:** the page shows one plain line in its language, that the course's runtime is missing and the page should be built again; and `bundle build`'s message names the file that is missing. Both in 10e.
-
-**G15. What a paper's home row says after a one-part attempt** (10b's review). `src/page/bundle/info.ts` (line 66): the row shows "Submitted · x%" from the paper's live attempt, a one-part one included, while the papers-submitted count and the finished course (after G12) follow the last whole submit. **Recommendation:** the row keeps the paper's last whole result ("Submitted · x%", or "Not started" if there is none) and, when a one-part attempt is newer, adds it on a second line ("Part 2 · y%"), so the row never contradicts the overall card. The simpler alternative: the row follows the whole result alone.
-
+G10 to G12 (from 10c's review) are decided as recommended; G10 is written into COMMANDS.md, G12 into TECHNICAL_DESIGN.md and 10b's tasks. 
+G13 to G15 (from 10b's review) are decided as recommended and written into TECHNICAL_DESIGN.md ("The exam sitting", "Bundles, as built in 1.4", "Bundle home"); they are 10e's first tasks. New gaps are added here from G16.
 
 ## Slices (outline)
 
