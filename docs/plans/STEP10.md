@@ -16,14 +16,15 @@ As in step 9 ([archive/STEP9.md](archive/STEP9.md), Handoff): the planner writes
 |---|---|---|
 | plan | **drafted (2026-11-24)** while step 9's last slice was being built, from the owner's direction: 1.5.0 is a refactor, bug fixes and the first three small features; the next three are 1.6.0. **G1 to G7 decided as recommended (2026-11-24)** | this file |
 | 10a | briefed (2026-11-24) from G1; built by one Opus agent and **reviewed (2026-11-24)**: `npm run check` passes; brought into `main` (2026-11-24); G9 decided as recommended | `f7798a32` to `5fcaead5` (rebased from `53ed0262` … `c53bf27c`) and the review | |
-| 10b, 10c, 10d | **briefed (2026-11-24); waiting on the owner's approval.** 10c (`quiz bundle grade`) and 10d (the styled guide) side by side first, each by one Sonnet agent in its own worktree; then 10b (the bug sweep and the check's time), built on `main` with both in it, since its review may touch any file | |
+| 10c | briefed (2026-11-24); **the owner chose to start it first, alone (2026-11-24)**; being built by one Sonnet agent in its own worktree, from `main` | |
+| 10d, 10b | briefed (2026-11-24); 10d after 10c, then 10b; each started on the owner's word | |
 | 10e | outlined; briefed after 10b to 10d are reviewed | |
 
 ### Next
 
 1. **Step 9 is done:** 1.4.0 shipped and step 9 archived on 2026-11-24 ([archive/STEP9.md](archive/STEP9.md)). Carried into 10b from its last review: `quiz grade --help` says `--quiz` may be repeated (step 9, G42); the budget test holds the bundle runtime to 32 KB gzipped per language (step 9, G43); the finished course's overall card leaves no band under its title on a wide screen. Still with the owner: pushing `main` and the tags `v1.1.0` to `v1.4.0`. `docs/README.md`'s doubled sentence and step 9's modes were fixed while archiving step 9, so 10b's docs item is `docs/design/TODO.md` alone.
 2. **Waiting on the owner:** any bugs they have met using 1.x (they go into 10b).
-3. **Waiting on the owner:** approving 10b, 10c and 10d. Then 10c and 10d are started side by side (their checks run one after the other, never at once); 10b starts once both are reviewed and in `main`.
+3. **10c is being built,** alone, on the owner's word. When it reports, the planner reviews it and brings the gaps to the owner; then 10d, then 10b. If the session ends first, the agent's worktree is under `.claude/worktrees/`; save its uncommitted work as a WIP commit and resume it.
 
 ## Goal
 
