@@ -352,18 +352,43 @@
     margin: 0;
   }
 
+  /* the title block and the facts side by side, each at its own height, and the actions under the title (not below the
+     facts, which left a band between the title and its buttons); on a phone they follow one another */
   .fm-overall-row {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-areas:
+      "head top"
+      "actions top";
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(260px, 1fr) auto;
     gap: 16px 32px;
-    align-items: flex-start;
+    align-items: start;
   }
 
   .fm-overall-head {
     display: flex;
-    flex: 1 1 260px;
     flex-direction: column;
+    grid-area: head;
     gap: 4px;
+  }
+
+  .fm-overall-row > .fm-results-top {
+    grid-area: top;
+  }
+
+  .fm-overall-row > .fm-actions {
+    grid-area: actions;
+  }
+
+  @media (max-width: 759px) {
+    .fm-overall-row {
+      grid-template-areas:
+        "head"
+        "top"
+        "actions";
+      grid-template-rows: auto;
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   .fm-overall-head h2 {

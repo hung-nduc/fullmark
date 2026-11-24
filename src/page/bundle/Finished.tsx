@@ -104,29 +104,29 @@ export function Overall({ store, xs }: { store: Store; xs: PaperInfo[] }) {
             </dl>
           </div>
         </div>
+        {exam ? (
+          <div class="fm-actions">
+            <button
+              type="button"
+              class="fm-button fm-primary"
+              data-action="download-sitting"
+              onClick={() => {
+                const file = sittingFor(store, new Date());
+                if (file !== null) download(file.name, file.text);
+              }}
+            >
+              {t.download}
+            </button>
+            <button type="button" class="fm-button" data-action="sitting-again" onClick={() => store.newSitting()}>
+              {b.takeSittingAgain}
+            </button>
+          </div>
+        ) : null}
       </div>
       {waiting > 0 ? (
         <p class="fm-pending-note" data-pending-note={waiting}>
           {t.pendingNote(waiting)}
         </p>
-      ) : null}
-      {exam ? (
-        <div class="fm-actions">
-          <button
-            type="button"
-            class="fm-button fm-primary"
-            data-action="download-sitting"
-            onClick={() => {
-              const file = sittingFor(store, new Date());
-              if (file !== null) download(file.name, file.text);
-            }}
-          >
-            {t.download}
-          </button>
-          <button type="button" class="fm-button" data-action="sitting-again" onClick={() => store.newSitting()}>
-            {b.takeSittingAgain}
-          </button>
-        </div>
       ) : null}
     </section>
   );
