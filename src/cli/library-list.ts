@@ -55,14 +55,15 @@ export function runLibraryList(opts: LibraryListOptions, io: LibraryIo): ExitCod
   const p = painterFor(io, opts);
   const where = shownPath(root, machineOf(io).cwd);
   const word = (n: number) => (n === 1 ? "1 quiz" : `${n} quizzes`);
-  // the header counts the whole library, as it did before there were filters (step 10, proposed G16)
-  const attempts = all.reduce((n, r) => n + r.attempts, 0);
+  // with terms the header counts the quizzes shown of the whole library, and their attempts (step 10, G16)
+  const attempts = rows.reduce((n, r) => n + r.attempts, 0);
   if (all.length === 0) {
     io.out(`${word(0)} · ${where}`);
     io.out(p.dim("next: quiz library register FILE"));
     return EXIT.done;
   }
-  io.out(`${word(all.length)} · ${plural(attempts, "attempt")} · ${where}`);
+  const counted = terms.length > 0 ? `${rows.length} of ${all.length} quizzes` : word(all.length);
+  io.out(`${counted} · ${plural(attempts, "attempt")} · ${where}`);
   io.out("");
   if (rows.length === 0) {
     io.out(p.dim("no quiz matches"));
