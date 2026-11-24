@@ -4,6 +4,8 @@
 
 A new session picks up from this section alone; it needs no earlier chat.
 
+> **Development is halted (2026-11-24), on the owner's word.** 1.5.0 is shipped and installed; nothing of step 11 is built or briefed. **G1 to G14 are still open:** the owner has read them and leans to keeping the recommendations, but has not decided them. When work resumes, the first thing is to remind the owner of G1 to G14 and ask for their decisions, before any brief. **Windows:** the owner will set up a Windows VM for testing in a Windows environment later; G7 (how `--background` is tested on Windows) should be decided with that VM in mind, and it can also serve the PowerShell completion tests, which this server skips.
+
 ### How the work runs
 
 As in step 10 ([archive/STEP10.md](archive/STEP10.md), Handoff): the planner writes a slice's full brief here, commits it, and hands it to **one implementing agent** once the owner approves it. The agent implements and commits (never pushes) and reports. The planner reviews, running the check and trying the work by hand, and brings every gap to the owner with a recommendation; the owner decides, and the decisions go into `docs/design/` as plain statements. Commit after every round. Gaps are numbered from **G1**; decided ones move to `STEP11-GAPS.md`.
@@ -14,13 +16,13 @@ As in step 10 ([archive/STEP10.md](archive/STEP10.md), Handoff): the planner wri
 
 | Slice | State | Commits |
 |---|---|---|
-| plan | **drafted (2026-11-24)** after 1.5.0 shipped, from the owner's order for 1.6.0 (step 10, "After 1.5"); G1 to G14 for the owner | this file |
+| plan | **drafted (2026-11-24)** after 1.5.0 shipped, from the owner's order for 1.6.0 (step 10, "After 1.5"); G1 to G14 open, to be put to the owner again when work resumes; **halted (2026-11-24)** | this file |
 | 11a to 11d | outlined; each briefed once its gaps are decided | |
 
 ### Next
 
 1. **Step 10 is done:** 1.5.0 shipped (tag `v1.5.0`) and step 10 archived on 2026-11-24 ([archive/STEP10.md](archive/STEP10.md)). Still with the owner: pushing `main` and the tags `v1.1.0` to `v1.5.0`.
-2. **Waiting on the owner:** G1 to G14 (below). G1 to G7 open 11a and 11b, which can be briefed at once; G8 to G13 open 11c; G14 is the check.
+2. **Halted; when work resumes, remind the owner of G1 to G14** (below) and ask for their decisions. G1 to G7 open 11a and 11b, which can be briefed at once; G8 to G13 open 11c; G14 is the check. The owner plans a Windows VM for testing (see the note above).
 3. **Then:** brief 11a and 11b (side by side), and 11c once its gaps are written into the design.
 
 ## Goal
