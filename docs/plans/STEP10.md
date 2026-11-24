@@ -16,13 +16,14 @@ As in step 9 ([archive/STEP9.md](archive/STEP9.md), Handoff): the planner writes
 |---|---|---|
 | plan | **drafted (2026-11-24)** while step 9's last slice was being built, from the owner's direction: 1.5.0 is a refactor, bug fixes and the first three small features; the next three are 1.6.0. **G1 to G7 decided as recommended (2026-11-24)** | this file |
 | 10a | briefed (2026-11-24) from G1; built by one Opus agent and **reviewed (2026-11-24)**: `npm run check` passes; brought into `main` (2026-11-24); G9 decided as recommended | `f7798a32` to `5fcaead5` (rebased from `53ed0262` … `c53bf27c`) and the review | |
-| 10b to 10e | outlined; each briefed in turn | |
+| 10b, 10c, 10d | **briefed (2026-11-24); waiting on the owner's approval.** 10c (`quiz bundle grade`) and 10d (the styled guide) side by side first, each by one Sonnet agent in its own worktree; then 10b (the bug sweep and the check's time), built on `main` with both in it, since its review may touch any file | |
+| 10e | outlined; briefed after 10b to 10d are reviewed | |
 
 ### Next
 
 1. **Step 9 is done:** 1.4.0 shipped and step 9 archived on 2026-11-24 ([archive/STEP9.md](archive/STEP9.md)). Carried into 10b from its last review: `quiz grade --help` says `--quiz` may be repeated (step 9, G42); the budget test holds the bundle runtime to 32 KB gzipped per language (step 9, G43); the finished course's overall card leaves no band under its title on a wide screen. Still with the owner: pushing `main` and the tags `v1.1.0` to `v1.4.0`. `docs/README.md`'s doubled sentence and step 9's modes were fixed while archiving step 9, so 10b's docs item is `docs/design/TODO.md` alone.
 2. **Waiting on the owner:** any bugs they have met using 1.x (they go into 10b).
-3. **Next for the planner:** brief 10b (the bug sweep and the check's time); 10c and 10d can be briefed beside it.
+3. **Waiting on the owner:** approving 10b, 10c and 10d. Then 10c and 10d are started side by side (their checks run one after the other, never at once); 10b starts once both are reviewed and in `main`.
 
 ## Goal
 
@@ -64,7 +65,7 @@ G9 (from 10a's review) is decided as recommended and written into the Rules. New
 | **10d** | The styled `quiz guide` and `agent-guide` (G5) | Sonnet | 10a reviewed, G5 |
 | **10e** | Filters on `quiz library list` (G6); then the guide, the skill and `1.5.0`; ship | Sonnet | 10b to 10d reviewed, G6 |
 
-10c and 10d touch different files and can be built side by side once 10a is in `main`.
+10c and 10d touch different files and are built side by side once 10a is in `main`; 10b follows them, since its review may touch any file.
 
 ## Slice 10a: the refactor
 
@@ -119,6 +120,99 @@ Built by one Opus agent in its own worktree (branch `worktree-agent-a490c8656e59
 **Further refactors the agent names** (not done; candidates for later): `page/store.ts`'s look and clock as modules; one look factory for the page and the forms; one `KeyLike`; one form-kit helper for posting to the server; `brief-form/Form.tsx` and `review/` cut by part; `commands/library.ts` per subcommand. The page runtime's +247 bytes leaves little room for the first two under G8's allowance.
 
 **Verdict:** 10a does what its brief asks and passes the check. The owner decided G9 as recommended, and 10a came into `main`.
+
+## Slice 10b: the bug sweep and the check's time
+
+**Briefed on 2026-11-24**, from G2 and G3 as decided ([STEP10-GAPS.md](STEP10-GAPS.md)) and step 9's G42 and G43. Built on **Sonnet**, in its own worktree on a branch built on `main` **after 10c and 10d are in it** (its review may touch any file). Not shipped on its own.
+
+### Read first
+
+- This plan: Goal, Rules (G8, G9), G2, G3, and 10a's section and review. CLAUDE.md.
+- [archive/STEP9.md](archive/STEP9.md): the four slice reviews ("Found in review", "Done differently") and [archive/STEP9-GAPS.md](archive/STEP9-GAPS.md), G41 to G43.
+- **The design, which wins**, for every finding: TECHNICAL_DESIGN.md (sections 4, 7, 8, 11), COMMANDS.md, QUIZ_SYNTAX.md, section 11.
+- Code: `playwright.config.ts`, the `e2e/screens-*.spec.ts` specs, `e2e/budget.spec.ts`, `src/cli/commands/grade.ts`, `src/page/styles/bundle.css` (`.fm-overall*`), and for the review step 9's code: `src/core/bundle/`, `src/core/attempt/sitting.ts`, `src/cli/bundle-check.ts`, `src/cli/bundle-build.ts`, the sitting path of `src/cli/grade.ts`, `src/page/bundle/` (the store, the home, the finished course, the paper list, the Submit all dialog, the registry), `src/page/seam.ts`, and the bundle's parts of `src/page/store.ts`, `App.tsx`, `Sidebar.tsx`, `status.ts`.
+
+### Tasks
+
+1. **The docs:** `docs/design/TODO.md` loses its item on `content.names-control` (built in step 4); if nothing is left, it says so in one line. (`docs/README.md` was fixed when step 9 was archived.)
+2. **From step 9's last review:**
+   - `quiz grade --help` says `--quiz` may be given once per quiz (G42), and COMMANDS.md's synopsis lines for `quiz grade` show it (`--quiz FILE...`); its golden changes by that line.
+   - The budget test holds each bundle runtime (`dist/bundle.en.js`, `bundle.vi.js`) to 32 KB gzipped (G43), beside the page runtime's 64 KB.
+   - The finished course's overall card leaves no band between its title and its buttons on a wide screen (`docs/screens/9/wide-light-exam-finished.png`): the title block and the facts sit side by side at their own heights, the actions under the title. Screenshots of the card before and after, wide and phone, light and dark, in `docs/screens/10b/`.
+3. **The check's time (G2).** Measure first: each part's time, and Playwright's per spec and per project (its JSON or list reporter), before any change, kept for the report. Then:
+   - the screenshot specs (`e2e/screens-*.spec.ts`) are scheduled only when `FULLMARK_SCREENS` is set (a `testIgnore` in both browser projects), so the check stops scheduling them only to skip them; `FULLMARK_SCREENS=1 npx playwright test e2e/screens-9d.spec.ts --project=chromium` still writes the screenshots;
+   - a test that runs in one browser only by `test.skip(browserName ...)` moves into that browser's project by a tag (`@chromium`, `@firefox`) and the projects' `grep` and `grepInvert`, so the other project does not schedule it;
+   - anything else the measurement shows (a slow spec, a serial suite that could run in parallel), changed only where no test is removed or loosened.
+   The report gives the times before and after, and the skipped count (which should fall to the few skips that remain for a reason, each named).
+4. **A review of step 9's code** (G3), at high effort, for correctness: each place where the code does not do what the design says, or where a state, a reload, a clock or a file breaks it (a sitting across a reload at the deadline, unlocking with pending points, a sitting file with a paper missing, storage that is full or refused, a fragment naming a locked paper, the bundle runtime missing). For each finding: a test that fails first, then the fix, in its own commit, **only** when the design says plainly what the code must do; anything that needs a decision is reported as a gap from G10 with a recommendation and left as it is. The report lists every finding, fixed or not, with its file and line.
+5. **The owner's bugs:** any the owner reports before the slice starts are added here as tasks; none yet.
+
+### Done when
+
+- `npm run build`, then `npm run check` as one command, nothing else running, passes; the check's time no longer than before the slice, each part's counts and times before and after.
+- Goldens: only those the fixes change, each listed and explained (G8, G9 for pages).
+- A few commits, one per fix, explicit paths; the model's `Co-Authored-By` line; no push, no tag.
+
+### Report
+
+What was done per task; the check's times and counts before and after; every review finding, fixed (with its test and commit) or not (with its gap); the changed goldens; anything done differently and why; any new gap from G10 with a recommendation.
+
+## Slice 10c: `quiz bundle grade`
+
+**Briefed on 2026-11-24**, from G4 and G7 as decided, written into COMMANDS.md, `quiz bundle grade`. Built on **Sonnet**, in its own worktree on a branch built on `main` (10a is in it), **beside 10d**, which touches other files. Not shipped on its own.
+
+### Read first
+
+- This plan: Goal, Rules, G4, G7. CLAUDE.md.
+- **The design, which wins:** COMMANDS.md, `quiz bundle grade`, `quiz grade` (its output, `--json` for several files, "A sitting file", `--quiz` once per quiz), `quiz bundle check`; TECHNICAL_DESIGN.md, section 4 ("A bundle's files", the sitting file, `results-v2`'s `bundle`), and "The score while grades are pending".
+- Code: `src/cli/commands/bundle.ts` (where `bundle build` and `check` register), `src/cli/bundle-check.ts`, `src/cli/grade.ts` (several files, the sitting path, the summary line), `src/core/attempt/sitting.ts`, `src/core/bundle/`, `test/cli-graph.test.ts`, the `test/golden/bundle/` and `test/golden/grade/sitting*` goldens.
+
+### Tasks
+
+1. **The command:** `quiz bundle grade BUNDLE.yaml RESULTS... [--json]`, registered in `src/cli/commands/bundle.ts`, its module `src/cli/bundle-grade.ts` loaded by its action alone. It checks the bundle as `bundle check` does (refusing with exit `2` if the check fails), takes the papers as the `--quiz` files, reads a sitting file or the `results-v2` files of one `free` or `level` sitting, grades each paper with `quiz grade`'s own code (no second grader), and prints one overall line: `Overall 45 of 64 points, 70%`, pending points as `quiz grade` shows them. No overall pass mark.
+2. **The refusals,** each exit `2` with its message: files of different sittings or another bundle (naming which), a file that is neither a sitting file nor a `results-v2` with a `bundle`, a bundle that fails its check.
+3. **A paper missing (G7):** it counts as not taken, 0 of its points, so the overall is over the whole course; stderr names it; `--json` lists it with `"taken": false`.
+4. **`--json`:** the papers as `quiz grade --json` reports several files, and `"overall": {"earned", "possible", "pending", "percent"}` beside them.
+5. **The help and the completion:** `quiz bundle --help` lists `grade`; `quiz bundle grade --help`; Tab completion offers it as it offers `build` and `check`.
+6. **Tests:** goldens under `test/golden/bundle/grade-*` for a sitting file (plain and `--json`), a `free` sitting's files, a `level` sitting with a paper missing, pending points, and each refusal; `cli-graph.test.ts` says `bundle grade` loads neither the page builder nor `serve/`; one Playwright test plays `examples/course/free.yaml` to the finished course, downloads each paper's file, and checks `quiz bundle grade`'s overall equals the overall card's.
+
+### Done when
+
+- `npm run build`, then `npm run check` as one command, nothing else running (and not beside 10d's check in another worktree: two checks at once slow the budgets), passes; counts, times and budgets reported.
+- Only new goldens, and `bundle`'s `--help` and the completion goldens by their new line; each listed.
+- A few commits, explicit paths; the model's `Co-Authored-By` line; no push, no tag.
+
+### Report
+
+What was done per task; the goldens; the counts, times and budgets; anything done differently and why; any new gap from G10 with a recommendation.
+
+## Slice 10d: the styled `quiz guide`
+
+**Briefed on 2026-11-24**, from G5 as decided, written into COMMANDS.md, `quiz guide`. Built on **Sonnet**, in its own worktree on a branch built on `main` (10a is in it), **beside 10c**, which touches other files. Not shipped on its own.
+
+### Read first
+
+- This plan: Goal, Rules, G5. CLAUDE.md.
+- **The design, which wins:** COMMANDS.md, `quiz guide, quiz agent-guide` (the styled output, the pager, `--plain`, `--no-pager`, `NO_COLOR`, byte for byte when not a terminal); TECHNICAL_DESIGN.md, section 7 (a command loads only what it uses; the startup budget) and section 9 (`NO_COLOR` and colour in the terminal, if it says so).
+- Code: `src/cli/guide.ts`, `src/cli/commands/guide.ts`, `src/cli/package-file.ts`, `src/build/highlight.ts` (the pages' shiki highlighter), the CLI's existing colour helpers (search for `NO_COLOR` and `color` in `src/cli/`), `test/cli-graph.test.ts`, `test/startup.test.ts`, the `test/golden/guide/` goldens, `guide/GUIDE.md` and `AGENTS.md` (the texts it renders).
+
+### Tasks
+
+1. **When it styles:** stdout a terminal, no `--plain`, no `NO_COLOR`. Otherwise the output is the file byte for byte, as today: every `guide` golden stays as it is, and `quiz agent-guide > AGENTS.md` writes the real file.
+2. **The renderer,** a small one of fullmark's own over `markdown-it` (already a dependency), in a module loaded only by `guide` and `agent-guide` when they style: headings (bold, the levels told apart), paragraphs and lists wrapped to the terminal's width (`process.stdout.columns`, at most 100), emphasis and inline code, tables drawn to the width (a table too wide keeps its rows, one cell per line), block quotes, links as their text with the URL after, and fenced code (the guide's `quiz-example` and `bundle-example` blocks too) indented and highlighted with the pages' shiki highlighter mapped to the terminal's 16 colours, which loads only when a block's language is one it highlights. The width and the colour level are injected in tests.
+3. **The pager:** output taller than the screen goes through `$PAGER`, else `less -R` when found on the `PATH`, else straight out; `--no-pager` prints straight out, styled. The pager's start is injected in tests; a pager that fails to start falls back to printing.
+4. **`--lang vi`** unchanged: the English guide, styled, with its line on stderr.
+5. **Tests:** the renderer on a fixture covering every element, at two widths, as goldens of its styled text (escape codes kept); the choice of plain, styled and paged for each case (a TTY or not, `--plain`, `--no-pager`, `NO_COLOR`, `$PAGER` set or not); `cli-graph.test.ts` says plain `guide` loads nothing new and styled `guide` loads shiki only with a code block; the startup budget holds for `quiz guide --plain`.
+
+### Done when
+
+- `npm run build`, then `npm run check` as one command, nothing else running (and not beside 10c's check), passes; counts, times and budgets reported, with `quiz guide`'s time to its first screen, styled, on this server.
+- The `guide` goldens unchanged; new goldens for the renderer only; each listed.
+- A few commits, explicit paths; the model's `Co-Authored-By` line; no push, no tag.
+
+### Report
+
+What was done per task; a sample of the styled output (a heading, a table and a code block) in the report; the goldens; the counts, times and budgets; anything done differently and why; any new gap from G10 with a recommendation.
 
 ## After 1.5: 1.6.0 (the owner's order)
 
