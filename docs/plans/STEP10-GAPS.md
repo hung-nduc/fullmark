@@ -37,3 +37,15 @@ Each gap as it was put to the owner, with the decision under it. The plan is [ST
 **G9. Non-page goldens that report a page.** A page whose inline script changes (G8) changes the size the CLI prints for it and the hash of a commit that holds it. **Recommendation:** allow exactly these: a reported size may change by the page's own size change, and a commit hash may change when its commit holds pages changed as G8 allows; each checked by script. Written into this step's Rules. (10a)
 
 **Decided by the owner on 2026-11-24, as recommended.**
+
+**G10. `bundle grade` writes each paper's report.** **Recommendation:** keep it, since "graded as `quiz grade` grades it" includes the report (and, with `--json`, the `-grades.json` template); written into COMMANDS.md; a `--no-report` can come later. (10c)
+
+**Decided by the owner on 2026-11-24, as recommended.**
+
+**G11. A missing paper's points when it draws from a bank.** **Recommendation:** accept counting all its questions' points: the only total known without a results file. (10c)
+
+**Decided by the owner on 2026-11-24, as recommended.**
+
+**G12. Does a one-part attempt count as a paper's result?** **Recommendation:** no, as the design says (step 9, G40): only a submit of the whole paper or its bank draw is a paper's result, in the page's record and in `bundle grade`, as unlocking already does (step 9, G31); fixed in 10b with a test each. (10b)
+
+**Decided by the owner on 2026-11-24, as recommended.**

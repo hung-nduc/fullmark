@@ -16,7 +16,7 @@ As in step 9 ([archive/STEP9.md](archive/STEP9.md), Handoff): the planner writes
 |---|---|---|
 | plan | **drafted (2026-11-24)** while step 9's last slice was being built, from the owner's direction: 1.5.0 is a refactor, bug fixes and the first three small features; the next three are 1.6.0. **G1 to G7 decided as recommended (2026-11-24)** | this file |
 | 10a | briefed (2026-11-24) from G1; built by one Opus agent and **reviewed (2026-11-24)**: `npm run check` passes; brought into `main` (2026-11-24); G9 decided as recommended | `f7798a32` to `5fcaead5` (rebased from `53ed0262` … `c53bf27c`) and the review | |
-| 10c | built by one Sonnet agent and **reviewed (2026-11-24)**: `npm run check` passes (after `/tmp` was cleared of old test folders); on its branch, not yet in `main`; G10 to G12 wait for the owner | `f9646434`, `b7f90c84` and the review |
+| 10c | built by one Sonnet agent and **reviewed (2026-11-24)**: `npm run check` passes (after `/tmp` was cleared of old test folders); brought into `main` (2026-11-24); G10 to G12 decided as recommended | `f9646434`, `b7f90c84` and the review |
 | 10d, 10b | briefed (2026-11-24); 10d after 10c, then 10b; each started on the owner's word | |
 | 10e | outlined; briefed after 10b to 10d are reviewed | |
 
@@ -24,7 +24,7 @@ As in step 9 ([archive/STEP9.md](archive/STEP9.md), Handoff): the planner writes
 
 1. **Step 9 is done:** 1.4.0 shipped and step 9 archived on 2026-11-24 ([archive/STEP9.md](archive/STEP9.md)). Carried into 10b from its last review: `quiz grade --help` says `--quiz` may be repeated (step 9, G42); the budget test holds the bundle runtime to 32 KB gzipped per language (step 9, G43); the finished course's overall card leaves no band under its title on a wide screen. Still with the owner: pushing `main` and the tags `v1.1.0` to `v1.4.0`. `docs/README.md`'s doubled sentence and step 9's modes were fixed while archiving step 9, so 10b's docs item is `docs/design/TODO.md` alone.
 2. **Waiting on the owner:** any bugs they have met using 1.x (they go into 10b).
-3. **Waiting on the owner:** G10 to G12 (the Gaps section), and bringing 10c's branch into `main`. Then 10d, then 10b (which gains the `/tmp` clean-up and G12's fix).
+3. **Next:** 10d (the styled guide), on the owner's word; then 10b (which gains the `/tmp` clean-up and G12's fix).
 
 ## Goal
 
@@ -54,13 +54,7 @@ Step 9's rules hold ([archive/STEP9.md](archive/STEP9.md), "Rules for every slic
 G1 to G7 are decided ([STEP10-GAPS.md](STEP10-GAPS.md)), all as recommended; G4 to G6 are written into COMMANDS.md (`quiz bundle grade`, `quiz guide`, `quiz library list`) and the library-query proposal says it is adopted. G8 (from 10a's brief) is decided too.
 
 G9 (from 10a's review) is decided as recommended and written into the Rules. 
-**Open, from 10c's review (2026-11-24), for the owner:**
-
-- **G10. `bundle grade` writes each paper's report.** It grades through `quiz grade`'s own code, so each paper's `-report.md` is written beside its results file (and with `--json` the `-grades.json` template), exactly as `quiz grade` does; the design does not say. *Recommendation:* keep it, since "graded as `quiz grade` grades it" includes the report, and say so in COMMANDS.md; a `--no-report` can come later if wanted.
-- **G11. A missing paper's points when it draws from a bank.** A paper with no results counts 0 of all its questions' points; a paper whose plan draws some questions from a bank would really be out of fewer. *Recommendation:* accept: the whole paper's points are the only total known without a results file, and the course examples have no banks.
-- **G12. Does a one-part attempt count as a paper's result?** The design says the finished course shows "each paper's last whole submit" (step 9, G40), but the page's record (since 9c) and `bundle grade` count any submit that is not a Retry missed, a one-part attempt included; the two agree with each other, not with the design. *Recommendation:* follow the design: only a submit of the whole paper (or its bank draw) is a paper's result, in the page's record and in `bundle grade`, as unlocking already does (step 9, G31); fixed in 10b with a test each.
-
-New gaps are added here from G13.
+G10 to G12 (from 10c's review) are decided as recommended; G10 is written into COMMANDS.md, G12 into TECHNICAL_DESIGN.md and 10b's tasks. New gaps are added here from G13.
 
 
 ## Slices (outline)
@@ -154,7 +148,8 @@ Built by one Opus agent in its own worktree (branch `worktree-agent-a490c8656e59
    The report gives the times before and after, and the skipped count (which should fall to the few skips that remain for a reason, each named).
 4. **A review of step 9's code** (G3), at high effort, for correctness: each place where the code does not do what the design says, or where a state, a reload, a clock or a file breaks it (a sitting across a reload at the deadline, unlocking with pending points, a sitting file with a paper missing, storage that is full or refused, a fragment naming a locked paper, the bundle runtime missing). For each finding: a test that fails first, then the fix, in its own commit, **only** when the design says plainly what the code must do; anything that needs a decision is reported as a gap from G10 with a recommendation and left as it is. The report lists every finding, fixed or not, with its file and line.
 5. **Tests that leave their folders in `/tmp`.** One full check leaves about 1,350 folders (`/tmp/fm-e2e-*`, `fm-review-*`, `fm-grade-*`, `fm-serve-unit-*` and others, about 350 MB) behind; over many runs they filled `/tmp` and failed a test with `EDQUOT` (10c's review). Every test that makes a temporary folder removes it when it ends (an `afterAll`/`afterEach`, or a fixture), and a guard test fails the check when a run leaves an `fm-*` folder behind.
-6. **The owner's bugs:** any the owner reports before the slice starts are added here as tasks; none yet.
+6. **A paper's result is its last whole submit (G12):** the page's record (`src/page/bundle/store.ts`, `submitted`) and `quiz bundle grade`'s choice of a paper's file count only a submit of the whole paper or its bank draw, never a one-part attempt or a Retry missed; a test for each, failing first.
+7. **The owner's bugs:** any the owner reports before the slice starts are added here as tasks; none yet.
 
 ### Done when
 
@@ -207,7 +202,7 @@ Built by one Sonnet agent in its own worktree (branch `worktree-agent-adbd9973cd
 
 **Done differently** (accepted unless a gap says otherwise): the reports written (G10); `runGrade` and `parseSitting` loaded by dynamic import, to keep the existing load-graph tests; the `--json` last line's shape (`status: "overall"`, `overall`, `papers` with `taken`, `results`, `earned`, `possible`, `pending`); among several files for one paper, the latest `submittedAt`; no overall when a file fails to grade.
 
-**Verdict:** 10c does what its brief asks and passes the check. G10 to G12 wait for the owner; then 10c comes into `main`.
+**Verdict:** 10c does what its brief asks and passes the check. The owner decided G10 to G12 as recommended, and 10c came into `main`.
 
 ## Slice 10d: the styled `quiz guide`
 
