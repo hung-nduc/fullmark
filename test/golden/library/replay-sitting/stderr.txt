@@ -1,0 +1,1 @@
+error: 20261116-201412 is not a results file: this is a sitting file (an exam bundle's), not one paper's results: only `quiz grade` reads it; one page for a bundle's sitting (`bundle replay`) and the library side of bundles come later

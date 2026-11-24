@@ -1,0 +1,1 @@
+sitting.json: the sitting file is malformed: results: expected one results-v2 file for each paper

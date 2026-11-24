@@ -1,0 +1,10 @@
+grade
+sitting.json
+--quiz
+course/01-waves.md
+--quiz
+course/02-spectra.md
+--quiz
+course/03-drill.md
+-o
+reports

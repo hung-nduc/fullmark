@@ -1,0 +1,5 @@
+replay
+sitting.json
+--quiz
+course/01-waves.md
+--no-open

@@ -1,0 +1,1 @@
+sitting.json: unsupported sitting version 2: this fullmark reads version 1

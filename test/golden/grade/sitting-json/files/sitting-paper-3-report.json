@@ -1,0 +1,178 @@
+{
+  "format": "fullmark-report",
+  "version": 2,
+  "quiz": {
+    "title": "Quick drill",
+    "id": "drill",
+    "hash": "1cc68c858ce25b80afbc51699f59a55de359a40857f877dffc3597d259dd1f37",
+    "kind": "quiz",
+    "lang": "en"
+  },
+  "attempt": {
+    "phase": "submitted",
+    "source": "full",
+    "questions": 6,
+    "started": "2026-11-24T09:00:00",
+    "submitted": "2026-11-24T09:02:00",
+    "time_used": 120,
+    "timed_out": false
+  },
+  "score": {
+    "earned": 0,
+    "points": 6,
+    "percent": 0,
+    "pending": 0,
+    "pass": {
+      "mark": null,
+      "passed": null
+    }
+  },
+  "sections": [
+    {
+      "id": "frequency",
+      "title": "Frequency",
+      "earned": 0,
+      "points": 3,
+      "percent": 0,
+      "pending": 0,
+      "questions": 3
+    },
+    {
+      "id": "systems",
+      "title": "Systems",
+      "earned": 0,
+      "points": 3,
+      "percent": 0,
+      "pending": 0,
+      "questions": 3
+    }
+  ],
+  "tags": [
+    {
+      "id": "frequency",
+      "title": null,
+      "earned": 0,
+      "points": 3,
+      "percent": 0,
+      "pending": 0,
+      "questions": 3
+    },
+    {
+      "id": "systems",
+      "title": null,
+      "earned": 0,
+      "points": 3,
+      "percent": 0,
+      "pending": 0,
+      "questions": 3
+    }
+  ],
+  "questions": [
+    {
+      "id": "period",
+      "hash": "1d003bd531d2c091d47c42bb9315578a6d18ab2cb54939f703ed7f1d9d25c77b",
+      "section": "frequency",
+      "type": "numeric",
+      "tags": [
+        "frequency"
+      ],
+      "points": 1,
+      "earned": 0,
+      "status": "unanswered",
+      "prompt": "A signal repeats 10 times each second. What is its period, in seconds?",
+      "answer": null,
+      "key": "0.1",
+      "explanation": "The period is the inverse of the frequency, so $T = 1/10 = 0.1$ seconds.",
+      "words": null
+    },
+    {
+      "id": "periodic",
+      "hash": "4bc7450ab3ab22145db6b56078029c0f0c480cb75717cc1b3025be52af1aec91",
+      "section": "frequency",
+      "type": "single",
+      "tags": [
+        "frequency"
+      ],
+      "points": 1,
+      "earned": 0,
+      "status": "unanswered",
+      "prompt": "Which of these is periodic?",
+      "answer": null,
+      "key": "The cosine $\\cos(3t)$",
+      "explanation": "Only the cosine repeats; the decay, the parabola and the step never do.",
+      "words": null
+    },
+    {
+      "id": "hertz",
+      "hash": "71f14cd7216af7c4fc191c0fffba95c16fca87a9438b60a1dc080ae8d07a1510",
+      "section": "frequency",
+      "type": "blanks",
+      "tags": [
+        "frequency"
+      ],
+      "points": 1,
+      "earned": 0,
+      "status": "unanswered",
+      "prompt": "The unit of frequency is the [[hertz|Hz]].",
+      "answer": null,
+      "key": "1: hertz / Hz",
+      "explanation": "One hertz is one cycle each second, which is the unit of frequency.",
+      "words": null
+    },
+    {
+      "id": "lti",
+      "hash": "218fdd506d6f2dbdfb429914bd92b51732eb2ba9ad8947cd636568e20006f305",
+      "section": "systems",
+      "type": "multi",
+      "tags": [
+        "systems"
+      ],
+      "points": 1,
+      "earned": 0,
+      "status": "unanswered",
+      "prompt": "Which of these systems are linear and time-invariant?",
+      "answer": null,
+      "key": "A convolution, $y(t) = x(t) * h(t)$; A derivative, $y(t) = \\frac{dx}{dt}$",
+      "explanation": "Convolution and differentiation are both linear and time-invariant, but a square is not linear.",
+      "words": null
+    },
+    {
+      "id": "square",
+      "hash": "50c87fc59ff19994dca0abbb7202d6252878bb30aaadb12f1f6ba6bb687ceb43",
+      "section": "systems",
+      "type": "truefalse",
+      "tags": [
+        "systems"
+      ],
+      "points": 1,
+      "earned": 0,
+      "status": "unanswered",
+      "prompt": "A system that squares its input is linear.",
+      "answer": null,
+      "key": "false",
+      "explanation": "Doubling the input of a squaring system multiplies the output by four, so it is not linear.",
+      "words": null
+    },
+    {
+      "id": "shift",
+      "hash": "7b93ead1867eb8a37ad42efc8a8febe840fd8fc143609854e08f2c3b7bfc3142",
+      "section": "systems",
+      "type": "short",
+      "tags": [
+        "systems"
+      ],
+      "points": 1,
+      "earned": 0,
+      "status": "unanswered",
+      "prompt": "Which property does $x(t - t_0)$ having the transform $e^{-j\\omega t_0} X(\\omega)$ show?",
+      "answer": null,
+      "key": "time shift; time-shift; shift",
+      "explanation": "A delay in time multiplies the transform by a phase factor, which is the time-shift property.",
+      "words": null
+    }
+  ],
+  "wrong": [],
+  "open": [],
+  "grades": null,
+  "unknown": []
+}

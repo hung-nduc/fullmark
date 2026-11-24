@@ -50,7 +50,7 @@ Unknown keys are an error (`syntax.unknown-key`). Only `title` is required.
 | `kind` | `quiz` or `survey` (every question ungraded, no score) | `quiz` |
 | `lang` | `en` or `vi`: the language the quiz is written in. It decides how numbers in answers are read and the language a grader writes feedback in | `en` |
 | `ui_lang` | `en` or `vi`: the language of the page's own words. It never affects grading | `lang` |
-| `profile` | a check profile (section 12) | `default`, or `survey` for a survey |
+| `profile` | a check profile (section 13) | `default`, or `survey` for a survey |
 | `time_limit` | `90s`, `45m`, `1h30m`. When it runs out the page submits | untimed |
 | `feedback` | `end` or `instant`. With `instant`, each auto-graded question can be checked at once and is then locked | `end` |
 | `view` | `rapid`: one question at a time, moving on when each is answered, with no going back (see "The rapid view" below) | the normal page |
@@ -259,7 +259,7 @@ The antiderivative is $x^3/3$, which is one third between 0 and 1.
 | `shuffle` | overrides `shuffle_choices` for this question | |
 | `partial` | overrides `partial` for this question | |
 | `case` | `sensitive` or `insensitive`, for `short`, `blanks` and `fields` | `insensitive` |
-| `check-ignore`, `because` | ignore a quality finding on this question, with a reason (section 12) | |
+| `check-ignore`, `because` | ignore a quality finding on this question, with a reason (section 13) | |
 
 **Where the attribute block starts.** It is the last `{` on the heading line that is outside maths and code and is not escaped, up to the `}` that ends the line. Braces in `$\frac{1}{s+2}$` or in `` `f{x}` `` are never a block. Inside it, write `name=value` pairs separated by spaces; a value with a space, `=`, `{`, `}` or `"` is double-quoted (`source="Lecture 4, slide 12"`), and `\"` and `\\` are the only escapes. A block that does not parse, an unknown name or a name given twice is an error (`syntax.attributes`, `syntax.unknown-key`), never read as text. A prompt that must end in a literal `{` writes `\{`, or puts the brace in maths.
 
@@ -491,7 +491,7 @@ sample_answer: |
 ```
 ````
 
-`min_words`, `max_words` (0 means no maximum) and `rubric` shape the question; `sample_answer` is the model answer, shown after submit and on the printed key. Leave it out to show nothing. A rubric is explained in section 11.
+`min_words`, `max_words` (0 means no maximum) and `rubric` shape the question; `sample_answer` is the model answer, shown after submit and on the printed key. Leave it out to show nothing. A rubric is explained in section 12.
 
 ### code
 
@@ -685,7 +685,71 @@ The sheet lists this identity as the first line.
 
 A sheet is ordinary Markdown with maths, tables and images, and holds no questions. It starts with one `#` heading (its name) and may have `##` to `######` below it (`materials.heading`). A sheet has no front matter, no `:::` containers and no question syntax: no `{type=...}`, no `[x]` lists, no `answer` block, no `[[blank]]` (`materials.question`). Keep sheets in a subfolder such as `materials/`. A sheet's image paths are relative to the sheet's own folder, so from `materials/formulas.md` the quiz's shared images are `../assets/z-table.png`. A sheet can give away an answer; what it holds is up to the author. A listed file that does not exist is `materials.missing`.
 
-## 11. Rubrics
+## 11. Bundles
+
+A bundle is several quizzes, its **papers**, in one offline page: a course sent as one file. It is for what separate files cannot do, since they cannot see each other: a learner who moves between papers with the course's progress on one screen, papers that unlock in turn, or one sitting with one clock and one Submit. If the papers have nothing to do with each other, send separate pages.
+
+A bundle is a small `BUNDLE.yaml` beside the papers, which are ordinary quizzes (sections 1 to 10 hold for each of them). It names them, in order, and says how they are taken:
+
+````bundle-example
+title: "Signals, course 1: in levels"
+mode: level
+unlock: 80%
+papers: [01-waves.md, 02-spectra.md, 03-drill.md]
+````
+
+| Key | Meaning | Default |
+|---|---|---|
+| `title` | the page's title (required) | |
+| `id` | keys the page's storage and names the output, `<id>.html` next to the file | the file's name without `.yaml` |
+| `mode` | `free`, `level` or `exam` | `free` |
+| `unlock` | under `level` only: `done`, or a percentage such as `80%` | `done` |
+| `time_limit` | under `exam` only: the sitting's one clock, written as a quiz's is | none (untimed) |
+| `papers` | the quiz files, relative to this file, in order; at least two, no maximum (required) | |
+
+No other key exists: a misspelt one is `syntax.unknown-key`, a bad value `syntax.value`. `papers` is a list of paths and nothing else.
+
+**The mode** decides how the learner moves and what comes out:
+
+| Mode | Order | Time | Submit | Result |
+|---|---|---|---|---|
+| `free` | any paper, in any order | each paper's own `time_limit` | per paper | per paper, and the course's progress |
+| `level` | in turn: a paper unlocks when the one before is submitted (`unlock: done`) or scores at least `unlock` | each paper's own `time_limit` | per paper | per paper, and how far the learner got |
+| `exam` | any, moving freely between the papers | one clock, the bundle's `time_limit` | one Submit ends the sitting | an overall score, and per paper |
+
+An `exam` bundle is a mock exam made of several papers:
+
+````bundle-example
+title: "Signals, course 1: the sitting"
+mode: exam
+time_limit: 30m
+papers: [01-waves.md, 02-spectra.md, 03-drill.md]
+````
+
+**The papers must agree**, since the page has one look and one flow: the same `kind`, `look`, effective `theme` and `font`, `ui_lang` and `materials`; distinct ids; no survey; and under `exam`, every paper of kind `exam` with no `time_limit` of its own (the bundle's is the one clock). Each is a fixed rule that names the files and the values that differ: `bundle.mixed-kind`, `bundle.mixed-look`, `bundle.mixed-theme`, `bundle.mixed-lang`, `bundle.mixed-materials`, `bundle.duplicate-id`, `bundle.survey`, `bundle.exam-kind` and `bundle.paper-time`. The fix is to edit the papers, never to loosen the bundle. Each paper is also checked under its own profile, as `check` checks it, and the bundle is refused if any paper has errors.
+
+**One set of materials.** The sheets are the bundle's, shown once: every paper lists the same `materials`, and the page carries the first paper's copy.
+
+**Check, then build.** Run `quiz bundle check` before `quiz bundle build`, as for a single quiz:
+
+```text
+quiz bundle check exam.yaml --strict
+quiz bundle build exam.yaml
+```
+
+`check` lists every finding with its file and line and the fix; `build` checks the same way, then writes `<id>.html` next to the file. The page opens on the course's home, where the learner chooses a paper (or starts the sitting, under `exam`).
+
+**What comes back.** Under `free` and `level` the learner downloads one results file per paper, as from a single quiz, and `quiz grade` grades each as usual. Under `exam` the page writes **one sitting file** after Submit all, `<id>-sitting-YYYYMMDD-HHMMSS.json`, holding every paper's results. `quiz grade` reads it, grading each paper on its own against the quizzes given with `--quiz`, one for each paper (it finds each by the quiz's hash):
+
+```text
+quiz grade exam-sitting-20261124-090200.json --quiz 01-waves.md --quiz 02-spectra.md --quiz 03-drill.md
+```
+
+It prints one line for each paper and no overall line. `quiz replay` and the library commands do not read a sitting file.
+
+A complete course, with a bundle for each mode, is in `examples/course/` of the fullmark repository.
+
+## 12. Rubrics
 
 An essay or code question needs a rubric: the criteria a grader judges the answer by. There are three modes.
 
@@ -751,7 +815,7 @@ rubric:
 
 The grader gives components (a score or a band per criterion); the tool adds, weights and rounds, so a model never does the arithmetic. `show_rubric: false` in the `answer` block hides the criteria on the page before submit, for a mock exam. A rubric of the wrong shape is `syntax.value`; a rubric that is inconsistent is a `rubric.*` error (`rubric.sum` when additive points do not add up, `rubric.scale` for a bad scale). Write three to five criteria that someone can check: `quiz check` warns about fewer (`rubric.thin`) and about an essay without one (`rubric.missing`).
 
-## 12. How `check` holds a quiz to rules
+## 13. How `check` holds a quiz to rules
 
 `quiz check quiz.md` reports every finding as `file:line`, a level, a rule id and a fix. Agents and scripts match on the **rule id** and never on the message.
 
@@ -790,7 +854,7 @@ Every ignore is reported as information, so nothing is silently hidden. Fixed ru
 
 **A brief.** If a `brief.yaml` (written by `quiz brief`) sits next to the quiz, `check` also warns when the quiz drifts from it (`brief.count`, `brief.mix`, `brief.mode`) and when a quiz written from a brief lacks `generated_by` (`brief.generated-by`).
 
-## 13. The commonest mistakes
+## 14. The commonest mistakes
 
 | You see | The fix |
 |---|---|
@@ -810,11 +874,11 @@ Every ignore is reported as information, so nothing is silently hidden. Fixed ru
 
 Run `quiz check quiz.md --strict`, fix every finding, and run it again until it is clean. `quiz inspect quiz.md` summarises the types, points, tags and answer positions so you can compare coverage with the material.
 
-## 14. Where the answer key lives
+## 15. Where the answer key lives
 
 The answer key is inside the page, only obfuscated. It stops a learner from seeing answers by accident, not someone who reads the page source, so never describe a quiz as secure. A printed paper made with `quiz build --print` carries no key unless you ask for one with `--answers`.
 
-## 15. Tab completion in your shell
+## 16. Tab completion in your shell
 
 This is for the person at the keyboard. With one line in your shell's start-up file, Tab completes `quiz` and `fullmark`: the commands, the flags, the values of a flag that has a fixed set, your templates and profiles, the quizzes of your library by name, and quiz files. Nothing is changed by `quiz shell-init`; it only prints a script, and fullmark never edits a start-up file.
 

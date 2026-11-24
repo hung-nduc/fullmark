@@ -1,0 +1,111 @@
+{
+  "format": "fullmark-sitting",
+  "version": 1,
+  "bundle": {
+    "hash": "77ec02629cf2b06eba0be39b038af17d60a1ba2bb2100e0395af91677275cb7b",
+    "sitting": "3xx3rwioj2qejq5s"
+  },
+  "results": [
+    {
+      "format": "fullmark-results",
+      "version": 2,
+      "quizHash": "092ff38004eba8bc9fbc897ab646fc07f229e4609f4836136982d5ff97c0babc",
+      "plan": {
+        "source": "full",
+        "questions": [
+          "freq",
+          "sinusoid",
+          "omega",
+          "first-note",
+          "second-note",
+          "second-period",
+          "unit"
+        ],
+        "seed": "x8y88t9e"
+      },
+      "state": {
+        "answers": {
+          "freq": {
+            "raw": "2"
+          },
+          "unit": {
+            "choice": 3
+          },
+          "omega": {
+            "value": true
+          }
+        },
+        "startedAt": "2026-11-24T09:00:00",
+        "submittedAt": "2026-11-24T09:02:00",
+        "timeUsed": 120,
+        "sectionTime": {
+          "periods": 120
+        },
+        "flagged": [],
+        "checked": [],
+        "timedOut": false
+      },
+      "phase": "submitted",
+      "bundle": {
+        "hash": "77ec02629cf2b06eba0be39b038af17d60a1ba2bb2100e0395af91677275cb7b",
+        "sitting": "3xx3rwioj2qejq5s"
+      }
+    },
+    {
+      "format": "fullmark-results",
+      "version": 2,
+      "quizHash": "098890f5bb4bdcddb3805fea7b78781f1986e698c26cf618310b9656f6c11cdb",
+      "plan": {
+        "source": "full",
+        "questions": [
+          "strongest",
+          "count",
+          "meaning",
+          "convolution",
+          "which-transform",
+          "wide"
+        ],
+        "seed": "f0bgmsgp"
+      },
+      "phase": "submitted",
+      "bundle": {
+        "hash": "77ec02629cf2b06eba0be39b038af17d60a1ba2bb2100e0395af91677275cb7b",
+        "sitting": "3xx3rwioj2qejq5s"
+      }
+    },
+    {
+      "format": "fullmark-results",
+      "version": 2,
+      "quizHash": "1cc68c858ce25b80afbc51699f59a55de359a40857f877dffc3597d259dd1f37",
+      "plan": {
+        "source": "full",
+        "questions": [
+          "period",
+          "periodic",
+          "hertz",
+          "lti",
+          "square",
+          "shift"
+        ],
+        "seed": "sdjq8v8i"
+      },
+      "state": {
+        "answers": {},
+        "startedAt": "2026-11-24T09:00:00",
+        "submittedAt": "2026-11-24T09:02:00",
+        "timeUsed": 120,
+        "sectionTime": {
+          "frequency": 120
+        },
+        "flagged": [],
+        "checked": [],
+        "timedOut": false
+      },
+      "phase": "submitted",
+      "bundle": {
+        "hash": "77ec02629cf2b06eba0be39b038af17d60a1ba2bb2100e0395af91677275cb7b",
+        "sitting": "3xx3rwioj2qejq5s"
+      }
+    }
+  ]
+}

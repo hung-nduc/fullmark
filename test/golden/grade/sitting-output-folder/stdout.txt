@@ -1,0 +1,4 @@
+sitting.json#1: wrote reports/sitting-paper-1-report.md
+sitting.json#2: wrote reports/sitting-paper-2-report.md
+sitting.json#3: wrote reports/sitting-paper-3-report.md
+3 done, 0 failed

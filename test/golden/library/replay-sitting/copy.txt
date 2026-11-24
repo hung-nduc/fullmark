@@ -1,0 +1,2 @@
+test/fixtures/library-history/lib => lib
+test/golden/grade/sitting/input/sitting.json => lib/quizzes/study/results/20261116-201412.json

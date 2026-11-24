@@ -1,0 +1,169 @@
+{
+  "format": "fullmark-report",
+  "version": 2,
+  "quiz": {
+    "title": "Spectra and the Fourier transform",
+    "id": "spectra",
+    "hash": "098890f5bb4bdcddb3805fea7b78781f1986e698c26cf618310b9656f6c11cdb",
+    "kind": "quiz",
+    "lang": "en"
+  },
+  "attempt": {
+    "phase": "submitted",
+    "source": "full",
+    "questions": 6,
+    "started": "2026-11-24T09:00:00",
+    "submitted": "2026-11-24T09:02:00",
+    "time_used": 120,
+    "timed_out": false
+  },
+  "score": {
+    "earned": 0,
+    "points": 6,
+    "percent": 0,
+    "pending": 0,
+    "pass": {
+      "mark": null,
+      "passed": null
+    }
+  },
+  "sections": [
+    {
+      "id": "",
+      "title": null,
+      "earned": 0,
+      "points": 6,
+      "percent": 0,
+      "pending": 0,
+      "questions": 6
+    }
+  ],
+  "tags": [
+    {
+      "id": "fourier",
+      "title": null,
+      "earned": 0,
+      "points": 4,
+      "percent": 0,
+      "pending": 0,
+      "questions": 4
+    },
+    {
+      "id": "spectrum",
+      "title": null,
+      "earned": 0,
+      "points": 2,
+      "percent": 0,
+      "pending": 0,
+      "questions": 2
+    }
+  ],
+  "questions": [
+    {
+      "id": "strongest",
+      "hash": "2e497229b6d44fbd5cd16150600eb158f44fa6d27bb02883eeac038b8071e545",
+      "section": "",
+      "type": "single",
+      "tags": [
+        "spectrum"
+      ],
+      "points": 1,
+      "earned": 0,
+      "status": "unanswered",
+      "prompt": "The picture shows the spectrum of a signal. At which frequency is the strongest component?\n\n![A spectrum with two bars: a tall one at 50 Hz and a shorter one at 150 Hz](assets/spectrum.svg)",
+      "answer": null,
+      "key": "At 50 Hz",
+      "explanation": "The bar at 50 Hz is the tallest in the picture, so that is the strongest component.",
+      "words": null
+    },
+    {
+      "id": "count",
+      "hash": "ae689dd2bbd9027d3c6d8186939b34a37e5d9adcbd3a4ba78438f460cad2ec4b",
+      "section": "",
+      "type": "numeric",
+      "tags": [
+        "spectrum"
+      ],
+      "points": 1,
+      "earned": 0,
+      "status": "unanswered",
+      "prompt": "How many sinusoids does the spectrum in the picture show?",
+      "answer": null,
+      "key": "2",
+      "explanation": "Each bar is one sinusoidal component, and the picture shows two bars: one at 50 Hz and one at 150 Hz.",
+      "words": null
+    },
+    {
+      "id": "meaning",
+      "hash": "ca3c8dd4aef50f3e5cfb6c81098c9fd86f8febd638f2004495405d90c1bc727f",
+      "section": "",
+      "type": "single",
+      "tags": [
+        "fourier"
+      ],
+      "points": 1,
+      "earned": 0,
+      "status": "unanswered",
+      "prompt": "The Fourier transform of $x(t)$ is $X(f) = \\int x(t)\\, e^{-j 2\\pi f t}\\, dt$. Which statement is true?",
+      "answer": null,
+      "key": "It shows which frequencies a signal contains",
+      "explanation": "The transform turns a signal in time into its content at each frequency, and it changes neither noise nor period.",
+      "words": null
+    },
+    {
+      "id": "convolution",
+      "hash": "0b72fadd6d9deaf201eccc6fc30fa2869419c5f7a3b914ffe65bb811997c3678",
+      "section": "",
+      "type": "truefalse",
+      "tags": [
+        "fourier"
+      ],
+      "points": 1,
+      "earned": 0,
+      "status": "unanswered",
+      "prompt": "A convolution in time is a product in frequency.",
+      "answer": null,
+      "key": "true",
+      "explanation": "The Fourier transform turns a convolution of two signals into the product of their transforms.",
+      "words": null
+    },
+    {
+      "id": "which-transform",
+      "hash": "b35956b8e3fe51486c2f33cac4ab38d6072ff8436e275cf15f68fc54c79a5a95",
+      "section": "",
+      "type": "short",
+      "tags": [
+        "fourier"
+      ],
+      "points": 1,
+      "earned": 0,
+      "status": "unanswered",
+      "prompt": "Which transform turns a convolution in time into a product?",
+      "answer": null,
+      "key": "fourier transform; fourier; laplace transform",
+      "explanation": "Both the Fourier and the Laplace transforms turn convolution in time into a product.",
+      "words": null
+    },
+    {
+      "id": "wide",
+      "hash": "1d17b9f6f088dd385ccdc81929602b0398ce6611a2a779f4d1773b6d8f5f9dda",
+      "section": "",
+      "type": "blanks",
+      "tags": [
+        "fourier"
+      ],
+      "points": 1,
+      "earned": 0,
+      "status": "unanswered",
+      "prompt": "A signal that lasts only a short time has a spectrum that is [[wide|broad|spread out]].",
+      "answer": null,
+      "key": "1: wide / broad / spread out",
+      "explanation": "A short signal changes quickly, so it needs many frequencies, and its spectrum spreads out widely.",
+      "words": null
+    }
+  ],
+  "wrong": [],
+  "open": [],
+  "grades": null,
+  "unknown": []
+}
