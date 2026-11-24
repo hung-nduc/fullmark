@@ -347,6 +347,73 @@
     flex: none;
   }
 
+  /* the finished course: the overall card (G7, G35), then a card per paper with its map (G18, the board BundleHome3) */
+  .fm-overall {
+    margin: 0;
+  }
+
+  .fm-overall-head {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .fm-overall-head h2 {
+    margin: 0;
+    font-size: 1.25em;
+  }
+
+  .fm-overall-line {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fm-home-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+    gap: 16px;
+  }
+
+  .fm-home-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    padding: 16px 18px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+  }
+
+  .fm-home-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    align-items: center;
+  }
+
+  .fm-home-card .fm-home-card-head > svg {
+    flex: none;
+  }
+
+  .fm-home-card-head .fm-home-row-text {
+    flex: 1 1 160px;
+  }
+
+  .fm-home-card-actions {
+    display: flex;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* the sitting's Submit dialog: each paper's counts under its name */
+  .fm-submit-paper h3 {
+    margin: 8px 0 4px;
+    font-size: 1em;
+  }
+
   /* a phone: split falls back to expand, the chosen row opening in place as a mini start page (BundleHomeExpandPhone) */
   @media (max-width: 759px) {
     .fm-home-main {

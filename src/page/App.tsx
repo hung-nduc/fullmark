@@ -2,6 +2,7 @@ import { type ComponentChildren, Fragment } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { AppearanceButton, AppearanceMenu, TextSize } from "./Appearance";
 import { Home } from "./bundle/Home";
+import { SittingDialog } from "./bundle/SittingDialog";
 import { pageCatalog } from "./catalog";
 import type { PageQuestion, PageQuiz, PageSection } from "./data";
 import { watchDock } from "./dock";
@@ -283,6 +284,7 @@ function StatusLine({ t, state, store }: { t: PageMessages; state: QuizState; st
     fullscreenClock: screen.fullscreen.value ? screen.clock.value : null,
     replay: state.replay.value !== null,
     ...(isRapid(state.page, state.attempt.value.phase) ? { moved: state.moved.value } : {}),
+    sitting: store.inSitting(state.page.id),
     // a bundle's paper: "Paper 2 of 4, X-ray and CT", and its part named whether timed or not
     ...(store.bundle === null
       ? {}
@@ -376,6 +378,8 @@ function Dock({
   children?: ComponentChildren;
 }) {
   const answering = state.attempt.value.phase === "answering";
+  // a paper of the `exam` sitting has no Submit of its own: Submit all ends every paper together (G6)
+  const sitting = answering && store.inSitting(state.page.id);
   // `quiz grade --web`'s frame (G103): no bar and no status line, so the page starts at the Replay banner
   const grader = state.replay.value?.grader === true;
   // Submit asks first; a deadline that passes submits with no dialog (the phase changes and the dialog goes)
@@ -401,6 +405,7 @@ function Dock({
         replay: state.replay.value !== null,
         rapid: isRapid(state.page, state.attempt.value.phase),
         ...(isRapid(state.page, state.attempt.value.phase) ? { moved: state.moved.value } : {}),
+        sitting,
       })
     : [];
   return (
@@ -443,7 +448,16 @@ function Dock({
             <FocusButton t={t} store={store} rapid={isRapid(state.page, state.attempt.value.phase)} />
             {phone ? null : <TextSize t={t} store={store} />}
             {store.look.locked && !phone ? null : <AppearanceButton t={t} store={store} />}
-            {answering ? (
+            {sitting ? (
+              <button
+                type="button"
+                class="fm-button fm-primary"
+                data-action="submit-all"
+                onClick={() => setAsking(true)}
+              >
+                {t.bundle.submitAll}
+              </button>
+            ) : answering ? (
               <button type="button" class="fm-button fm-primary" data-action="submit" onClick={() => setAsking(true)}>
                 {t.submit}
               </button>
@@ -457,7 +471,9 @@ function Dock({
       </p>
       {children}
       {grader || (store.look.locked && !phone) ? null : <AppearanceMenu t={t} store={store} />}
-      {answering && asking ? (
+      {sitting && asking ? (
+        <SittingDialog t={t} store={store} onClose={() => setAsking(false)} />
+      ) : answering && asking ? (
         <SubmitDialog
           t={t}
           state={state}
@@ -665,7 +681,8 @@ function QuizView({
                   }}
                   onNew={() => store.newAttempt(page.id)}
                   onRetry={() => store.retry(page.id)}
-                  replaying={state.replay.value !== null}
+                  // under `exam` the sitting is taken again from the home only (G23)
+                  replaying={state.replay.value !== null || store.bundle?.mode === "exam"}
                   grader={grader}
                   served={store.served}
                   delivery={state.delivery.value}

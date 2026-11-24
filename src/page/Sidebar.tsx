@@ -88,7 +88,7 @@ function AnsweringCell({
   );
 }
 
-function ResultCellButton({
+export function ResultCellButton({
   t,
   cell,
   onJump,

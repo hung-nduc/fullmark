@@ -29,6 +29,8 @@ export type StatusInput = {
   moved?: readonly string[];
   /** a bundle's paper: its segment ("Paper 2 of 4, X-ray and CT"); the line then names the part even when it is untimed */
   paper?: string;
+  /** a paper of the `exam` sitting: its clock is the sitting's ("Sitting 42:10 left") */
+  sitting?: boolean;
 };
 
 /** How far an attempt has got: the one count the status line and the Submit dialog both read. */
@@ -80,6 +82,7 @@ export function statusFor({
   replay = false,
   moved,
   paper,
+  sitting = false,
 }: StatusInput): Segment[] {
   const t = pageText(page);
   const plan = attempt.plan.questions;
@@ -132,7 +135,7 @@ export function statusFor({
       limit === undefined
         ? t.timeSoFar(clockText(elapsed))
         : limit - elapsed > 0
-          ? t.timeLeft(clockText(limit - elapsed))
+          ? (sitting ? t.bundle.sittingLeft : t.timeLeft)(clockText(limit - elapsed))
           : t.timeUp,
   });
   named();
@@ -206,7 +209,8 @@ export function compactParts(input: StatusInput): { kind: string; text: string }
   for (const segment of statusFor(input)) {
     if (segment.kind === "time") {
       const left = limit === undefined ? null : limit - input.elapsed;
-      parts.push({ kind: "time", text: left !== null && left > 0 ? t.timeLeftCompact(clockText(left)) : segment.text });
+      const compact = input.sitting === true ? t.bundle.sittingLeft : t.timeLeftCompact;
+      parts.push({ kind: "time", text: left !== null && left > 0 ? compact(clockText(left)) : segment.text });
     } else if (segment.kind === "question" && input.rapid === true) {
       parts.push({ kind: "question", text: segment.text });
     } else if ((segment.kind === "progress" && input.rapid !== true) || segment.kind === "submitted") {

@@ -52,7 +52,7 @@ export function Points({
   );
 }
 
-function Percent({ earned, points, pending }: { earned: number; points: number; pending: number }) {
+export function Percent({ earned, points, pending }: { earned: number; points: number; pending: number }) {
   const percent = percentOf(earned, points);
   if (percent === null) return null;
   return pending > 0 ? <i>{percent}%*</i> : <>{percent}%</>;

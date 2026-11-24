@@ -1,0 +1,205 @@
+import type { Graded } from "../../core/grade";
+import { resultsMap } from "../map";
+import { jumpTo } from "../mapdom";
+import { messagesFor } from "../questions/shared";
+import { Percent, Points } from "../ResultsCard";
+import { PaperRing } from "../Ring";
+import { num, percentOf } from "../results";
+import { ResultCellButton } from "../Sidebar";
+import { clockText, type Store } from "../store";
+import type { PaperInfo } from "./info";
+import { opens } from "./logic";
+
+/** The pass colour of a score (G33): the paper's `pass_mark` reached or, under `level`, the share that opens the next. */
+function passes(store: Store, x: PaperInfo, graded: Graded): boolean {
+  const mark = x.state.page.passMark;
+  const percent = percentOf(graded.total.earned, graded.total.points);
+  const unlock = store.bundle?.unlock;
+  return (
+    (mark !== undefined && percent !== null && percent >= mark) ||
+    (store.bundle?.mode === "level" && typeof unlock === "number" && opens(unlock, graded.questions))
+  );
+}
+
+/**
+ * The overall card of the finished course (G7, G27, G35): "Overall" under `exam`, "Course" under `free` and `level`;
+ * the papers' points added, earned over possible and the percentage, pending points as on a single quiz's results card;
+ * no overall pass mark. Under `exam` the time used over the limit and Take the sitting again; else the papers submitted.
+ */
+export function Overall({ store, xs }: { store: Store; xs: PaperInfo[] }) {
+  const first = xs[0];
+  const bundle = store.bundle;
+  if (first === undefined || bundle === null) return null;
+  const t = messagesFor(first.state.page);
+  const b = t.bundle;
+  const lang = first.state.page.uiLang;
+  const exam = bundle.mode === "exam";
+  const results = xs.map((x) => store.result(x.id));
+  let earned = 0;
+  let points = 0;
+  let pending = 0;
+  let waiting = 0;
+  const used: number[] = [];
+  for (const r of results) {
+    if (r === null) continue;
+    earned += r.graded.total.earned;
+    points += r.graded.total.points;
+    pending += r.graded.total.pending;
+    waiting += r.graded.questions.filter((q) => q.status === "pending").length;
+    used.push(r.attempt.state.timeUsed);
+  }
+  const limit = bundle.timeLimit;
+  // one clock: the sitting's time used is the papers' (they share one deadline); untimed, each counted while on show
+  const timeUsed = limit === undefined ? used.reduce((n, s) => n + s, 0) : Math.max(0, ...used);
+  const percent = percentOf(earned, points);
+  const star = pending > 0 ? "*" : "";
+  return (
+    <section class="fm-results fm-overall" data-overall aria-labelledby="fm-overall-title">
+      <div class="fm-overall-head">
+        <span class="fm-label">{exam ? b.overall : b.course}</span>
+        <h2 id="fm-overall-title">{exam ? b.sittingOver : b.everySubmitted}</h2>
+        {percent === null ? null : (
+          <span class="fm-overall-line">
+            {b.overallLine(num(earned, lang) + star, num(points, lang), `${percent}${star}`)}
+          </span>
+        )}
+      </div>
+      <div class="fm-results-top">
+        <div class="fm-score">
+          <p
+            class="fm-total"
+            data-earned={earned}
+            data-points={points}
+            data-pending={pending}
+            data-percent={percent ?? undefined}
+          >
+            <span class="fm-percent">
+              <Percent earned={earned} points={points} pending={pending} />
+            </span>
+          </p>
+          <dl class="fm-facts">
+            <div class="fm-fact">
+              <dt>{t.pointsCell}</dt>
+              <dd data-cell="points">
+                <Points earned={earned} points={points} pending={pending} lang={lang} />
+              </dd>
+            </div>
+            {exam ? (
+              <div class="fm-fact fm-fact-time">
+                <dt>{t.timeUsedCell}</dt>
+                <dd data-cell="time">
+                  {limit === undefined ? clockText(timeUsed) : `${clockText(timeUsed)} / ${clockText(limit)}`}
+                  {limit !== undefined ? (
+                    <progress
+                      class="fm-timebar"
+                      aria-label={t.timeUsedCell}
+                      max={limit}
+                      value={Math.min(timeUsed, limit)}
+                    />
+                  ) : null}
+                </dd>
+              </div>
+            ) : (
+              <div class="fm-fact">
+                <dt>{b.papers}</dt>
+                <dd data-cell="papers">{b.submittedOf(store.submitted.value.length, xs.length)}</dd>
+              </div>
+            )}
+          </dl>
+        </div>
+      </div>
+      {waiting > 0 ? (
+        <p class="fm-pending-note" data-pending-note={waiting}>
+          {t.pendingNote(waiting)}
+        </p>
+      ) : null}
+      {exam ? (
+        <div class="fm-actions">
+          <button
+            type="button"
+            class="fm-button fm-primary"
+            data-action="sitting-again"
+            onClick={() => store.startSitting()}
+          >
+            {b.takeSittingAgain}
+          </button>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+/**
+ * The finished course's map (G18, Home 3's cards): a card per paper with its ring, its score and every question as a
+ * square of its map, ✓ and ✗ marked, pending as on the map. A square opens that paper's review at that question. Each
+ * card's head carries its paper's actions (G36): Review, and Take again under `free` and `level`.
+ */
+export function Finished({ store, xs }: { store: Store; xs: PaperInfo[] }) {
+  const first = xs[0];
+  if (first === undefined || store.bundle === null) return null;
+  const t = messagesFor(first.state.page);
+  const b = t.bundle;
+  const exam = store.bundle.mode === "exam";
+  return (
+    <section class="fm-home-papers" aria-labelledby="fm-home-cards">
+      <div class="fm-home-papers-head">
+        <h2 id="fm-home-cards">{b.papers}</h2>
+        <span>{b.submittedOf(store.submitted.value.length, xs.length)}</span>
+      </div>
+      <div class="fm-home-cards">
+        {xs.map((x) => {
+          const page = x.state.page;
+          const r = store.result(x.id);
+          const name = b.paperTitle(x.n, page.title);
+          const lang = page.uiLang;
+          const total = r?.graded.total;
+          const percent = total === undefined ? null : percentOf(total.earned, total.points);
+          const review = (question?: string): void => {
+            store.go(x.id);
+            if (question !== undefined) setTimeout(() => jumpTo(store, x.id, question), 0);
+          };
+          const cells = r === null ? [] : resultsMap(page, r.attempt, r.graded).flatMap((part) => part.cells);
+          return (
+            <article key={x.id} class="fm-home-card" data-paper={x.id} aria-label={name}>
+              <div class="fm-home-card-head">
+                <PaperRing x={{ locked: false, done: r !== null, parts: x.parts }} />
+                <span class="fm-home-row-text">
+                  <strong class="fm-cut" title={name}>
+                    {name}
+                  </strong>
+                  {total === undefined ? null : (
+                    <span class="fm-part-meta">
+                      <Points earned={total.earned} points={total.points} pending={total.pending} lang={lang} />
+                    </span>
+                  )}
+                </span>
+                <span
+                  class="fm-home-state"
+                  data-state="submitted"
+                  data-pass={r !== null && passes(store, x, r.graded) ? "true" : undefined}
+                >
+                  {percent === null ? "–" : b.submitted(num(percent, lang) + ((total?.pending ?? 0) > 0 ? "*" : ""))}
+                </span>
+                <span class="fm-home-card-actions">
+                  <button type="button" class="fm-button" data-action="review" onClick={() => review()}>
+                    {b.review}
+                  </button>
+                  {exam ? null : (
+                    <button type="button" class="fm-button" data-action="take-again" onClick={() => store.again(x.id)}>
+                      {b.takeAgain}
+                    </button>
+                  )}
+                </span>
+              </div>
+              <div class="fm-grid fm-home-card-grid">
+                {cells.map((cell) => (
+                  <ResultCellButton key={cell.id} t={t} cell={cell} onJump={(id) => review(id)} />
+                ))}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

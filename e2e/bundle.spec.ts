@@ -35,6 +35,8 @@ const detail = (page: Page): Locator => page.locator("[data-detail]");
 const paper = (page: Page, id: string): Locator => page.locator(`section.fm-quiz[data-quiz="${id}"]`);
 const shown = (page: Page): Locator => page.locator("section.fm-quiz:not([hidden])");
 const card = (section: Locator, id: string): Locator => section.locator(`article[data-qid="${id}"]`);
+/** A paper's card on the finished course (Home 3's). */
+const finished = (page: Page, id: string): Locator => page.locator(`article.fm-home-card[data-paper="${id}"]`);
 
 /** One answer: a choice by its text (or its place), text to type. */
 type Step = { id: string; pick?: (string | number)[]; type?: string };
@@ -201,17 +203,32 @@ test("a free course: the home, each paper taken from it and exported, and quiz g
   const checked = JSON.parse(run(dir, "bundle", "check", "free.yaml", "--json").trim().split("\n").at(-1) ?? "");
   expect(checked.bundle.hash).toBe(stamps[0].hash);
 
-  // Review opens a submitted paper's results; Take again leads back to the home, on it, not started
+  // the finished course (G18, G35): the Course card, then a card per paper with its map
   await drill.locator("[data-action=course]").click();
   await expect(home(page).locator(".fm-home-papers-head")).toContainText("3 of 3 submitted");
-  await row(page, "waves").click();
-  await detail(page).locator("[data-action=review]").click();
+  const overall = home(page).locator("[data-overall]");
+  await expect(overall).toContainText("Every paper is submitted");
+  await expect(overall.locator("[data-cell=papers]")).toHaveText("3 of 3 submitted");
+  await expect(overall.locator("[data-action]")).toHaveCount(0);
+  await expect(page.locator(".fm-home-row")).toHaveCount(0);
+  await expect(page.locator(".fm-home-card")).toHaveCount(3);
+  await expect(finished(page, "waves").locator("[data-cell]")).toHaveCount(7);
+  await noViolations(page);
+  // Review opens a submitted paper's results; a square opens its review at that question
+  await finished(page, "waves").locator("[data-action=review]").click();
   await expect(paper(page, "waves")).toBeVisible();
   await expect(paper(page, "waves").locator(".fm-total")).toBeVisible();
   await paper(page, "waves").locator("[data-action=course]").click();
-  await detail(page).locator("[data-action=take-again]").click();
-  await expect(row(page, "waves").locator(".fm-home-state")).toHaveText("Not started");
-  await expect(detail(page).locator("[data-action=start]")).toBeVisible();
+  await finished(page, "spectra").locator('[data-cell="count"]').click();
+  await expect(paper(page, "spectra")).toBeVisible();
+  await expect(card(paper(page, "spectra"), "count")).toBeInViewport();
+  await paper(page, "spectra").locator("[data-action=course]").click();
+  // Take again starts the paper at once, in a new sitting, and the home returns to the split list (G36)
+  await finished(page, "waves").locator("[data-action=take-again]").click();
+  await expect(paper(page, "waves")).toHaveAttribute("data-phase", "answering");
+  await paper(page, "waves").locator("[data-action=course]").click();
+  await expect(row(page, "waves").locator(".fm-home-state")).toHaveText("0 of 7 answered");
+  await expect(home(page).locator("[data-overall]")).toHaveCount(0);
 
   await noViolations(page);
   expect(seen.problems).toEqual([]);
@@ -384,11 +401,13 @@ test("level: each paper opens at 80% on the one before, to the last paper", asyn
   const drill = await startFromHome(page, "drill");
   await answerRapid(drill, DRILL);
   await expect(drill).toHaveAttribute("data-phase", "submitted");
-  // a lower retake never relocks
+  // the finished course; a lower retake (Take again on its card starts it at once) never relocks
   await drill.locator("[data-action=course]").click();
-  await row(page, "waves").click();
-  await detail(page).locator("[data-action=take-again]").click();
-  const low = await startFromHome(page, "waves");
+  await expect(home(page).locator("[data-overall]")).toContainText("Every paper is submitted");
+  await expect(finished(page, "waves").locator(".fm-home-state")).toHaveAttribute("data-pass", "true");
+  await finished(page, "waves").locator("[data-action=take-again]").click();
+  const low = paper(page, "waves");
+  await expect(low).toHaveAttribute("data-phase", "answering");
   await submit(low);
   await low.locator("[data-action=course]").click();
   await expect(page.locator(".fm-home-row[data-locked]")).toHaveCount(0);
@@ -554,3 +573,213 @@ test("the exam course opens on its home too, every paper listed, What to take as
   await expect(detail(page).locator(".fm-home-parts li")).toHaveCount(2);
   await noViolations(page);
 });
+
+/** Submits the `exam` sitting from the paper on show: Submit all in the bar, then in the dialog. */
+async function submitAll(page: Page): Promise<void> {
+  await shown(page).locator(".fm-topbar [data-action=submit-all]").click();
+  await page.locator("dialog[data-submit-dialog=sitting] [data-action=confirm-submit]").click();
+  await expect(home(page)).toBeVisible();
+}
+
+test("exam: Start starts the sitting, one clock across the papers, a rapid paper left and returned to, Submit all", async ({
+  page,
+}) => {
+  const { dir, url } = course("exam");
+  const seen = watch(page);
+  await page.clock.install({ time: new Date("2026-11-24T09:00:00+07:00") });
+  await page.goto(url);
+  await expect(home(page).locator(".fm-tile").nth(3)).toContainText("Time limit");
+  await expect(home(page).locator(".fm-tile").nth(3)).toContainText("30 min");
+  await expect(home(page).locator("section.fm-rules").last()).toContainText("30 minutes for all 3 papers");
+  await expect(detail(page)).toContainText("Feedback after the sitting");
+  // Start starts every paper at once and opens the first
+  await detail(page).locator("[data-action=start]").click();
+  const waves = paper(page, "waves");
+  await expect(waves).toBeVisible();
+  await expect(waves.locator(".fm-topbar [data-action=submit]")).toHaveCount(0);
+  await expect(waves.locator(".fm-topbar [data-action=submit-all]")).toHaveText("Submit all");
+  await expect(waves.locator(".fm-status [data-seg=time]")).toHaveText("Sitting 30:00 left");
+  await answer(waves, WAVES.slice(0, 3));
+  await page.clock.runFor(60_000);
+  // the home: the running banner, every row on the sitting's clock
+  await waves.locator("[data-action=course]").click();
+  await expect(home(page).locator("[data-banner=sitting]")).toContainText("The sitting is running");
+  await expect(home(page).locator("[data-banner=sitting]")).toContainText(
+    /29:\d\d left of 30:00 · 3 of 19 answered across 3 papers/,
+  );
+  await expect(row(page, "spectra").locator(".fm-home-state")).toHaveText("0 of 6 answered · on the sitting's clock");
+  // the rapid paper: no going back inside it; left and returned to, it opens on its current question
+  await row(page, "drill").click();
+  await detail(page).locator("[data-action=continue]").click();
+  const drill = paper(page, "drill");
+  await expect(drill.locator(".fm-status [data-seg=time]")).toHaveText(/^Sitting 29:\d\d left$/);
+  await answerRapid(drill, DRILL.slice(0, 2));
+  await drill.locator("[data-action=course]").click();
+  await row(page, "drill").click();
+  await detail(page).locator("[data-action=continue]").click();
+  await expect(drill.locator(".fm-rapid article.fm-question")).toHaveAttribute("data-qid", "hertz");
+  // its last question stays open: only Submit all ends the paper
+  await answerRapid(drill, DRILL.slice(2));
+  await expect(drill).toHaveAttribute("data-phase", "answering");
+  await expect(drill.locator("[data-action=rapid-next]")).toBeDisabled();
+  // a reload mid-sitting resumes with the time used
+  await page.clock.runFor(30_000);
+  await page.reload();
+  // the fragment reopens the paper; its clock and the home's are the sitting's, with the time used
+  await expect(drill.locator(".fm-status [data-seg=time]")).toHaveText(/^Sitting 28:\d\d left$/);
+  await drill.locator("[data-action=course]").click();
+  await expect(home(page).locator("[data-banner=sitting]")).toContainText(/2[89]:\d\d left of 30:00/);
+  await home(page).locator("[data-banner=sitting] [data-action=continue]").click();
+  await expect(shown(page).locator(".fm-status [data-seg=time]")).toHaveText(/^Sitting 28:\d\d left$/);
+  // the dialog: each paper's counts and Go to the first, then the time left; Go to the first opens that paper
+  await shown(page).locator(".fm-topbar [data-action=submit-all]").click();
+  const dialog = page.locator("dialog[data-submit-dialog=sitting]");
+  await expect(dialog.locator("h2")).toHaveText("Submit every paper?");
+  await expect(dialog.locator("[data-paper=waves]")).toContainText("3 of 7 answered");
+  await expect(dialog.locator("[data-paper=spectra]")).toContainText("0 of 6 answered");
+  await expect(dialog.locator("[data-line=clock]")).toHaveText(/^2[89]:\d\d left on the clock$/);
+  await noViolations(page);
+  await dialog.locator("[data-paper=spectra] [data-go=unanswered]").click();
+  await expect(paper(page, "spectra")).toBeVisible();
+  await answer(paper(page, "spectra"), SPECTRA);
+  await submitAll(page);
+  // the overall card, Home 3's cards; each paper exported and graded gives its card's score
+  const overall = home(page).locator("[data-overall]");
+  await expect(overall).toContainText("The sitting is over");
+  await expect(overall).toContainText("Overall");
+  await expect(overall.locator("[data-cell=time]")).toContainText("/ 30:00");
+  await expect(page.locator(".fm-home-card")).toHaveCount(3);
+  await expect(page.locator(".fm-home-card [data-action=take-again]")).toHaveCount(0);
+  await noViolations(page);
+  let earned = 0;
+  for (const [id, file] of [
+    ["waves", "01-waves.md"],
+    ["spectra", "02-spectra.md"],
+    ["drill", "03-drill.md"],
+  ] as const) {
+    await finished(page, id).locator("[data-action=review]").click();
+    const section = paper(page, id);
+    await expect(section).toHaveAttribute("data-phase", "submitted");
+    await expect(section.locator("[data-action=new-attempt]")).toHaveCount(0);
+    await gradeMatches(page, section, dir, file);
+    earned += Number(await section.locator(".fm-total").getAttribute("data-earned"));
+    await section.locator("[data-action=course]").click();
+  }
+  expect(Number(await overall.locator(".fm-total").getAttribute("data-earned"))).toBeCloseTo(earned, 6);
+  // Retry missed after the sitting is practice: the overall card does not change
+  await finished(page, "waves").locator("[data-action=review]").click();
+  await paper(page, "waves").locator("[data-action=retry-missed]").click();
+  await paper(page, "waves").locator("[data-action=confirm-retry]").click();
+  await expect(paper(page, "waves").locator(".fm-topbar [data-action=submit]")).toBeVisible();
+  await paper(page, "waves").locator("[data-action=course]").click();
+  expect(Number(await overall.locator(".fm-total").getAttribute("data-earned"))).toBeCloseTo(earned, 6);
+  // Take the sitting again: a new sitting, every paper new
+  await overall.locator("[data-action=sitting-again]").click();
+  await expect(waves).toHaveAttribute("data-phase", "answering");
+  await expect(card(waves, "freq").locator("input.fm-text")).toHaveValue("");
+  expect(seen.problems).toEqual([]);
+  expect(seen.requests).toEqual([]);
+});
+
+test("exam: when the time runs out every paper is submitted, with the timed-out note", async ({ page }) => {
+  const { url } = course("exam");
+  await page.clock.install({ time: new Date("2026-11-24T09:00:00+07:00") });
+  await page.goto(url);
+  await detail(page).locator("[data-action=start]").click();
+  await answer(paper(page, "waves"), WAVES.slice(0, 2));
+  await page.clock.runFor(30 * 60_000 + 2000);
+  for (const id of ["waves", "spectra", "drill"])
+    await expect(paper(page, id)).toHaveAttribute("data-phase", "submitted");
+  await expect(paper(page, "waves").locator("[data-notice=timed-out]")).toBeVisible();
+  await paper(page, "waves").locator("[data-action=course]").click();
+  await expect(home(page).locator("[data-overall] [data-cell=time]")).toContainText("30:00 / 30:00");
+});
+
+test("axe on the running sitting, its dialog and the finished course, light and dark", async ({ browser }) => {
+  const { url } = course("exam");
+  for (const colorScheme of ["light", "dark"] as const) {
+    const context = await browser.newContext({ colorScheme });
+    const page = await context.newPage();
+    await page.goto(url);
+    await detail(page).locator("[data-action=start]").click();
+    await paper(page, "waves").locator("[data-action=course]").click();
+    await expect(home(page).locator("[data-banner=sitting]")).toBeVisible();
+    await noViolations(page);
+    await home(page).locator("[data-banner=sitting] [data-action=submit-all]").click();
+    await expect(page.locator("dialog[data-submit-dialog=sitting]")).toBeVisible();
+    await noViolations(page);
+    await page.locator("dialog[data-submit-dialog=sitting] [data-action=confirm-submit]").click();
+    await expect(home(page).locator("[data-overall]")).toBeVisible();
+    await noViolations(page);
+    await context.close();
+  }
+});
+
+test.describe("exam on a phone", () => {
+  test.use({ viewport: PHONE, hasTouch: true, isMobile: true });
+
+  test("the sitting's clock in the bar, Submit all, and the finished course", async ({ page }) => {
+    const { url } = course("exam");
+    await page.goto(url);
+    await row(page, "waves").click();
+    await expect(page.locator("[data-detail]")).toContainText("One Submit");
+    await page.locator("[data-detail] [data-action=start]").click();
+    await expect(shown(page).locator("[data-compact]")).toContainText("Sitting 30:00 left");
+    await submitAll(page);
+    await expect(home(page).locator("[data-overall]")).toBeVisible();
+    await expect(page.locator(".fm-home-card")).toHaveCount(3);
+    const width = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(width).toBeLessThanOrEqual(390);
+  });
+});
+
+test("the large course under exam: Start, the sitting across nine papers, Submit all, Home 3's cards", async ({
+  page,
+}) => {
+  const url = largeExam();
+  await page.goto(url);
+  await detail(page).locator("[data-action=start]").click();
+  await expect(shown(page).locator(".fm-status [data-seg=time]")).toHaveText("Sitting 1:30:00 left");
+  await shown(page).locator(".fm-grid [data-cell]").first().click();
+  await submitAll(page);
+  await expect(page.locator(".fm-home-card")).toHaveCount(9);
+  await expect(page.locator('.fm-home-card[data-paper="p9"] [data-cell]')).toHaveCount(72);
+  await page.locator('.fm-home-card[data-paper="p9"] [data-cell="q40"]').click();
+  await expect(paper(page, "p9")).toBeVisible();
+  await expect(card(paper(page, "p9"), "q40")).toBeInViewport();
+});
+
+/** The canvas's large course (G20) under `exam`, 90 minutes: nine papers, one of 72 questions in 9 parts. */
+function largeExam(): string {
+  const dir = mkdtempSync(join(tmpdir(), "fm-bundle-large-exam-"));
+  mkdirSync(join(dir, ".git"));
+  const shape = [24, 40, 8, 18, 20, 15, 12, 10, 72];
+  const parts = [4, 6, 0, 3, 3, 2, 2, 0, 9];
+  const names = shape.map((size, i) => {
+    const lines = ["---", `title: "Paper number ${i + 1} of the year"`, `id: p${i + 1}`, "profile: exam", "---", ""];
+    const n = parts[i] ?? 0;
+    const per = n > 0 ? Math.ceil(size / n) : size;
+    for (let k = 0; k < size; k++) {
+      if (n > 0 && k % per === 0) lines.push(`# Section ${k / per + 1} {id=s${k / per + 1}}`, "");
+      lines.push(
+        `## Which is right, question ${k + 1}? {type=single id=q${k + 1} tags=all}`,
+        "",
+        "- [x] This one",
+        "- [ ] That one",
+        "",
+        "::: explanation",
+        "This one is right, and the other one names the wrong thing.",
+        ":::",
+        "",
+      );
+    }
+    writeFileSync(join(dir, `p${i + 1}.md`), lines.join("\n"));
+    return `p${i + 1}.md`;
+  });
+  writeFileSync(
+    join(dir, "large.yaml"),
+    `title: Medical imaging, the sitting\nmode: exam\ntime_limit: 90m\npapers: [${names.join(", ")}]\n`,
+  );
+  run(dir, "bundle", "build", "large.yaml", "--built-at", BUILT_AT);
+  return fileUrl(dir, "large.html");
+}

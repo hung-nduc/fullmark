@@ -1,4 +1,4 @@
-import { useRef } from "preact/hooks";
+import { useRef, useState } from "preact/hooks";
 import type { PageQuiz } from "../data";
 import { Icon, type IconName } from "../icons";
 import { LicencesButton } from "../Licences";
@@ -9,7 +9,9 @@ import { PaperRing } from "../Ring";
 import { limitOf, num } from "../results";
 import { quizCount, quizPoints, wholeTime } from "../start";
 import { clockText, type Store } from "../store";
+import { Finished, Overall } from "./Finished";
 import { type PaperInfo, papersOf } from "./info";
+import { SittingDialog } from "./SittingDialog";
 
 /** A tile, a rule cell: its icon, its label or title, its value or body. */
 type Row = [IconName, string, string];
@@ -54,6 +56,17 @@ function rule(icon: IconName, text: string): Row {
 function courseRows(t: PageMessages, store: Store, lang: PageQuiz["uiLang"]): Row[] {
   const b = t.bundle;
   const unlock = store.bundle?.unlock;
+  if (store.bundle?.mode === "exam") {
+    // one clock, one Submit, and what the deadline does; an untimed sitting has no clock to tell of
+    const limit = store.bundle.timeLimit;
+    return limit === undefined
+      ? [rule("flag", b.oneSubmit), ["save", t.ruleSaved, t.ruleSavedBody]]
+      : [
+          rule("timer", b.oneClock(num(limit / 60, lang), store.quizzes.size)),
+          rule("flag", b.oneSubmit),
+          rule("timer", b.timeRunsOut),
+        ];
+  }
   return [
     store.bundle?.mode === "level"
       ? rule("list", typeof unlock === "number" ? b.inTurn(num(unlock, lang)) : b.inTurnDone)
@@ -63,16 +76,20 @@ function courseRows(t: PageMessages, store: Store, lang: PageQuiz["uiLang"]): Ro
   ];
 }
 
-/** What a paper alone has (G24): its feedback, and its clock or its view. */
-const paperRows = (t: PageMessages, page: PageQuiz): Row[] => [
-  page.feedback === "instant"
-    ? ["speech", t.ruleFeedbackInstant, page.view === "rapid" ? t.ruleRapidInstantBody : t.ruleFeedbackInstantBody]
-    : ["speech", t.ruleFeedbackEnd, t.ruleFeedbackEndBody],
+/** What a paper alone has (G24): its feedback, and its clock or its view; under `exam`, the sitting's (G5, G6). */
+const paperRows = (t: PageMessages, page: PageQuiz, exam: boolean): Row[] => [
+  exam
+    ? rule("speech", t.bundle.feedbackAfter)
+    : page.feedback === "instant"
+      ? ["speech", t.ruleFeedbackInstant, page.view === "rapid" ? t.ruleRapidInstantBody : t.ruleFeedbackInstantBody]
+      : ["speech", t.ruleFeedbackEnd, t.ruleFeedbackEndBody],
   page.view === "rapid"
     ? ["list", t.ruleRapidTitle, t.ruleRapidBody]
-    : page.timeLimit === undefined
-      ? ["save", t.ruleSaved, t.ruleSavedBody]
-      : ["timer", t.ruleTimeout, t.ruleTimeoutBody],
+    : exam && page.timeLimit !== undefined
+      ? rule("timer", t.bundle.oneClockPaper)
+      : page.timeLimit === undefined
+        ? ["save", t.ruleSaved, t.ruleSavedBody]
+        : ["timer", t.ruleTimeout, t.ruleTimeoutBody],
 ];
 
 /**
@@ -95,11 +112,20 @@ function Detail({ store, x, count }: { store: Store; x: PaperInfo; count: number
   const part = titled.findIndex((sec) => sec.id === s.part.value) + 1;
   const start = (): void => {
     store.look.menu.value = false;
-    store.start(id, { part: exam ? null : s.part.value });
+    // under `exam` Start starts the sitting: every paper at once, and the first one opens (G5)
+    if (exam) {
+      store.startSitting();
+      return;
+    }
+    store.start(id, { part: s.part.value });
     store.go(id);
   };
-  const rows = paperRows(t, page);
-  if (store.screen.phone.value) rows.push(courseRows(t, store, lang)[0] as Row);
+  const rows = paperRows(t, page, exam);
+  // on a phone the course's rule that bears on the paper comes too: how papers relate, or the sitting's one Submit
+  if (store.screen.phone.value) {
+    const course = courseRows(t, store, lang);
+    rows.push((exam && course.length > 2 ? course[1] : course[0]) as Row);
+  }
   return (
     <div class="fm-home-detail" data-detail={id}>
       <div class="fm-home-detail-head">
@@ -156,18 +182,27 @@ function Detail({ store, x, count }: { store: Store; x: PaperInfo; count: number
             <button type="button" class="fm-button fm-primary" data-action="continue" onClick={() => store.go(id)}>
               {t.continue}
             </button>
-            <button type="button" class="fm-button" data-action="start-over" onClick={() => over.current?.showModal()}>
-              {t.startOver}
-            </button>
+            {exam ? null : (
+              <button
+                type="button"
+                class="fm-button"
+                data-action="start-over"
+                onClick={() => over.current?.showModal()}
+              >
+                {t.startOver}
+              </button>
+            )}
           </>
         ) : (
           <>
             <button type="button" class="fm-button fm-primary" data-action="review" onClick={() => store.go(id)}>
               {b.review}
             </button>
-            <button type="button" class="fm-button" data-action="take-again" onClick={() => store.newAttempt(id)}>
-              {b.takeAgain}
-            </button>
+            {exam ? null : (
+              <button type="button" class="fm-button" data-action="take-again" onClick={() => store.newAttempt(id)}>
+                {b.takeAgain}
+              </button>
+            )}
           </>
         )}
         {first?.page.materials ? <MaterialsButton t={t} state={first} /> : null}
@@ -204,11 +239,50 @@ export function Home({ store }: { store: Store }) {
   const limits = pages.map((p) => p.timeLimit).filter((n) => n !== undefined);
   const unlock = bundle.unlock;
   const detail = (x: PaperInfo) => <Detail store={store} x={x} count={xs.length} />;
+  const [asking, setAsking] = useState(false);
+  const running = store.running.value;
+  const finished = store.finished.value;
+  const answers = xs.reduce(
+    (n, x) => {
+      const c = x.state.attempt.value.phase === "answering" ? x.counts : { answered: 0, total: 0 };
+      return { answered: n.answered + c.answered, total: n.total + c.total };
+    },
+    { answered: 0, total: 0 },
+  );
+  const lead = xs.find((x) => store.inSitting(x.id) && x.phase === "answering");
+  const sittingLimit = lead === undefined ? undefined : limitOf(lead.state.page, lead.state.attempt.value);
+  const sittingLine = [
+    ...(lead === undefined || sittingLimit === undefined
+      ? []
+      : [b.sittingLeftOf(clockText(sittingLimit - lead.state.elapsed.value), clockText(sittingLimit))]),
+    b.answeredAcross(answers.answered, answers.total, xs.length),
+  ].join(" · ");
   return (
     <div class="fm-home" data-home={bundle.mode}>
       <StartBar t={t} hash={bundle.hash} store={store} />
       <div class="fm-home-main">
-        {open === undefined ? null : (
+        {running ? (
+          // the `exam` sitting is running: its clock, Submit all and Continue (G5, G6)
+          <div class="fm-resume-banner" data-banner="sitting">
+            <div class="fm-resume-text">
+              <strong>{b.sittingRunning}</strong>
+              <span class="fm-resume-line">{sittingLine.charAt(0).toUpperCase() + sittingLine.slice(1)}</span>
+            </div>
+            <div class="fm-resume">
+              <button type="button" class="fm-button" data-action="submit-all" onClick={() => setAsking(true)}>
+                {b.submitAll}
+              </button>
+              <button
+                type="button"
+                class="fm-button fm-primary"
+                data-action="continue"
+                onClick={() => store.go((open ?? lead)?.id ?? null)}
+              >
+                {t.continue}
+              </button>
+            </div>
+          </div>
+        ) : open === undefined ? null : (
           <div class="fm-resume-banner" data-banner>
             <div class="fm-resume-text">
               <strong>{t.unfinishedAttempt}</strong>
@@ -226,6 +300,7 @@ export function Home({ store }: { store: Store }) {
         <header class="fm-header">
           <h1>{bundle.title}</h1>
         </header>
+        {finished ? <Overall store={store} xs={xs} /> : null}
         <Tiles
           rows={[
             ["papers", b.papers, num(xs.length, lang)],
@@ -257,72 +332,78 @@ export function Home({ store }: { store: Store }) {
                 : ["timer", b.timeInAll, limits.length > 0 ? t.duration(limits.reduce((n, s) => n + s, 0)) : "–"],
           ]}
         />
-        <section class="fm-home-papers" aria-labelledby="fm-home-papers">
-          <div class="fm-home-papers-head">
-            <h2 id="fm-home-papers">{b.papers}</h2>
-            <span>{b.submittedOf(xs.filter((x) => x.done).length, xs.length)}</span>
-          </div>
-          <div class="fm-home-split">
-            <fieldset class="fm-home-rows">
-              <legend class="fm-sr">{b.papers}</legend>
-              {xs.map((x) => {
-                const page = x.state.page;
-                const on = x === chosen;
-                const parts = page.sections.filter((sec) => sec.title !== null).length;
-                const name = b.paperTitle(x.n, page.title);
-                return (
-                  <div key={x.id} class="fm-home-item">
-                    <label
-                      class="fm-home-row"
-                      data-paper={x.id}
-                      data-checked={on}
-                      data-locked={x.locked ? "true" : undefined}
-                    >
-                      <input
-                        type="radio"
-                        class="fm-sr"
-                        name="fm-home-paper"
-                        checked={on}
-                        onChange={() => {
-                          store.chosen.value = x.id;
-                        }}
-                      />
-                      <PaperRing x={x} />
-                      <span class="fm-home-row-text">
-                        <strong class="fm-cut" title={name}>
-                          {name}
-                        </strong>
-                        <span class="fm-part-meta">
-                          {[
-                            t.questionsCount(quizCount(page)),
-                            ...(points[x.n - 1] === undefined ? [] : [t.pointsLabel(num(points[x.n - 1] ?? 0, lang))]),
-                            ...(parts > 0 ? [t.partsCount(parts)] : []),
-                          ].join(" · ")}
-                        </span>
-                      </span>
-                      <span
-                        class="fm-home-state"
-                        data-state={x.locked ? "locked" : x.phase}
-                        data-pass={x.pass ? "true" : undefined}
+        {finished ? (
+          <Finished store={store} xs={xs} />
+        ) : (
+          <section class="fm-home-papers" aria-labelledby="fm-home-papers">
+            <div class="fm-home-papers-head">
+              <h2 id="fm-home-papers">{b.papers}</h2>
+              <span>{b.submittedOf(xs.filter((x) => x.done).length, xs.length)}</span>
+            </div>
+            <div class="fm-home-split">
+              <fieldset class="fm-home-rows">
+                <legend class="fm-sr">{b.papers}</legend>
+                {xs.map((x) => {
+                  const page = x.state.page;
+                  const on = x === chosen;
+                  const parts = page.sections.filter((sec) => sec.title !== null).length;
+                  const name = b.paperTitle(x.n, page.title);
+                  return (
+                    <div key={x.id} class="fm-home-item">
+                      <label
+                        class="fm-home-row"
+                        data-paper={x.id}
+                        data-checked={on}
+                        data-locked={x.locked ? "true" : undefined}
                       >
-                        {x.locked ? (
-                          <>
-                            <b>{b.locked}</b>
-                            <span>{x.why}</span>
-                          </>
-                        ) : (
-                          x.text
-                        )}
-                      </span>
-                    </label>
-                    {phone && on ? detail(x) : null}
-                  </div>
-                );
-              })}
-            </fieldset>
-            {phone ? null : detail(chosen as PaperInfo)}
-          </div>
-        </section>
+                        <input
+                          type="radio"
+                          class="fm-sr"
+                          name="fm-home-paper"
+                          checked={on}
+                          onChange={() => {
+                            store.chosen.value = x.id;
+                          }}
+                        />
+                        <PaperRing x={x} />
+                        <span class="fm-home-row-text">
+                          <strong class="fm-cut" title={name}>
+                            {name}
+                          </strong>
+                          <span class="fm-part-meta">
+                            {[
+                              t.questionsCount(quizCount(page)),
+                              ...(points[x.n - 1] === undefined
+                                ? []
+                                : [t.pointsLabel(num(points[x.n - 1] ?? 0, lang))]),
+                              ...(parts > 0 ? [t.partsCount(parts)] : []),
+                            ].join(" · ")}
+                          </span>
+                        </span>
+                        <span
+                          class="fm-home-state"
+                          data-state={x.locked ? "locked" : x.phase}
+                          data-pass={x.pass ? "true" : undefined}
+                        >
+                          {x.locked ? (
+                            <>
+                              <b>{b.locked}</b>
+                              <span>{x.why}</span>
+                            </>
+                          ) : (
+                            x.text
+                          )}
+                        </span>
+                      </label>
+                      {phone && on ? detail(x) : null}
+                    </div>
+                  );
+                })}
+              </fieldset>
+              {phone ? null : detail(chosen as PaperInfo)}
+            </div>
+          </section>
+        )}
         <section class="fm-rules" aria-labelledby="fm-home-rules">
           <h2 id="fm-home-rules">{b.courseRules}</h2>
           <Cells rows={courseRows(t, store, lang)} />
@@ -330,6 +411,7 @@ export function Home({ store }: { store: Store }) {
       </div>
       {store.screen.fullscreen.value ? null : <LicencesButton t={t} />}
       {first.shelf.value ? <MaterialsPanel t={t} state={first} /> : null}
+      {running && asking ? <SittingDialog t={t} store={store} onClose={() => setAsking(false)} /> : null}
     </div>
   );
 }

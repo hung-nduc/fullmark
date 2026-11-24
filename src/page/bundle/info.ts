@@ -17,6 +17,8 @@ export type PaperInfo = RingOf & {
   text: string;
   /** a locked paper: what opens it */
   why: string;
+  /** answered so far, over the plan (the rapid view's committed questions only) */
+  counts: { answered: number; total: number };
   /**
    * a submitted paper's score is shown in the pass colour (G33): it reaches the paper's `pass_mark` or, under `level`,
    * the share that opens the next paper
@@ -68,6 +70,7 @@ export function papersOf(store: Store): PaperInfo[] {
       })),
       why,
       pass,
+      counts,
       text: locked
         ? why
         : phase === "submitted"
@@ -75,7 +78,12 @@ export function papersOf(store: Store): PaperInfo[] {
           : phase === "answering"
             ? [
                 t.answeredOf(counts.answered, counts.total),
-                ...(limit === undefined ? [] : [t.timeLeftCompact(clockText(limit - state.elapsed.value))]),
+                // a paper of the `exam` sitting runs on the sitting's clock, which the banner shows
+                ...(store.inSitting(page.id)
+                  ? [b.onSittingClock]
+                  : limit === undefined
+                    ? []
+                    : [t.timeLeftCompact(clockText(limit - state.elapsed.value))]),
               ].join(" · ")
             : b.notStarted,
     };

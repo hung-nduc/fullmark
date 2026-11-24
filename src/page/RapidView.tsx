@@ -79,10 +79,12 @@ export function RapidView({ state, api, store }: { state: QuizState; api: Api; s
   const last = number === plan.length;
   const answered = attempt.state.answers[id] != null;
   const willCheck = checkable(page, question) && !checked;
+  // inside the `exam` sitting the last question stays open once committed: Submit all ends the paper (G13)
+  const held = last && store.inSitting(page.id) && state.moved.value.includes(id);
   const label = willCheck ? t.check : last ? t.rapidFinish : checked ? t.rapidNextQuestion : t.rapidNext;
   const foot = (
     <div class="fm-rapid-foot">
-      {checked ? (
+      {checked || held ? (
         <span />
       ) : (
         <button type="button" class="fm-rapid-skip" data-action="rapid-skip" onClick={() => store.skip(page.id)}>
@@ -94,7 +96,7 @@ export function RapidView({ state, api, store }: { state: QuizState; api: Api; s
         class="fm-button fm-primary fm-rapid-next"
         data-action="rapid-next"
         aria-keyshortcuts="Enter"
-        disabled={!answered}
+        disabled={!answered || held}
         onClick={() => store.advance(page.id)}
       >
         {label}
