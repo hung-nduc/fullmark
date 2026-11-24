@@ -367,11 +367,15 @@ describe("a paper's home row after a one-part attempt (step 10, G15)", () => {
     expect([row(p).text, row(p).part, row(p).pass]).toEqual(["Submitted · 100%", null, true]);
   });
 
-  it("one part only: that part's score alone, never as the paper's, and not in the pass colour", () => {
+  it("one part only (G18): Not started over the part's score, not done, its ring not the done disc, no pass colour", () => {
     const p = page([parted, b], "level", { unlock: 80 });
     partTwo(p);
-    expect([row(p).text, row(p).part, row(p).pass]).toEqual(["Part 2 · 0%", null, false]);
+    expect([row(p).text, row(p).part, row(p).pass, row(p).done]).toEqual(["Not started", "Part 2 · 0%", false, false]);
+    expect(row(p).parts.every((q) => q.got === 0)).toBe(true);
     expect(p.store.record.value.parted).toBeUndefined();
+    // the row says both on the page, and a reload keeps it
+    expect(html(p)).toContain('<span class="fm-home-part">Part 2 · 0%</span>');
+    expect(html(p)).not.toContain('data-done="true"');
   });
 
   it("whole, then a newer part: the whole result on the first line, the part's on the second; the pass colour follows the whole", () => {

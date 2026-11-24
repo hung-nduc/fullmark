@@ -16,8 +16,8 @@ export type PaperInfo = RingOf & {
   /** what its state reads: "Submitted · 85%", "6 of 15 answered · 12:40 left", "Not started", or what opens it */
   text: string;
   /**
-   * a one-part attempt newer than the paper's last whole submit (step 10, G15): its score on a second line, "Part 2 ·
-   * 60%"; null otherwise. The first line is the paper's last whole submit, so the row never contradicts the overall card.
+   * a one-part attempt newer than the paper's last whole submit (step 10, G15), or the paper's only attempt (G18, the
+   * first line then reads "Not started"): its score on a second line, "Part 2 · 60%"; null otherwise. The first line is the paper's last whole submit, so the row never contradicts the overall card.
    */
   part: string | null;
   /** a locked paper: what opens it */
@@ -67,6 +67,9 @@ export function papersOf(store: Store): PaperInfo[] {
             ((q) => (q === null ? "–" : num(q, page.uiLang)))(percentOf(own.total.earned, own.total.points)),
           )
         : null;
+    // a paper whose only attempt is one part has no whole submit yet: it reads "Not started" over the part's score, and
+    // its ring is the one of a paper not started until a whole submit exists (step 10, G18)
+    const partOnly = phase === "submitted" && graded === null && partText !== null;
     const pass =
       graded !== null &&
       ((page.passMark !== undefined && percent !== null && percent >= page.passMark) ||
@@ -81,21 +84,21 @@ export function papersOf(store: Store): PaperInfo[] {
       n: i + 1,
       phase,
       locked,
-      done: phase === "submitted",
+      done: phase === "submitted" && !partOnly,
       parts: answeringMap(page, attempt, null).map((p) => ({
         n: p.cells.length,
-        got: phase === "submitted" ? p.cells.length : p.cells.filter((c) => c.answered).length,
+        got: partOnly ? 0 : phase === "submitted" ? p.cells.length : p.cells.filter((c) => c.answered).length,
       })),
       why,
       pass,
-      part: graded !== null && !whole(attempt) ? partText : null,
+      part: partOnly || (graded !== null && !whole(attempt)) ? partText : null,
       counts,
       text: locked
         ? why
         : phase === "submitted"
           ? graded !== null
             ? b.submitted(percent === null ? "–" : num(percent, page.uiLang))
-            : (partText ?? b.notStarted)
+            : b.notStarted
           : phase === "answering"
             ? [
                 t.answeredOf(counts.answered, counts.total),

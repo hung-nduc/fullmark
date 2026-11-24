@@ -309,6 +309,29 @@ test("a paper's row keeps its last whole submit, and a newer one-part attempt ad
   await noViolations(page);
 });
 
+test("a paper whose only attempt is one part reads Not started over the part's score, its ring not the done disc (step 10, G18)", async ({
+  page,
+}) => {
+  const { url } = course("free");
+  await page.goto(url);
+  const state = row(page, "waves").locator(".fm-home-state");
+  // Part 2 alone with nothing answered: 0%
+  await detail(page).locator("label.fm-part").filter({ hasText: "Part 2" }).click();
+  await detail(page).locator("[data-action=start]").click();
+  await submit(paper(page, "waves"));
+  await paper(page, "waves").locator("[data-action=course]").click();
+  await expect(state.locator("span").first()).toHaveText("Not started");
+  await expect(state.locator(".fm-home-part")).toHaveText("Part 2 · 0%");
+  expect(await state.getAttribute("data-pass")).toBeNull();
+  // the ring is not the done disc, and the paper is not counted as submitted
+  await expect(row(page, "waves").locator("svg.fm-ring")).not.toHaveAttribute("data-done", "true");
+  await expect(row(page, "waves").locator("svg.fm-ring [data-done]")).toHaveCount(0);
+  await expect(home(page)).not.toContainText("1 of 3 submitted");
+  // the row's accessible name says both
+  await expect(row(page, "waves").locator("input")).toHaveAccessibleName(/Not started.*Part 2 · 0%/);
+  await noViolations(page);
+});
+
 test("moving between papers: the paper list, P, a square of another paper, a fragment and Back", async ({ page }) => {
   const { url } = course("free");
   await page.goto(url);
