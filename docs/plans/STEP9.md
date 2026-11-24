@@ -19,11 +19,11 @@ As in step 8 ([archive/STEP8.md](archive/STEP8.md), Handoff): the planner writes
 | 9a | built (the first agent cut off; a second finished from its WIP) and **reviewed (2026-11-24)**: `npm run check` passes; rebased onto `main` and fast-forwarded into it (2026-11-24) | `6517a80b`, `a6bdf2f8`, `9bb7431c` (rebased from `3bc96f0b`, `aaebface`, `f64de4d3`) and the review |
 | 9b | built by one Opus agent and **reviewed (2026-11-24)**: `npm run check` passes; brought into `main` (2026-11-24); G29 to G34 decided as recommended | `bd7aa38b`, `d0aaf8d1`, `ff25af07`, `2a85e7bd` (rebased from `67353681`, `2119d61b`, `784f1f0e`, `4b79096e`) and the review |
 | 9c | built by one Opus agent and **reviewed (2026-11-24)**: `npm run check` passes; brought into `main` (2026-11-24); G37 to G40 decided as recommended | `2c051e73`, `020ac114`, `5217c846`, `c86f2fa5`, `9a6b55cd` (rebased from `0d6e990c` … `221f8dd1`) and the review |
-| 9d | briefed (2026-11-24): the bundle runtime, the card and retake fixes (G37 to G39) first, then the sitting file, `quiz grade` reading it, the guide, the skill, screenshots and `1.4.0`; **waiting on the owner's approval**; Sonnet | |
+| 9d | briefed (2026-11-24): the bundle runtime, the card and retake fixes (G37 to G39) first, then the sitting file, `quiz grade` reading it, the guide, the skill, screenshots and `1.4.0`; **approved (2026-11-24)**; being built by one Sonnet agent in its own worktree, from `main` | |
 
 ### Next
 
-1. **Waiting on the owner:** approving 9d's brief. It adds no new words (Download results exists). Then one Sonnet agent builds it in its own worktree from `main`; after its review, 1.4.0 ships on the owner's yes (the brief's last section). 
+1. **9d is being built** by one Sonnet agent. When it reports, the planner reviews it (the check, by hand, the sitting file graded, the guide, the goldens) and brings the gaps to the owner; then 1.4.0 ships on the owner's yes (the brief's last section). If the session ends first, the agent's worktree is under `.claude/worktrees/`; save its uncommitted work as a WIP commit and resume it, as for 9a.
 3. **Still waiting on the owner (from step 8):** pushing `main` and the tags `v1.1.0` to `v1.3.0` to GitHub; then the planner reads the CI run for fish's completion and Playwright on Linux.
 
 ## Goal
