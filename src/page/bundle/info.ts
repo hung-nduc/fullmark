@@ -62,7 +62,10 @@ export function papersOf(store: Store): PaperInfo[] {
     const partN = page.sections.filter((sec) => sec.title !== null).findIndex((sec) => sec.id === partSection) + 1;
     const partText =
       own !== null && partSection !== undefined && partN > 0
-        ? b.partScore(partN, ((q) => (q === null ? "–" : num(q, page.uiLang)))(percentOf(own.total.earned, own.total.points)))
+        ? b.partScore(
+            partN,
+            ((q) => (q === null ? "–" : num(q, page.uiLang)))(percentOf(own.total.earned, own.total.points)),
+          )
         : null;
     const pass =
       graded !== null &&
