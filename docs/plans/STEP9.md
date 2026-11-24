@@ -65,6 +65,8 @@ G1 to G21 are decided ([STEP9-GAPS.md](STEP9-GAPS.md)), all as recommended, and 
 
 G37 to G40 (from 9c's review) are decided as recommended and written into the design; G37 to G39 are 9d's first tasks. New gaps are added here from G44.
 
+G41 to G43 (from 9d's review) are decided as recommended and written into the design; G42's `--help` line and G43's budget test go to step 10's 10b. New gaps are added here from G44.
+
 **Open, from 9d's review (2026-11-24), for the owner:**
 
 - **G41. A sitting file inside a library's `results/` is skipped, not refused.** A library command handed a stored sitting file refuses it (exit `2`), but `library grade --attempt` and the list commands build their attempt lists from files that parse as `results-v2`, so a sitting file there is silently absent. Nothing files one today. *Recommendation:* accept; refuse it properly when the library side of bundles is built.
@@ -357,4 +359,4 @@ Built by one Sonnet agent in its own worktree (branch `worktree-agent-ad818aed0d
 
 **Found in review, for 10b:** the finished course's overall card still leaves a band between its title and its buttons on a wide screen (the facts' height sets it; `docs/screens/9/wide-light-exam-finished.png`).
 
-**Verdict:** 9d does what its brief asks and passes the check, and the step's Goal holds. G41 to G43 wait for the owner; then 1.4.0 ships on their yes.
+**Verdict:** 9d does what its brief asks and passes the check, and the step's Goal holds. The owner decided G41 to G43 as recommended and said yes to shipping 1.4.0.

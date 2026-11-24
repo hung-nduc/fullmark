@@ -237,3 +237,17 @@ The course's home itself is drawn three ways beside the first draft, each in the
 **G40. A Retry missed after every paper is submitted, under `free` and `level`.** **Recommendation:** accept 9c's record: the finished course shows each paper's last whole submit, in every mode, and a Retry missed never changes it. (9c, in the design)
 
 **Decided by the owner on 2026-11-24, as recommended.**
+
+## From 9d's review (2026-11-24)
+
+**G41. A sitting file inside a library's `results/` is skipped, not refused.** **Recommendation:** accept, since nothing files one there; refuse it properly when the library side of bundles is built. Written into COMMANDS.md, the library commands.
+
+**Decided by the owner on 2026-11-24, as recommended.**
+
+**G42. `--quiz` on `quiz grade` is repeatable.** **Recommendation:** accept; COMMANDS.md says `--quiz` may be given once per quiz, each results file graded against the one whose hash it carries; `--help` says so in step 10's 10b.
+
+**Decided by the owner on 2026-11-24, as recommended.**
+
+**G43. The bundle runtime's budget.** **Recommendation:** its own limit, 32 KB gzipped per language, in the budget table and the budget test (the test in step 10's 10b); the page runtime keeps its 64 KB.
+
+**Decided by the owner on 2026-11-24, as recommended.**

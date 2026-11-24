@@ -56,7 +56,7 @@ Commands that handle each input on its own take `FILE...`: `check`, `build`, `id
 
 - **Inputs.** Globs (`signals/*.md`) are expanded by fullmark, since PowerShell does not expand them. They are sorted and repeated names are dropped. A folder is refused, so a `README.md` is never processed by accident.
 - **Order and exit.** One after another, in the order given. Every input is attempted, and the exit code is the worst one (`2` over `1` over `0`). `library register` is the exception: it is all or nothing, because it changes the library.
-- **Options that name one thing** (`--review`, `--grades`, `--web`, `--serve`, `-n`, `--update`) exit 2 with several inputs. `--quiz` is one quiz for all the results of `grade`; a results file taken on another version fails on its own and the others go on.
+- **Options that name one thing** (`--review`, `--grades`, `--web`, `--serve`, `-n`, `--update`) exit 2 with several inputs. `--quiz` may be given once per quiz: each results file of `grade` (and each paper of a sitting file) is graded against the quiz whose hash it carries; a results file that matches none fails on its own and the others go on.
 - **Output.** `-o` names a folder (created if missing) and each output keeps its input's name. If `-o` names an existing file, the command exits 2 before handling any input. An `-o` ending in `.html` or `.htm` (any letter case) looks like a page, not a folder: the command exits 2 before handling any input. Inputs count as several when more than one is given, usable or not, so `good.md missing.md -o out` makes the folder `out`. If two inputs have the same name in different folders, their outputs would collide: the command exits 2 before handling any input, naming both. Without `-o`, each output goes beside its input as for a single file.
 - **Progress.** On a terminal, stderr shows one updating line, `[3/12] signals.md`, and each failure in full. The line is not shown with `--json`, `--plain` or when stderr is not a terminal. After the last input, stdout shows a summary (`10 done, 2 failed`), on a terminal or not; not with `--json`. There is no progress-bar dependency: one file takes milliseconds.
 - **`--json`.** One line per input, the command's usual object with `"file"` added, then `{"status": "done", "ok", "failed"}`.
@@ -701,7 +701,7 @@ Values are completed as written in this file, never translated.
 
 ## Library commands
 
-Every library command refuses a sitting file with exit `2`; the library side of bundles comes later. All under `quiz library`. A library is one folder under git that holds each quiz's versions (sources, `materials` sheets and assets, never HTML), results and reports. fullmark commits after every command that changes it and **never pushes**. Every library command exits `2` when no library is set (neither `FULLMARK_LIBRARY` nor `library` in `config.toml`), with "no library: run `quiz library init PATH`".
+Every library command handed a sitting file refuses it with exit `2`; a sitting file lying in a library's `results/` folder (nothing files one there) is not read as an attempt. The library side of bundles comes later. All under `quiz library`. A library is one folder under git that holds each quiz's versions (sources, `materials` sheets and assets, never HTML), results and reports. fullmark commits after every command that changes it and **never pushes**. Every library command exits `2` when no library is set (neither `FULLMARK_LIBRARY` nor `library` in `config.toml`), with "no library: run `quiz library init PATH`".
 
 ### How library commands print
 
