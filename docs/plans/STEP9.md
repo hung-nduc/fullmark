@@ -18,12 +18,12 @@ As in step 8 ([archive/STEP8.md](archive/STEP8.md), Handoff): the planner writes
 | G8 boards | drawn (2026-11-23) on the Design canvas, from the row "Bundle: moving between papers" down; **G8 decided: Home 1, and A + the hybrid map with segmented rings**; edge cases (a large course) drawn for G20 | `docs/mockup/boards/Bundle*.dc.html` |
 | 9a | built (the first agent cut off; a second finished from its WIP) and **reviewed (2026-11-24)**: `npm run check` passes; rebased onto `main` and fast-forwarded into it (2026-11-24) | `6517a80b`, `a6bdf2f8`, `9bb7431c` (rebased from `3bc96f0b`, `aaebface`, `f64de4d3`) and the review |
 | 9b | built by one Opus agent and **reviewed (2026-11-24)**: `npm run check` passes; brought into `main` (2026-11-24); G29 to G34 decided as recommended | `bd7aa38b`, `d0aaf8d1`, `ff25af07`, `2a85e7bd` (rebased from `67353681`, `2119d61b`, `784f1f0e`, `4b79096e`) and the review |
-| 9c | briefed (2026-11-24): `exam`, the finished course, and G30, G32, G33 with 9b's two fixes first; **approved (2026-11-24)** with G35 and G36 as recommended and the owner's words (Nộp toàn bộ, Để mở khóa); built by one Opus agent and **reviewed (2026-11-24)**: `npm run check` passes; brought into `main` (2026-11-24); G37 to G40 decided as recommended | `0d6e990c`, `1047bea0`, `42456809`, `8f80bfb8`, `221f8dd1` and the review | |
-| 9d | outlined; briefed after 9c's review | |
+| 9c | built by one Opus agent and **reviewed (2026-11-24)**: `npm run check` passes; brought into `main` (2026-11-24); G37 to G40 decided as recommended | `2c051e73`, `020ac114`, `5217c846`, `c86f2fa5`, `9a6b55cd` (rebased from `0d6e990c` … `221f8dd1`) and the review |
+| 9d | briefed (2026-11-24): the bundle runtime, the card and retake fixes (G37 to G39) first, then the sitting file, `quiz grade` reading it, the guide, the skill, screenshots and `1.4.0`; **waiting on the owner's approval**; Sonnet | |
 
 ### Next
 
-1. **Waiting on the owner:** G37 to G40 (the Gaps section), and bringing 9c's branch into `main` (rebased onto `main`, fast-forwarded). Then 9d is briefed (Sonnet), its first tasks the decided gaps. Nothing ships until 9d.
+1. **Waiting on the owner:** approving 9d's brief. It adds no new words (Download results exists). Then one Sonnet agent builds it in its own worktree from `main`; after its review, 1.4.0 ships on the owner's yes (the brief's last section). 
 3. **Still waiting on the owner (from step 8):** pushing `main` and the tags `v1.1.0` to `v1.3.0` to GitHub; then the planner reads the CI run for fish's completion and Playwright on Linux.
 
 ## Goal
@@ -295,13 +295,43 @@ Built by one Opus agent in its own worktree (branch `worktree-agent-a679dc701c85
 
 **Verdict:** 9c does what its brief asks and passes the check; it can come into `main`. The owner decided G37 to G40 as recommended, and 9c came into `main`.
 
-## Slice 9d (outline)
+## Slice 9d: the sitting file, the guide, and 1.4.0
 
-Briefed after 9c's review.
+**Briefed on 2026-11-24**, from G10, G23 and G37 to G39 as decided ([STEP9-GAPS.md](STEP9-GAPS.md)), all in the design. Built on **Sonnet** (G16), in its own worktree on a branch built on `main` (9a to 9c are in it). The last slice of step 9: after its review, 1.4.0 ships on the owner's yes.
 
-- **9d, the sitting file and the release (Sonnet).**
-  - The sitting export, and `quiz grade` reading it (G10), with goldens; `replay` and `library` refusing it.
-  - A "Bundles" part in `guide/GUIDE.md`, with examples that pass `bundle check`, pointing at `examples/course/`.
-  - A line in `skill/SKILL.md` on when an agent offers a bundle: a course sent as one file, a mock exam from several papers.
-  - Screenshots in `docs/screens/9/` matching the boards.
-  - Version `1.4.0` in every place 1.3.0 has it; then ship on the owner's yes (`main` fast-forwarded, tag `v1.4.0`, packed and installed).
+### Read first
+
+- This plan: Goal ("Done when" is this slice's too), Rules, Gaps, and 9a's, 9b's and 9c's sections and reviews. [STEP9-GAPS.md](STEP9-GAPS.md) for why.
+- **The design, which wins:** TECHNICAL_DESIGN.md, section 4, "A bundle's files" (the sitting file); section 7, "Bundles, as built in 1.4" (the bundle runtime) and the budget table; section 8, "Bundle home" (the finished course, the overall card) and "The exam sitting" (Download results, Take the sitting again). COMMANDS.md: `quiz bundle build`, `quiz bundle check`, `quiz grade` ("A sitting file"), `quiz replay` and the library commands refusing a sitting file. QUIZ_SYNTAX.md, section 11.
+- How 1.3.0 was versioned and shipped: [archive/STEP8.md](archive/STEP8.md), slice 8a's task 6 and the Handoff's first item.
+- Code: `scripts/build-page.mjs` and `scripts/bundles.mjs` (the per-language runtimes, 9c), `src/cli/build.ts` (`runtimeReaders`, `readPageRuntimes`), `src/cli/bundle-build.ts`, `src/page/bundle/`, `src/page/main.tsx`, `src/page/App.tsx`, the page's export (`src/core/attempt/serialise.ts` and where the page downloads results), `src/cli/grade.ts`, `src/cli/replay.ts`, the library commands, `guide/GUIDE.md`, `skill/SKILL.md`, `e2e/bundle.spec.ts`, `e2e/budget.spec.ts`, the screenshot specs `e2e/screens-9b.spec.ts` and `e2e/screens-9c.spec.ts`.
+
+### Tasks
+
+0. **G37 to G39, first.**
+   - **The bundle runtime (G37):** the bundle-only page code (`src/page/bundle/`: the home, the finished course, the paper list, the Submit all dialog, and what only they use) is built apart, one per language (for example `dist/bundle.en.js`, `dist/bundle.vi.js`), and only `bundle build` adds it to a page, after the page runtime, read through `runtimeReaders`. The page runtime reaches it through a small seam (a registry the bundle runtime fills before the page starts), so a single-quiz page carries no bundle code. Single-quiz pages change in the runtime script and its CSP hash only, and get smaller. The budget test measures the page runtime and the bundle runtime per language; the report gives the four sizes and the sum for a bundle page. Bundle pages stay under the size and time budgets.
+   - **The overall card (G38):** drop the line "N of M points, X% overall" under its title; the card keeps its label, title, percentage and facts, its action under them, and no empty band.
+   - **Take the sitting again (G39):** it returns the home to a sitting not started, every paper new, where Start begins the clock; G36's Take again on one paper is unchanged.
+1. **The sitting file (G10; section 4).** Under `exam`, after the sitting ends, the overall card's **Download results** (the existing `download` words) writes one file, `<bundle id>-sitting-YYYYMMDD-HHMMSS.json`, as `{"format": "fullmark-sitting", "version": 1, "bundle": {hash, sitting}, "results": [results-v2, …]}`: each paper's `results-v2` exactly as its own export would be, in the bundle's order. A paper's own results page under `exam` keeps its Download results for that paper alone. Under `free` and `level` nothing changes (one file per paper). A JSON Schema for the sitting file sits beside the others, generated as they are.
+2. **`quiz grade` reads a sitting file** (COMMANDS.md, "A sitting file"): wherever several results files are accepted, each paper inside is graded on its own against the `--quiz` files given, matched by `quizHash`, and `--json` reports them as several files; no overall line. `--web` refuses a sitting file with its message. A malformed sitting file (wrong `format`, a `version` other than 1, a `results` entry that is not `results-v2`) is refused with exit `2` and says why. `quiz grade` on a plain results file loads nothing new (`test/cli-graph.test.ts`).
+3. **`replay` and every library command refuse a sitting file** with exit `2` and the design's message.
+4. **The guide:** a "Bundles" part in `guide/GUIDE.md` after "Materials" (renumbering what follows, and the guide's own references to those numbers): what a bundle is for (what separate files cannot do), `BUNDLE.yaml` and its keys, the three modes, the rules that make papers agree, one set of materials, `quiz bundle check` and `quiz bundle build`, the sitting file and `quiz grade`; every example passes `quiz bundle check`, and it points at `examples/course/`. The guide's tests (examples checked) cover the new part.
+5. **The skill:** in `skill/SKILL.md`, a line on when an agent offers a bundle (a course sent as one file, papers in turn, a mock exam from several papers), that `quiz bundle check` comes before `quiz bundle build`, and that a sitting file is graded with `quiz grade`.
+6. **Screenshots** in `docs/screens/9/`: the course's home in each mode, a paper with the paper list open, the exam sitting running, the Submit all dialog, and the finished course (exam and free), light and dark, 1280 × 940 and 390 × 844, from one spec, for the owner to compare with the boards.
+7. **Tests.** Unit: the sitting file's shape and schema; `quiz grade` on a sitting file, plain and `--json`, with goldens; each refusal (`--web`, malformed, `replay`, a library command) with goldens. Playwright, both browsers: an exam sitting played to the end, Download results caught, and the file graded with `quiz grade` to the overall card's points; Take the sitting again returning to a sitting not started; axe on the finished course. The startup and command-graph tests updated for anything new.
+8. **The version** `1.4.0` in every place 1.3.0 has it (`package.json`, `package-lock.json`, `src/cli/main.ts`, `src/cli/brief.ts`, `README.md`, `test/cli.test.ts`, and any other the search finds), and README's status paragraph saying step 9 (several quizzes in one file, `quiz bundle`) is done in 1.4.0; then `npm run golden:update`, listing every changed golden and showing each differs only in the version (or, for pages, the runtime and its hash too).
+9. **Goldens.** Every changed golden listed and explained. Single-quiz pages change only in the runtime script, its CSP hash and the version; compare them with `main` with those set aside, as the earlier reviews did.
+
+### Done when
+
+- `npm run build`, then `npm run check` as one command, nothing else running, passes; each part's counts and times and the budgets reported (each runtime's gzipped size).
+- The step's Goal holds: the course builds and plays to the end in both browsers in each mode; each exported file, the sitting file included, grades with `quiz grade` to the score the page showed; `bundle check` refuses each `bundle.*` case; a single-quiz page is byte-identical to 1.3.0's apart from the runtime, its hash and the version.
+- No golden changes except those listed and explained; a few commits, explicit paths, committed as each task ends; the model's `Co-Authored-By` line; no push, no tag, no install (shipping is the planner's, on the owner's yes).
+
+### Report
+
+What was done per task; anything done differently and why; the changed goldens; the counts and times and the budgets; the screenshots' paths; the commits; any new gap from G41 with a recommendation.
+
+### After the review: shipping 1.4.0 (the planner, on the owner's yes)
+
+As 1.3.0 was: `main` fast-forwarded to the reviewed branch; an annotated tag `v1.4.0`; a fresh `npm run build`, packed to `~/fullmark-dist/fullmark-1.4.0.tgz` and installed with `npm install -g --prefix ~/.local`; smoke test: `quiz --version` gives `fullmark 1.4.0`, `quiz bundle check examples/course/exam.yaml` is clean, `quiz bundle build` writes the page, `quiz guide` has "Bundles". Then step 9 is closed and archived.
