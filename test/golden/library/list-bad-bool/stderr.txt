@@ -1,0 +1,2 @@
+error: `changed:maybe`: `maybe` is not yes or no
+    fix: write changed:yes or changed:no

@@ -161,6 +161,9 @@ async function optionValue(at: Position, option: Option, m: Machine): Promise<Co
       return at.args[0] === undefined ? nothing : names((await sources()).attemptStamps(m, at.args[0]));
     case "--update":
       return names((await sources()).quizNames(m));
+    case "--sort":
+      // `library list`: the fields a quiz has one value of (the filters' module loads here and nowhere else)
+      return path === "library list" ? names((await import("./library-query")).sortCandidates()) : nothing;
     default:
       return nothing;
   }
@@ -220,6 +223,10 @@ async function complete(program: Command, words: string[], m: Machine): Promise<
       if (brief) return brief;
     }
     return optionValue(at, at.pending, m);
+  }
+  // `library list` terms: a field with its colon, and `-field:` to negate it; a word that starts with `--` is a flag
+  if (at.path.join(" ") === "library list" && !at.literal && !current.startsWith("--") && !current.includes(":")) {
+    return names((await import("./library-query")).termCandidates());
   }
   if (!at.literal && current.startsWith("-") && current !== "-") {
     // `--fonts=q`: the shells split a word at `=` in their own ways, so the value is left to them

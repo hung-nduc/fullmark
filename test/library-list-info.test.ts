@@ -178,6 +178,27 @@ describe("library list", () => {
     expect(noColour.out.join("\n")).not.toContain("\u001b[");
   });
 
+  it("the terms keep the same quizzes in the table, --plain, --json and --names; the header keeps the whole library's counts (proposed G16)", async () => {
+    const t = await setup();
+    const ask = (terms: string[], sort: string | null = null) => ({ terms, sort });
+    for (const q of [ask(["-taken:never"]), ask(["tag:logic"]), ask(["questions:>=3"], "-questions"), ask(["zzz"])]) {
+      const json = JSON.parse(
+        (await t.run((io) => runLibraryList({ json: true, plain: true, ...q }, io))).out[0] as string,
+      ).quizzes.map((r: { name: string }) => r.name);
+      const names = (await t.run((io) => runLibraryList({ json: false, plain: true, names: true, ...q }, io))).out;
+      const table = (await t.run((io) => runLibraryList({ json: false, plain: true, ...q }, io))).out;
+      expect(names).toEqual(json);
+      // the table's rows, after the header, the blank line and the column titles
+      const shown = table.filter(
+        (l) => /^[a-z]/.test(l) && !l.startsWith("NAME") && !l.includes(" · ") && !l.startsWith("no quiz"),
+      );
+      expect(shown.map((l) => l.split(" ")[0])).toEqual(json);
+      expect(table[0]).toBe("3 quizzes · 7 attempts · lib");
+    }
+    const none = await t.run((io) => runLibraryList({ json: false, plain: true, terms: ["zzz"] }, io));
+    expect(none.out).toEqual(["3 quizzes · 7 attempts · lib", "", "no quiz matches"]);
+  });
+
   it("an empty library says so and what to do next", async () => {
     const t = await setup();
     writeFileSync(join(t.lib, "library.toml"), `format = "fullmark-library"\nversion = 2\ncreated = "${NOW}"\n`);

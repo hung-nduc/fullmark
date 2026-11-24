@@ -406,6 +406,34 @@ describe("what each command loads", () => {
       expect(closure(chunkWith(marker))).not.toContain(chunk);
   });
 
+  it("the filters of `library list` (the query parser) load for `library list` and for Tab on its terms, and for nothing else (step 10)", () => {
+    const marker = "// src/cli/library-query.ts";
+    const query = chunkWith(marker);
+    const list = chunkWith("// src/cli/library-list.ts");
+    const complete = chunkWith("// src/cli/complete.ts");
+    // `library list` reaches it, by a static import: it is the command's own
+    expect(closure(list)).toContain(query);
+    // `__complete` loads it only through a dynamic import(), for a term or `--sort` (the walk itself never holds it)
+    expect(closure(complete)).not.toContain(query);
+    expect(readFileSync(join(dist, complete), "utf8")).toMatch(/import\("\.\/library-query-[A-Z0-9]{8}\.js"\)/);
+    // no other command's chunk holds it, and neither do `main` and the commands that are not the library's
+    for (const name of ["main", "check", "rules", "ids", "grade", "inspect", "new", "template", "stats", "guide"]) {
+      expect(textOf(closure(entry(name))), name).not.toContain(marker);
+    }
+    for (const other of [
+      "// src/cli/library-info.ts",
+      "// src/cli/library-status.ts",
+      "// src/cli/library-stats.ts",
+      "// src/cli/library-register.ts",
+      "// src/cli/library-rm.ts",
+      "// src/cli/library-rename.ts",
+      "// src/cli/library-grade.ts",
+      "// src/cli/library-init.ts",
+    ]) {
+      expect(textOf(closure(chunkWith(other))), other).not.toContain(marker);
+    }
+  });
+
   it("library replay is a chunk of its own with the page builder and the library but not the server, reached by a dynamic import() from main", () => {
     const chunk = chunkWith("// src/cli/library-replay.ts");
     const text = textOf(closure(chunk));

@@ -1,0 +1,2 @@
+error: unknown option `--nope`
+    fix: the options are --sort FIELD, --names, --plain and --json

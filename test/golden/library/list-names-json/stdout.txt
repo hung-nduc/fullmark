@@ -1,0 +1,1 @@
+{"status":"error","message":"--names and --json cannot be used together","fix":"use --names for names alone, or --json for the rows"}

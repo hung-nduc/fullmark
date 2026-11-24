@@ -1,0 +1,2 @@
+error: unknown field `colour` in `colour:red`
+    fix: the fields are: name, title, tag, type, kind, lang, profile, shelf, questions, points, versions, attempts, score, best, weak, added, updated, taken, changed, ungraded

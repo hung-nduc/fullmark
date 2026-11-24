@@ -1,0 +1,16 @@
+Usage: quiz library list [options] [term...]
+
+every quiz in the library: versions, attempts, last score, and a note when its
+source changed
+
+Arguments:
+  term            keep the quizzes that match: field:value (AND), -field:value,
+                  a word of the name or title
+
+Options:
+  --sort <field>  sort by a field (-field for descending); the default is by
+                  name
+  --names         print one name per line and nothing else
+  --json          print the quizzes as one JSON object
+  --plain         no colours, even in a terminal
+  -h, --help      help for the command

@@ -1,0 +1,2 @@
+error: cannot sort by `tag`: a quiz has many
+    fix: sort by one of: name, title, kind, lang, profile, questions, points, versions, attempts, score, best, added, updated, taken, changed, ungraded

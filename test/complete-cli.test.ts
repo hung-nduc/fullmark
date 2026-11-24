@@ -360,6 +360,33 @@ describe("it is quiet and never fails", () => {
     expect(listing()).toEqual(before);
   });
 
+  it("`library list` completes a term to a field with its colon, and `-` to a negated one (step 10, proposed G17)", () => {
+    const env = setup();
+    const all = complete(["library", "list", ""], env);
+    expect(all.values).toContain("tag:");
+    expect(all.values).toContain("taken:");
+    expect(all.values).toContain("-taken:");
+    expect(all.descriptions.get("taken:")).toBe("last attempt, YYYY-MM-DD or never");
+    expect(all.directive).toBe(":nofile");
+    expect(complete(["library", "list", "ta"], env).values).toEqual(["tag:", "taken:"]);
+    expect(complete(["library", "list", "-ta"], env).values).toEqual(["-tag:", "-taken:"]);
+    // a second term completes the same; a value is left to the shell
+    expect(complete(["library", "list", "tag:logic", "sc"], env).values).toEqual(["score:"]);
+    expect(complete(["library", "list", "tag:lo"], env)).toMatchObject({ values: [], directive: ":default" });
+    // the flags are still offered for `--`, and `--sort` completes to the fields that have one value
+    expect(complete(["library", "list", "--"], env).values).toEqual([
+      "--sort",
+      "--names",
+      "--json",
+      "--plain",
+      "--help",
+    ]);
+    expect(complete(["library", "list", "--sort", "sc"], env).values).toEqual(["score"]);
+    expect(complete(["library", "list", "--sort", "-sc"], env).values).toEqual(["-score"]);
+    expect(complete(["library", "list", "--sort", ""], env).values).not.toContain("tag");
+    for (const a of [all, complete(["library", "list", "--sort", ""], env)]) expect(a.stderr).toBe("");
+  });
+
   it("is hidden: not in any help, nor in the guides", () => {
     const env = setup();
     const help = spawnSync(process.execPath, [cli, "--help"], { cwd: env.dir, env: env.env, encoding: "utf8" });

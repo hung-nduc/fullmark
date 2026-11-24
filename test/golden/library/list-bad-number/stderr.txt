@@ -1,0 +1,2 @@
+error: `score:abc`: `abc` is not a number
+    fix: write a number, with < <= > >= if you like: score:<70

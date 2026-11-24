@@ -81,11 +81,22 @@ export function register(program: Command, run: Run): void {
   library
     .command("list")
     .description("every quiz in the library: versions, attempts, last score, and a note when its source changed")
+    .argument("[term...]", "keep the quizzes that match: field:value (AND), -field:value, a word of the name or title")
+    // a negated term (`-taken:never`) is a word that starts with a dash: the parser of `library list` reads it
+    .allowUnknownOption()
+    .option("--sort <field>", "sort by a field (-field for descending); the default is by name")
+    .option("--names", "print one name per line and nothing else")
     .option("--json", "print the quizzes as one JSON object")
     .option("--plain", "no colours, even in a terminal")
-    .action(async (options: { json?: boolean; plain?: boolean }) => {
+    .action(async (terms: string[], options: { sort?: string; names?: boolean; json?: boolean; plain?: boolean }) => {
       outcome.exit = (await import("../library-list")).runLibraryList(
-        { json: Boolean(options.json), plain: Boolean(options.plain) || noColor() },
+        {
+          json: Boolean(options.json),
+          plain: Boolean(options.plain) || noColor(),
+          terms,
+          sort: options.sort ?? null,
+          names: Boolean(options.names),
+        },
         io,
       );
     });

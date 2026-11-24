@@ -1,0 +1,2 @@
+error: unknown field `scor` in `--sort scor` (did you mean `score`?)
+    fix: sort by one of: name, title, kind, lang, profile, questions, points, versions, attempts, score, best, added, updated, taken, changed, ungraded

@@ -1,0 +1,1 @@
+{"status":"error","message":"unknown field `tags` in `tags:logic` (did you mean `tag:`?)","fix":"the fields are: name, title, tag, type, kind, lang, profile, shelf, questions, points, versions, attempts, score, best, weak, added, updated, taken, changed, ungraded"}
