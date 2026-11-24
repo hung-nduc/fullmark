@@ -19,11 +19,11 @@ As in step 8 ([archive/STEP8.md](archive/STEP8.md), Handoff): the planner writes
 | 9a | built (the first agent cut off; a second finished from its WIP) and **reviewed (2026-11-24)**: `npm run check` passes; rebased onto `main` and fast-forwarded into it (2026-11-24) | `6517a80b`, `a6bdf2f8`, `9bb7431c` (rebased from `3bc96f0b`, `aaebface`, `f64de4d3`) and the review |
 | 9b | built by one Opus agent and **reviewed (2026-11-24)**: `npm run check` passes; brought into `main` (2026-11-24); G29 to G34 decided as recommended | `bd7aa38b`, `d0aaf8d1`, `ff25af07`, `2a85e7bd` (rebased from `67353681`, `2119d61b`, `784f1f0e`, `4b79096e`) and the review |
 | 9c | built by one Opus agent and **reviewed (2026-11-24)**: `npm run check` passes; brought into `main` (2026-11-24); G37 to G40 decided as recommended | `2c051e73`, `020ac114`, `5217c846`, `c86f2fa5`, `9a6b55cd` (rebased from `0d6e990c` … `221f8dd1`) and the review |
-| 9d | briefed (2026-11-24): the bundle runtime, the card and retake fixes (G37 to G39) first, then the sitting file, `quiz grade` reading it, the guide, the skill, screenshots and `1.4.0`; **approved (2026-11-24)**; being built by one Sonnet agent in its own worktree, from `main` | |
+| 9d | briefed (2026-11-24): the bundle runtime, the card and retake fixes (G37 to G39) first, then the sitting file, `quiz grade` reading it, the guide, the skill, screenshots and `1.4.0`; built by one Sonnet agent and **reviewed (2026-11-24)**: `npm run check` passes; on its branch, not yet in `main`; G41 to G43 wait for the owner | `8876e047`, `817ec61b`, `b24694d5`, `379aada7`, `8910ea73` and the review |
 
 ### Next
 
-1. **9d is being built** by one Sonnet agent. When it reports, the planner reviews it (the check, by hand, the sitting file graded, the guide, the goldens) and brings the gaps to the owner; then 1.4.0 ships on the owner's yes (the brief's last section). If the session ends first, the agent's worktree is under `.claude/worktrees/`; save its uncommitted work as a WIP commit and resume it, as for 9a.
+1. **Waiting on the owner:** G41 to G43 (the Gaps section), and their yes to ship 1.4.0: 9d's branch rebased onto `main` and fast-forwarded, then the brief's last section (tag, pack, install, smoke test), then step 9 archived.
 3. **Still waiting on the owner (from step 8):** pushing `main` and the tags `v1.1.0` to `v1.3.0` to GitHub; then the planner reads the CI run for fish's completion and Playwright on Linux.
 
 ## Goal
@@ -63,7 +63,14 @@ Step 8's rules hold ([archive/STEP8.md](archive/STEP8.md), "Rules for every slic
 
 G1 to G21 are decided ([STEP9-GAPS.md](STEP9-GAPS.md)), all as recommended, and written into the design: QUIZ_SYNTAX.md (section 11, `BUNDLE.yaml`; section 8a, the `bundle.*` rules), COMMANDS.md (`quiz bundle build`, `quiz bundle check`; `quiz grade` reading a sitting file; `replay` and the library refusing it), TECHNICAL_DESIGN.md (section 4, a bundle's files and the sitting file; section 7, seams 4 and 5, bundles as built and the bundle budget; section 8, the rows "Bundle home" to "Bundle materials"), USER_DESIGN.md and [proposals/multi-quiz-bundle.md](../design/proposals/multi-quiz-bundle.md). The boards are the Bundle rows on the Design canvas, copied in [docs/mockup/boards/](../mockup/README.md). Step 7's G4 (the styled guide output) stays open until that output is built. G35 and G36 are decided too.
 
-G37 to G40 (from 9c's review) are decided as recommended and written into the design; G37 to G39 are 9d's first tasks. New gaps are added here from G41.
+G37 to G40 (from 9c's review) are decided as recommended and written into the design; G37 to G39 are 9d's first tasks. New gaps are added here from G44.
+
+**Open, from 9d's review (2026-11-24), for the owner:**
+
+- **G41. A sitting file inside a library's `results/` is skipped, not refused.** A library command handed a stored sitting file refuses it (exit `2`), but `library grade --attempt` and the list commands build their attempt lists from files that parse as `results-v2`, so a sitting file there is silently absent. Nothing files one today. *Recommendation:* accept; refuse it properly when the library side of bundles is built.
+- **G42. `--quiz` on `quiz grade` is now repeatable.** 9d needed it to grade a sitting file's papers (matched by `quizHash`), as COMMANDS.md's "A sitting file" already implies ("the `--quiz` files given"), but COMMANDS.md's conventions still say "`--quiz` is one quiz for all the results of `grade`", and `--help` is unchanged. *Recommendation:* accept; COMMANDS.md says `--quiz` may be given once per quiz, each results file graded against the one whose hash it carries; `--help` says so in 10b (one golden).
+- **G43. The bundle runtime's budget.** The design's budget row has no limit of its own for the bundle runtime; 9d tested it against 64 KB. It is 23,067 (en) and 23,898 (vi) bytes gzipped, a bundle page's two runtimes 84,389 and 86,033. *Recommendation:* its own limit, **32 KB gzipped per language**, in the budget table and the budget test; the page runtime keeps its 64 KB.
+
 
 G22 to G28 (from 9a's review and the owner's design rounds of 2026-11-24) are decided too, G24 by the owner's own choice and the others as recommended, and written into the design.
 
@@ -335,3 +342,19 @@ What was done per task; anything done differently and why; the changed goldens; 
 ### After the review: shipping 1.4.0 (the planner, on the owner's yes)
 
 As 1.3.0 was: `main` fast-forwarded to the reviewed branch; an annotated tag `v1.4.0`; a fresh `npm run build`, packed to `~/fullmark-dist/fullmark-1.4.0.tgz` and installed with `npm install -g --prefix ~/.local`; smoke test: `quiz --version` gives `fullmark 1.4.0`, `quiz bundle check examples/course/exam.yaml` is clean, `quiz bundle build` writes the page, `quiz guide` has "Bundles". Then step 9 is closed and archived.
+
+### Review (2026-11-24)
+
+Built by one Sonnet agent in its own worktree (branch `worktree-agent-ad818aed0db1c7695`), from `main` at `6f83ea2b`, in five commits: `8876e047` (tasks 0 to 3), `817ec61b` (the guide and the skill), `b24694d5` (`1.4.0`), `379aada7` (goldens), `8910ea73` (screenshots).
+
+**The check.** My run, `npm run build && npm run check` with nothing else running, passes in 7 min 37 s: typecheck, Biome and knip clean; startup tests 4 of 4; Vitest 4248 passed, 3 skipped, in 178 files; Playwright 987 passed and 671 skipped by design. Budgets, Chromium / Firefox: 300 questions 385 / 622 ms; ten-paper bundle 248 / 421 ms; large course 293 / 439 ms (limit 1000 ms). Runtimes gzipped (the agent's counts): page 61,322 (en) and 62,135 (vi); bundle 23,067 and 23,898 (G43). A single-quiz page is about 12 KB smaller than at 1.3.0.
+
+**Goldens.** 40 changed and 11 added. I compared the 25 single-quiz pages with `6f83ea2b` with the runtime script, its hash and the version set aside: all 25 are identical. The bundle pages gain the bundle runtime's script; the byte sizes, `top/version` and the library hash move with them; the five `guide/*` goldens carry the new Bundles part; the 11 new ones are the sitting file's grading and refusals.
+
+**By hand.** `quiz --version` gives `fullmark 1.4.0`. `examples/course/exam.yaml` built and played in Chromium: Start, Submit all, the overall card ("The sitting is over", the score once, G38); Download results writes `exam-sitting-20261124-102858.json`; `quiz grade` on it with the three papers' `--quiz` grades each paper to its report, matching the card; `quiz replay` refuses it with exit `2`; Take the sitting again returns to a sitting not started, with Start (G39). `quiz guide` has "11. Bundles", whose examples pass `bundle check --strict`.
+
+**Done differently** (from the report; accepted unless a gap says otherwise): the page runtime hands Preact and signals to the bundle runtime on a bundle page only, since two copies cannot render one tree; the page waits for the bundle runtime before hydrating; `--quiz` repeatable (G42); a sitting's papers reported as `sitting.json#N` with `-paper-N-` reports, `-o` a folder, `--grades` refused; the refusal's wording; G41.
+
+**Found in review, for 10b:** the finished course's overall card still leaves a band between its title and its buttons on a wide screen (the facts' height sets it; `docs/screens/9/wide-light-exam-finished.png`).
+
+**Verdict:** 9d does what its brief asks and passes the check, and the step's Goal holds. G41 to G43 wait for the owner; then 1.4.0 ships on their yes.
