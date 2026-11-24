@@ -16,15 +16,20 @@ function packageRoot(from: string = dirname(fileURLToPath(import.meta.url))): st
   return dir;
 }
 
-/** Prints one of the package's own files as it is, byte for byte: the guides and the shells' completion scripts. */
-export function printPackageFile(relative: string, io: Io): ExitCode {
-  let text: string;
+/** One of the package's own files as text, or the exit code of the failure (said on stderr). */
+export function readPackageFile(relative: string, io: Io): string | ExitCode {
   try {
-    text = readFileSync(join(packageRoot(), relative), "utf8");
+    return readFileSync(join(packageRoot(), relative), "utf8");
   } catch (error) {
     io.err(`cannot read ${relative}: ${readFailure(error)}`);
     return EXIT.usage;
   }
+}
+
+/** Prints one of the package's own files as it is, byte for byte: the guides and the shells' completion scripts. */
+export function printPackageFile(relative: string, io: Io): ExitCode {
+  const text = readPackageFile(relative, io);
+  if (typeof text !== "string") return text;
   if (io.outRaw) io.outRaw(text);
   else io.out(text.replace(/\n$/, ""));
   return EXIT.done;

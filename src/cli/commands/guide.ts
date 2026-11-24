@@ -17,6 +17,6 @@ export function register(program: Command, run: Run): void {
         plain: Boolean(options.plain) || noColor(),
         noPager: options.pager === false,
       };
-      outcome.exit = (await import("../guide")).runGuide(opts, io);
+      outcome.exit = await (await import("../guide")).runGuide(opts, io);
     });
 }

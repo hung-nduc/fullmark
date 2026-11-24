@@ -12,6 +12,6 @@ export function register(program: Command, run: Run): void {
     .option("--no-pager", "styled, but printed straight to the terminal")
     .action(async (options: Record<string, unknown>) => {
       const opts: GuideOptions = { plain: Boolean(options.plain) || noColor(), noPager: options.pager === false };
-      outcome.exit = (await import("../guide")).runAgentGuide(opts, io);
+      outcome.exit = await (await import("../guide")).runAgentGuide(opts, io);
     });
 }
