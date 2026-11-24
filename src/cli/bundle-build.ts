@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { languagesUsed, loadHighlighter } from "../build/highlight";
 import { type BuildQuiz, buildPage } from "../build/page";
@@ -8,7 +9,7 @@ import type { Quiz } from "../core/ir";
 import type { Issue } from "../core/issue";
 import type { PageBundle } from "../page/data";
 import { type WriteError, writeFileAtomic } from "./atomic";
-import { type BuildIo, megabytes, runtimeReaders } from "./build";
+import { type BuildIo, megabytes, runtimeFolder, runtimeReaders } from "./build";
 import { type BundleChecked, checkBundle, describeBundle, exitOf, type PaperResult } from "./bundle-check";
 import { humanIssue, issueJson } from "./check";
 import { UI_LANGS } from "./choices";
@@ -104,7 +105,19 @@ export async function runBundleBuild(file: string, opts: BundleBuildOptions, io:
   const bundleCss = readers.bundleCss();
   const bundleRuntime = readers.bundleRuntime();
   if (runtime === null || bundleCss === null || bundleRuntime === null) {
-    return refuse("the page runtime is missing next to the program: run `npm run build`");
+    // the refusal names what is missing: the page runtime, the bundle runtime or its styles
+    const folder = io.runtimeDir ?? runtimeFolder();
+    const absent = (names: string[]): string[] => names.filter((n) => !existsSync(join(folder, n)));
+    const groups: [string, string[]][] = [
+      ["the page runtime", absent(["page.en.js", "page.vi.js", "page.css"])],
+      ["the bundle runtime", absent(["bundle.en.js", "bundle.vi.js"])],
+      ["the bundle's styles", absent(["bundle.css"])],
+    ];
+    const lacking = groups.flatMap(([what, files]) => (files.length > 0 ? [`${what} (${files.join(", ")})`] : []));
+    const named = lacking.length > 0 ? lacking : ["the page runtime"];
+    return refuse(
+      `${named.join(" and ")} ${named.length > 1 ? "are" : "is"} missing next to the program: run \`npm run build\``,
+    );
   }
 
   // `--fonts`, else the machine config's `fonts`, else the papers' shared font

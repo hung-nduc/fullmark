@@ -1,0 +1,3 @@
+exit 2
+the bundle's styles (bundle.css) is missing next to the program: run `npm run build`
+

@@ -1,4 +1,4 @@
-import { cpSync, existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { type BundleBuildOptions, runBundleBuild } from "../../src/cli/bundle-build";
@@ -316,6 +316,50 @@ describe("bundle build", () => {
     });
     expect(await runBundleBuild("course/free.yaml", build({ profile: "p", strict: true }), capture(dir).io)).toBe(1);
     expect(existsSync(join(dir, "course", "free.html"))).toBe(false);
+  });
+});
+
+describe("bundle build with a file missing next to the program (step 10, G14)", () => {
+  const FILES = ["page.en.js", "page.vi.js", "page.css", "bundle.en.js", "bundle.vi.js", "bundle.css"];
+  /** Expected texts, as test/golden-fn keeps them; `FULLMARK_GOLDEN_UPDATE=1` rewrites them. */
+  const golden = (name: string, text: string): void => {
+    const file = join(root, "test", "golden-fn", name);
+    if (process.env.FULLMARK_GOLDEN_UPDATE === "1") writeFileSync(file, text);
+    expect(existsSync(file), name).toBe(true);
+    expect(text).toBe(readFileSync(file, "utf8"));
+  };
+  const refusal = async (without: string[]) => {
+    const dir = world();
+    const runtime = tempTree({});
+    trees.push(runtime);
+    for (const f of FILES) if (!without.includes(f)) copyFileSync(join(root, "dist", f), join(runtime.dir, f));
+    const c = capture(dir);
+    const exit = await runBundleBuild("course/free.yaml", build(), { ...c.io, runtimeDir: runtime.dir });
+    expect(existsSync(join(dir, "course", "free.html"))).toBe(false);
+    return { exit, text: `exit ${exit}\n${c.err.join("\n")}\n${c.out.join("\n")}\n` };
+  };
+
+  it("names the bundle runtime", async () => {
+    const r = await refusal(["bundle.vi.js"]);
+    expect(r.exit).toBe(2);
+    golden("bundle-build-missing-runtime.txt", r.text);
+  });
+
+  it("names the bundle's styles", async () => {
+    const r = await refusal(["bundle.css"]);
+    expect(r.exit).toBe(2);
+    golden("bundle-build-missing-css.txt", r.text);
+  });
+
+  it("names the page runtime", async () => {
+    const r = await refusal(["page.en.js"]);
+    expect(r.exit).toBe(2);
+    golden("bundle-build-missing-page.txt", r.text);
+  });
+
+  it("names every kind of file that is missing", async () => {
+    const r = await refusal(["bundle.en.js", "bundle.css"]);
+    expect(r.text).toContain("the bundle runtime (bundle.en.js) and the bundle's styles (bundle.css) are missing");
   });
 });
 

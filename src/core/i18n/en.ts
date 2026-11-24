@@ -283,6 +283,8 @@ export const enPage = {
   sidebarTitleRapid: "The materials (M)",
   /** a bundle page (step 9, G28): the course's home, the paper list, the papers' states */
   bundle: {
+    /** the one line a bundle page shows when its bundle runtime is missing (step 10, G14) */
+    runtimeMissing: "This course's page is incomplete: its runtime is missing. Build the course again.",
     course: "Course",
     papers: "Papers",
     paperOf: (n: number, of: number) => `Paper ${n} of ${of}`,

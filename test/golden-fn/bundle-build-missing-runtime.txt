@@ -1,0 +1,3 @@
+exit 2
+the bundle runtime (bundle.vi.js) is missing next to the program: run `npm run build`
+

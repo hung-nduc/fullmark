@@ -3,6 +3,7 @@ import * as preact from "preact";
 import * as hooks from "preact/hooks";
 import * as jsxRuntime from "preact/jsx-runtime";
 import { App } from "./App";
+import { BundleMissing } from "./BundleMissing";
 import { pageCatalog } from "./catalog";
 import type { PageData } from "./data";
 import { installKeys } from "./keys";
@@ -30,6 +31,12 @@ if (dataElement && root) {
     };
   }
   const run = (): void => {
+    // a bundle page whose bundle runtime did not load: one plain line, never a blank page
+    if (data.bundle !== undefined && !bundleReady()) {
+      root.textContent = "";
+      preact.render(<BundleMissing lang={data.quizzes[0]?.uiLang} />, root);
+      return;
+    }
     // `localStorage` may throw on access (a blocked or sandboxed page): the store wraps every use
     const store = createStore(data, { storage: () => window.localStorage });
     // the grader's frame (G103) has the look of the form that holds it: the form sets it, the page sets none and has no keys

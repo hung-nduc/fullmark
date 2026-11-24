@@ -290,6 +290,7 @@ export const viPage = {
   rapidSaid: (n: number, total: number, text: string) => `Câu ${n} trên ${total}: ${text}`,
   sidebarTitleRapid: "Tài liệu (M)",
   bundle: {
+    runtimeMissing: "Trang khóa học này chưa đầy đủ: thiếu phần mã chạy của khóa học. Hãy dựng lại khóa học.",
     course: "Khóa học",
     papers: "Các đề",
     paperOf: (n: number, of: number) => `Đề ${n} trên ${of}`,

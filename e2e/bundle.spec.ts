@@ -739,6 +739,41 @@ test("exam: when the time runs out every paper is submitted, with the timed-out 
   await expect(home(page).locator("[data-overall] [data-cell=time]")).toContainText("30:00 / 30:00");
 });
 
+/** A built bundle page without its bundle runtime: the page's second plain script, cut out of the file. */
+function withoutBundleRuntime(dir: string, name: string): string {
+  const html = readFileSync(join(dir, name), "utf8");
+  const scripts = [...html.matchAll(/<script>[\s\S]*?<\/script>/g)];
+  const last = scripts.at(-1);
+  if (scripts.length !== 2 || last === undefined) throw new Error(`${name}: expected the page and bundle runtimes`);
+  const cut = `${html.slice(0, last.index)}${html.slice((last.index ?? 0) + last[0].length)}`;
+  writeFileSync(join(dir, `cut-${name}`), cut);
+  return fileUrl(dir, `cut-${name}`);
+}
+
+test("a bundle page whose bundle runtime is missing says so in one line, in its language, never blank (step 10, G14)", async ({
+  page,
+}) => {
+  const { dir, url } = course("free");
+  const seen = watch(page);
+  // the page with its runtimes: the home, as always
+  await page.goto(url);
+  await expect(home(page)).toBeVisible();
+  // the same page with the bundle runtime cut out
+  await page.goto(withoutBundleRuntime(dir, "free.html"));
+  const line = page.locator("main.fm-bundle-missing h1");
+  await expect(line).toHaveText("This course's page is incomplete: its runtime is missing. Build the course again.");
+  await expect(page.locator("main.fm-bundle-missing h1")).toHaveCount(1);
+  await expect(page.locator(".fm-quiz")).toHaveCount(0);
+  await noViolations(page);
+  // in Vietnamese
+  run(dir, "bundle", "build", "free.yaml", "--ui-lang", "vi", "-o", "free-vi.html", "--built-at", BUILT_AT);
+  await page.goto(withoutBundleRuntime(dir, "free-vi.html"));
+  await expect(page.locator("main.fm-bundle-missing h1")).toHaveText(
+    "Trang khóa học này chưa đầy đủ: thiếu phần mã chạy của khóa học. Hãy dựng lại khóa học.",
+  );
+  expect(seen.problems).toEqual([]);
+});
+
 test("exam: a paper's saved attempt gone after a reload, Submit all still ends the sitting whole (step 10, G13)", async ({
   page,
 }) => {
