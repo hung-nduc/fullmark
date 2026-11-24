@@ -19,6 +19,8 @@ const screenSpecs = process.env.FULLMARK_SCREENS ? [] : ["**/screens-*.spec.ts"]
  */
 export default defineConfig({
   testDir: "e2e",
+  // every temporary folder of the run is made under one folder, removed at its end; one that escapes fails the run (10b)
+  globalSetup: "./e2e/global-setup.ts",
   testMatch: "**/*.spec.ts",
   fullyParallel: true,
   // the screens are taken one at a time: under load a sticky sidebar was drawn a pixel off now and then
