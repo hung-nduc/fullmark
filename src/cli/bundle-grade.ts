@@ -182,13 +182,14 @@ export async function runBundleGrade(
     return exit;
   }
 
-  // a paper's result in the sitting is its last whole submit, never a Retry missed (as the course's overall card)
+  // a paper's result in the sitting is its last submit of the whole paper or its bank draw, never a one-part attempt or
+  // a Retry missed (G12; as the course's overall card)
   const counted = new Map<string, Counted>();
   const taken = new Map<string, string>();
   for (const p of papers) {
     let mine: Graded | null = null;
     for (const g of graded) {
-      if (g.quizHash !== p.hash || g.attempt.plan.source === "missed" || g.attempt.plan.source === "retry") continue;
+      if (g.quizHash !== p.hash || (g.attempt.plan.source !== "full" && g.attempt.plan.source !== "bank")) continue;
       if (mine === null || (g.attempt.state.submittedAt ?? "") >= (mine.attempt.state.submittedAt ?? "")) mine = g;
     }
     if (mine === null) {
