@@ -7,7 +7,7 @@ import { fixScreens, root, run, SCREENS_USE } from "./helpers";
 
 /**
  * The screenshots of slice 10e: a paper's home row after its whole paper only, and after a newer one-part attempt
- * (G15), and the page of a bundle whose bundle runtime is missing (G14), wide and phone, light and dark. Not part of
+ * (G15), a paper whose only attempt is one part (G18), and the page of a bundle whose bundle runtime is missing (G14), wide and phone, light and dark. Not part of
  * `npm run check`: run with `FULLMARK_SCREENS=1 npx playwright test e2e/screens-10e.spec.ts --project=chromium`. They
  * land in docs/screens/10e/ and show the sample course (examples/course).
  */
@@ -87,6 +87,18 @@ for (const size of SIZES) {
           await home(page);
           await expect(row(page).locator(".fm-home-part")).toHaveText("Part 2 · 0%");
           await page.screenshot({ path: name("home-row-whole-and-part") });
+        });
+
+        test(`${theme}: a paper's home row with one part only`, async ({ page }) => {
+          await page.goto(course().page);
+          await row(page).click();
+          await page.locator("[data-detail] label.fm-part").filter({ hasText: "Part 2" }).click();
+          await page.locator("[data-detail] [data-action=start]").click();
+          await expect(waves(page)).toBeVisible();
+          await submit(page);
+          await home(page);
+          await expect(row(page).locator(".fm-home-part")).toHaveText("Part 2 · 0%");
+          await page.screenshot({ path: name("home-row-part-only") });
         });
 
         test(`${theme}: the page of a bundle whose bundle runtime is missing`, async ({ page }) => {
