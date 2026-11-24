@@ -1,0 +1,45 @@
+{
+  "format": "fullmark-results",
+  "version": 2,
+  "quizHash": "092ff38004eba8bc9fbc897ab646fc07f229e4609f4836136982d5ff97c0babc",
+  "plan": {
+    "source": "full",
+    "questions": [
+      "freq",
+      "sinusoid",
+      "omega",
+      "first-note",
+      "second-note",
+      "second-period",
+      "unit"
+    ],
+    "seed": "x8y88t9e"
+  },
+  "state": {
+    "answers": {
+      "freq": {
+        "raw": "2"
+      },
+      "unit": {
+        "choice": 3
+      },
+      "omega": {
+        "value": true
+      }
+    },
+    "startedAt": "2026-11-24T09:00:00",
+    "submittedAt": "2026-11-24T09:02:00",
+    "timeUsed": 120,
+    "sectionTime": {
+      "periods": 120
+    },
+    "flagged": [],
+    "checked": [],
+    "timedOut": false
+  },
+  "phase": "submitted",
+  "bundle": {
+    "hash": "2eaaf48483497cae4b6d6c109d20f757ce8398986f601ffcd5841c5c87c3a23a",
+    "sitting": "p4d8s2f6g1h7j3k9"
+  }
+}

@@ -1,0 +1,13 @@
+Usage: quiz bundle grade [options] <bundle> <results...>
+
+grade a sitting's results paper by paper, then give the overall score of the
+whole course
+
+Arguments:
+  bundle      the BUNDLE.yaml
+  results     a sitting file, or the results files of one sitting (globs are
+              expanded)
+
+Options:
+  --json      print quiz grade's JSON for each paper, then the overall
+  -h, --help  help for the command

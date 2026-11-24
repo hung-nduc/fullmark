@@ -1,0 +1,195 @@
+{
+  "format": "fullmark-report",
+  "version": 2,
+  "quiz": {
+    "title": "Waves and signals",
+    "id": "waves",
+    "hash": "092ff38004eba8bc9fbc897ab646fc07f229e4609f4836136982d5ff97c0babc",
+    "kind": "quiz",
+    "lang": "en"
+  },
+  "attempt": {
+    "phase": "submitted",
+    "source": "full",
+    "questions": 7,
+    "started": "2026-11-24T09:00:00",
+    "submitted": "2026-11-24T09:02:00",
+    "time_used": 120,
+    "timed_out": false
+  },
+  "score": {
+    "earned": 4,
+    "points": 9,
+    "percent": 44.44,
+    "pending": 0,
+    "pass": {
+      "mark": null,
+      "passed": null
+    }
+  },
+  "sections": [
+    {
+      "id": "periods",
+      "title": "Periods and frequencies",
+      "earned": 3,
+      "points": 4,
+      "percent": 75,
+      "pending": 0,
+      "questions": 3
+    },
+    {
+      "id": "reading",
+      "title": "Reading a signal",
+      "earned": 1,
+      "points": 5,
+      "percent": 20,
+      "pending": 0,
+      "questions": 4
+    }
+  ],
+  "tags": [
+    {
+      "id": "periodic",
+      "title": null,
+      "earned": 3,
+      "points": 4,
+      "percent": 75,
+      "pending": 0,
+      "questions": 3
+    },
+    {
+      "id": "reading",
+      "title": null,
+      "earned": 1,
+      "points": 5,
+      "percent": 20,
+      "pending": 0,
+      "questions": 4
+    }
+  ],
+  "questions": [
+    {
+      "id": "freq",
+      "hash": "db8d2bc97f854ec487efe544f8d24276a6262a54087c75ceb74bd3e9a3b6698e",
+      "section": "periods",
+      "type": "numeric",
+      "tags": [
+        "periodic"
+      ],
+      "points": 2,
+      "earned": 2,
+      "status": "correct",
+      "prompt": "A signal repeats every $T = 0.5$ s. What is its frequency, in hertz?",
+      "answer": "2",
+      "key": "2",
+      "explanation": "The frequency is the inverse of the period, so $f = 1 / 0.5 = 2$ Hz.",
+      "words": null
+    },
+    {
+      "id": "sinusoid",
+      "hash": "66427f4eb41e1c90e3cde661d601f7b0d5c87dec9259d2ef214672300be53feb",
+      "section": "periods",
+      "type": "single",
+      "tags": [
+        "periodic"
+      ],
+      "points": 1,
+      "earned": 0,
+      "status": "unanswered",
+      "prompt": "Which statement about a sinusoid is true?",
+      "answer": null,
+      "key": "Its period is the inverse of its frequency",
+      "explanation": "A sinusoid repeats every $T = 1/f$ seconds, so a higher frequency means a shorter period.",
+      "words": null
+    },
+    {
+      "id": "omega",
+      "hash": "43fda28cb4b22f18120945686909e133992fae130c7960ad829b8731ff8a269a",
+      "section": "periods",
+      "type": "truefalse",
+      "tags": [
+        "periodic"
+      ],
+      "points": 1,
+      "earned": 1,
+      "status": "correct",
+      "prompt": "The angular frequency of a 5 Hz sinusoid is $2\\pi \\cdot 5$ rad/s.",
+      "answer": "true",
+      "key": "true",
+      "explanation": "Angular frequency is $\\omega = 2\\pi f$, so a 5 Hz sinusoid has $\\omega = 10\\pi$ rad/s.",
+      "words": null
+    },
+    {
+      "id": "first-note",
+      "hash": "f73afda7036ed62ddc3b50ca5b2784f1c46c0bde8687c8e6d9deb370efd321da",
+      "section": "reading",
+      "type": "numeric",
+      "tags": [
+        "reading"
+      ],
+      "points": 1,
+      "earned": 0,
+      "status": "unanswered",
+      "prompt": "What is the frequency of the first note, in hertz?",
+      "answer": null,
+      "key": "200",
+      "explanation": "The recording repeats 200 times each second, which is a frequency of 200 hertz.",
+      "words": null
+    },
+    {
+      "id": "second-note",
+      "hash": "82dc8858a2b168487d0945019024ee98fcdef1e944ca35a386ce388e99db4b7c",
+      "section": "reading",
+      "type": "multi",
+      "tags": [
+        "reading"
+      ],
+      "points": 2,
+      "earned": 0,
+      "status": "unanswered",
+      "prompt": "Which of these describe the second note?",
+      "answer": null,
+      "key": "Its frequency is 400 Hz; Its period is shorter than the first note's period",
+      "explanation": "Doubling the frequency to 400 Hz halves the period, and the text says nothing about its peak value.",
+      "words": null
+    },
+    {
+      "id": "second-period",
+      "hash": "f7fcc5d97d0fb79237fc8525d4aa6ab19eac49a1275e8dabbc0a00a9b77452e2",
+      "section": "reading",
+      "type": "blanks",
+      "tags": [
+        "reading"
+      ],
+      "points": 1,
+      "earned": 0,
+      "status": "unanswered",
+      "prompt": "The period of the second note is [[0.0025|2.5 ms]] seconds.",
+      "answer": null,
+      "key": "1: 0.0025 / 2.5 ms",
+      "explanation": "The period is the inverse of the frequency, so $1/400 = 0.0025$ seconds, or 2.5 milliseconds.",
+      "words": null
+    },
+    {
+      "id": "unit",
+      "hash": "5009f0dab21ae0b92c79b36bc09a9736a069856caad587c309de48e5e9b0f6e3",
+      "section": "reading",
+      "type": "single",
+      "tags": [
+        "reading"
+      ],
+      "points": 1,
+      "earned": 1,
+      "status": "correct",
+      "prompt": "Which unit measures the frequency?",
+      "answer": "Hertz",
+      "key": "Hertz",
+      "explanation": "Frequency counts repetitions each second, and its unit is the hertz.",
+      "words": null
+    }
+  ],
+  "wrong": [],
+  "open": [],
+  "grades": null,
+  "unknown": []
+}

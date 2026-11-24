@@ -1,0 +1,4 @@
+{"status":"written","file":"waves.json","report":"waves-report.json","grades_template":"waves-grades.json","score":{"earned":4,"points":9,"percent":44.44,"pending":0,"pass":{"mark":null,"passed":null}},"pending":0,"warnings":[]}
+{"status":"written","file":"spectra.json","report":"spectra-report.json","grades_template":"spectra-grades.json","score":{"earned":0,"points":6,"percent":0,"pending":0,"pass":{"mark":null,"passed":null}},"pending":0,"warnings":[]}
+{"status":"done","ok":2,"failed":0}
+{"status":"overall","overall":{"earned":4,"possible":21,"pending":0,"percent":19},"papers":[{"id":"waves","file":"course/01-waves.md","taken":true,"results":"waves.json","earned":4,"possible":9,"pending":0},{"id":"spectra","file":"course/02-spectra.md","taken":true,"results":"spectra.json","earned":0,"possible":6,"pending":0},{"id":"drill","file":"course/03-drill.md","taken":false,"results":null,"earned":0,"possible":6,"pending":0}]}

@@ -1,0 +1,5 @@
+essay.json: wrote essay-report.md
+facts.json: wrote facts-report.md
+2 done, 0 failed
+Overall 2 of 3 points, 67%
+4 points are waiting for a grader and are not in the score

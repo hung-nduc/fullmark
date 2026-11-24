@@ -258,6 +258,32 @@ describe("what each command loads", () => {
     }
   });
 
+  it("bundle grade is a chunk of its own: it grades with quiz grade's chunk and loads neither the page builder, the server, the library nor the prompts, and no other command reaches it", () => {
+    const chunk = entry("bundle-grade");
+    const text = textOf(closure(chunk));
+    for (const marker of [...BUILD_ONLY, ...SERVE_ONLY, ...LIBRARY_ONLY, ...CLACK, ...HIGHLIGHT])
+      expect(text, marker).not.toContain(marker);
+    expect(closure(chunk).some((f) => f.startsWith("build-"))).toBe(false);
+    // no second grader: it loads `quiz grade`'s own chunk when it runs (a dynamic import), and `grade --web` stays out
+    expect(readFileSync(join(dist, chunk), "utf8")).toContain(`import("./${entry("grade")}")`);
+    expect(closure(chunk)).not.toContain(entry("grade"));
+    expect(text).not.toContain("// src/cli/grade-web.ts");
+    expect(readFileSync(join(dist, entry("main")), "utf8")).toContain(`import("./${chunk}")`);
+    for (const name of [
+      "main",
+      "check",
+      "build",
+      "grade",
+      "bundle-check",
+      "bundle-build",
+      "rules",
+      "inspect",
+      "stats",
+    ]) {
+      expect(closure(entry(name)), `${name} -> ${chunk}`).not.toContain(chunk);
+    }
+  });
+
   it("no other command loads the bundle's core: check, build, grade and the rest never reach src/core/bundle", () => {
     for (const name of [
       "main",

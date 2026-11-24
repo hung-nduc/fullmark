@@ -210,6 +210,17 @@ test("a free course: the home, each paper taken from it and exported, and quiz g
   await expect(overall).toContainText("Every paper is submitted");
   await expect(overall.locator("[data-cell=papers]")).toHaveText("3 of 3 submitted");
   await expect(overall.locator("[data-action]")).toHaveCount(0);
+  // `quiz bundle grade` on the three exported files gives the overall card's score (10c)
+  const total = overall.locator(".fm-total");
+  const cli = JSON.parse(
+    run(dir, "bundle", "grade", "free.yaml", wavesFile, spectraFile, drillFile, "--json").trim().split("\n").at(-1) ??
+      "",
+  );
+  expect(cli.overall.earned).toBeCloseTo(Number(await total.getAttribute("data-earned")), 6);
+  expect(cli.overall.possible).toBeCloseTo(Number(await total.getAttribute("data-points")), 6);
+  expect(cli.overall.pending).toBeCloseTo(Number(await total.getAttribute("data-pending")), 6);
+  expect(cli.overall.percent).toBe(Number(await total.getAttribute("data-percent")));
+  expect(cli.papers.map((p: { taken: boolean }) => p.taken)).toEqual([true, true, true]);
   await expect(page.locator(".fm-home-row")).toHaveCount(0);
   await expect(page.locator(".fm-home-card")).toHaveCount(3);
   await expect(finished(page, "waves").locator("[data-cell]")).toHaveCount(7);

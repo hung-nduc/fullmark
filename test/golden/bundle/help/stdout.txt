@@ -1,0 +1,12 @@
+Usage: quiz bundle [options] [command]
+
+a bundle: several quizzes in one offline page, from a BUNDLE.yaml
+
+Options:
+  -h, --help                             help for the command
+
+Commands:
+  check [options] <bundle>               check each paper of a bundle under its profile, then the bundle's own rules; writes nothing
+  build [options] <bundle>               check a bundle, then write its papers as one offline HTML page
+  grade [options] <bundle> <results...>  grade a sitting's results paper by paper, then give the overall score of the whole course
+  help [command]                         help for a command

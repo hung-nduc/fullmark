@@ -1,0 +1,1 @@
+broken.yaml: the bundle does not pass its check, so nothing can be graded: run `quiz bundle check` on it

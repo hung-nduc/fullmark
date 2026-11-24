@@ -1,0 +1,109 @@
+{
+  "format": "fullmark-report",
+  "version": 2,
+  "quiz": {
+    "title": "Short writing",
+    "id": "writing",
+    "hash": "6ca69b7be314faeaa5b9a15be5e1d1e0a5f58d363402cea28f50369965bb26e8",
+    "kind": "quiz",
+    "lang": "en"
+  },
+  "attempt": {
+    "phase": "submitted",
+    "source": "full",
+    "questions": 2,
+    "started": "2026-11-24T10:00:00",
+    "submitted": "2026-11-24T10:05:00",
+    "time_used": 300,
+    "timed_out": false
+  },
+  "score": {
+    "earned": 1,
+    "points": 1,
+    "percent": 100,
+    "pending": 4,
+    "pass": {
+      "mark": null,
+      "passed": null
+    }
+  },
+  "sections": [
+    {
+      "id": "",
+      "title": null,
+      "earned": 1,
+      "points": 1,
+      "percent": 100,
+      "pending": 4,
+      "questions": 2
+    }
+  ],
+  "tags": [],
+  "questions": [
+    {
+      "id": "prime",
+      "hash": "5fb9564a16a7993228473603f93915b16b55c01f5e7b65f43ba4eaa2e1fcd8c0",
+      "section": "",
+      "type": "single",
+      "tags": [],
+      "points": 1,
+      "earned": 1,
+      "status": "correct",
+      "prompt": "Pick the prime.",
+      "answer": "Seven",
+      "key": "Seven",
+      "explanation": "Seven has no divisors but one and itself.",
+      "words": null
+    },
+    {
+      "id": "alias",
+      "hash": "fb9930e5cfcc7b721a5c3efe4c2b2092f13eb5c1ef38eaf529451a2124359f65",
+      "section": "",
+      "type": "essay",
+      "tags": [],
+      "points": 4,
+      "earned": null,
+      "status": "pending",
+      "prompt": "Explain aliasing.",
+      "answer": "Aliasing folds frequencies above half the sampling rate back.",
+      "key": null,
+      "explanation": null,
+      "words": 9
+    }
+  ],
+  "wrong": [],
+  "open": [
+    {
+      "id": "alias",
+      "type": "essay",
+      "points": 4,
+      "prompt": "Explain aliasing.",
+      "answer": "Aliasing folds frequencies above half the sampling rate back.",
+      "words": 9,
+      "language": null,
+      "rubric": {
+        "mode": "holistic",
+        "step": null,
+        "criteria": [
+          {
+            "id": "names-the-nyquist-rate",
+            "text": "Names the Nyquist rate"
+          },
+          {
+            "id": "gives-an-example",
+            "text": "Gives an example"
+          },
+          {
+            "id": "explains-how-to-avoid-it",
+            "text": "Explains how to avoid it"
+          }
+        ]
+      },
+      "sample_answer": null,
+      "pending": true,
+      "grade": null
+    }
+  ],
+  "grades": null,
+  "unknown": []
+}

@@ -1,0 +1,2 @@
+grade	grade a sitting's results paper by paper, then give the overall score of the whole course
+:nofile

@@ -1,0 +1,30 @@
+{
+  "format": "fullmark-grades",
+  "version": 2,
+  "results_hash": "6e73cac05e2481d3a3dbcccdd9641bfa7122b729efd9153ba314138407a8eaf4",
+  "grader": null,
+  "grades": {
+    "alias": {
+      "mode": "holistic",
+      "rubric_hash": "eb63d7cf367b2b43d92464f6d384ffc4aacb1878f0df0582e060a7d7ad7e6888",
+      "points": 4,
+      "score": null,
+      "bullets": {
+        "names-the-nyquist-rate": {
+          "text": "Names the Nyquist rate",
+          "verdict": null
+        },
+        "gives-an-example": {
+          "text": "Gives an example",
+          "verdict": null
+        },
+        "explains-how-to-avoid-it": {
+          "text": "Explains how to avoid it",
+          "verdict": null
+        }
+      },
+      "justification": null,
+      "improvement": null
+    }
+  }
+}

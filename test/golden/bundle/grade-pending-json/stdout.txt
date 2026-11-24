@@ -1,0 +1,4 @@
+{"status":"written","file":"essay.json","report":"essay-report.json","grades_template":"essay-grades.json","score":{"earned":1,"points":1,"percent":100,"pending":4,"pass":{"mark":null,"passed":null}},"pending":4,"warnings":[]}
+{"status":"written","file":"facts.json","report":"facts-report.json","grades_template":"facts-grades.json","score":{"earned":1,"points":2,"percent":50,"pending":0,"pass":{"mark":null,"passed":null}},"pending":0,"warnings":[]}
+{"status":"done","ok":2,"failed":0}
+{"status":"overall","overall":{"earned":2,"possible":3,"pending":4,"percent":67},"papers":[{"id":"writing","file":"essay.md","taken":true,"results":"essay.json","earned":1,"possible":1,"pending":4},{"id":"facts","file":"facts.md","taken":true,"results":"facts.json","earned":1,"possible":2,"pending":0}]}

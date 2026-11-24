@@ -1,0 +1,78 @@
+{
+  "format": "fullmark-report",
+  "version": 2,
+  "quiz": {
+    "title": "Two facts",
+    "id": "facts",
+    "hash": "608117ff8db34078c0df9b4083d5eaf706af3d51091adde90ddd46d6805950d2",
+    "kind": "quiz",
+    "lang": "en"
+  },
+  "attempt": {
+    "phase": "submitted",
+    "source": "full",
+    "questions": 2,
+    "started": "2026-11-24T10:00:00",
+    "submitted": "2026-11-24T10:05:00",
+    "time_used": 300,
+    "timed_out": false
+  },
+  "score": {
+    "earned": 1,
+    "points": 2,
+    "percent": 50,
+    "pending": 0,
+    "pass": {
+      "mark": null,
+      "passed": null
+    }
+  },
+  "sections": [
+    {
+      "id": "",
+      "title": null,
+      "earned": 1,
+      "points": 2,
+      "percent": 50,
+      "pending": 0,
+      "questions": 2
+    }
+  ],
+  "tags": [],
+  "questions": [
+    {
+      "id": "sum",
+      "hash": "91ba9c4e631adff5362d33976f612a5140a49c232496ab8b6e3d054666784b2d",
+      "section": "",
+      "type": "numeric",
+      "tags": [],
+      "points": 1,
+      "earned": 0,
+      "status": "unanswered",
+      "prompt": "What is 2 + 2?",
+      "answer": null,
+      "key": "4",
+      "explanation": "Two and two make four.",
+      "words": null
+    },
+    {
+      "id": "wet",
+      "hash": "3fd41a5a06eaad0b752b0c6a09b61feecdc19070f8309cb2a3ede57d52dcb2ed",
+      "section": "",
+      "type": "truefalse",
+      "tags": [],
+      "points": 1,
+      "earned": 1,
+      "status": "correct",
+      "prompt": "Water is wet.",
+      "answer": "true",
+      "key": "true",
+      "explanation": "It is.",
+      "words": null
+    }
+  ],
+  "wrong": [],
+  "open": [],
+  "grades": null,
+  "unknown": []
+}
