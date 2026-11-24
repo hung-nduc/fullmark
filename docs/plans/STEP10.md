@@ -20,13 +20,13 @@ As in step 9 ([archive/STEP9.md](archive/STEP9.md), Handoff): the planner writes
 | 10d | built by one Sonnet agent and **reviewed (2026-11-24)**: `npm run check` passes; no new gap; brought into `main` (2026-11-24) | `be5e8ca5`, `9744e020`, `b54d6deb` (rebased from `dc6ca11f` … `a7de6ec2`) and the review |
 | 10b | built by one Sonnet agent and **reviewed (2026-11-24)**: `npm run check` passes in 7 min 34 s, nothing skipped, nothing left in `/tmp`; G13 to G15 decided as recommended; brought into `main` (2026-11-24) | `42e6395d` to `dd363560` (11 commits, rebased from `508a3ca5` … `ec71e595`) and the review |
 | 10e | briefed (2026-11-24) and built by one Sonnet agent; **reviewed (2026-11-24)**: `npm run check` passes in 7 min 38 s; G16 to G18 and G20 decided as recommended (G19 needed none); brought into `main` (2026-11-24) | `240095e2` to `e4d91156` (9 commits, rebased from `9d91b7de` … `7a596e52`) and the review |
-| 10f | briefed (2026-11-24) from G16, G18, G20 and **started** on the owner's word, one Sonnet agent in its own worktree | |
+| 10f | briefed (2026-11-24) from G16, G18, G20; built by one Sonnet agent and **reviewed (2026-11-24)**: `npm run check` passes; no new gap; brought into `main` (2026-11-24) | see 10f's review |
 
 ### Next
 
 1. **Step 9 is done:** 1.4.0 shipped and step 9 archived on 2026-11-24 ([archive/STEP9.md](archive/STEP9.md)). Carried into 10b from its last review: `quiz grade --help` says `--quiz` may be repeated (step 9, G42); the budget test holds the bundle runtime to 32 KB gzipped per language (step 9, G43); the finished course's overall card leaves no band under its title on a wide screen. Still with the owner: pushing `main` and the tags `v1.1.0` to `v1.4.0`. `docs/README.md`'s doubled sentence and step 9's modes were fixed while archiving step 9, so 10b's docs item is `docs/design/TODO.md` alone.
 2. **Waiting on the owner:** any bugs they have met using 1.x (they go into 10b).
-3. **Next:** 10f is being built; review it when its agent reports; then 10f into `main`, 1.5.0 shipped on the owner's yes (10e's section, "After the review"), and step 10 archived.
+3. **Next:** ship 1.5.0 on the owner's yes (10e's section, "After the review": tag, pack, install, smoke test), then archive step 10.
 
 ## Goal
 
@@ -353,6 +353,20 @@ Built by one Sonnet agent in its own worktree (branch `worktree-agent-ac6256ca5d
 ### Report
 
 What was done per task; the commits; counts, times and budgets; the goldens; the screenshots' paths; anything done differently; any new gap from G21 with a recommendation.
+
+### Review (2026-11-24)
+
+Built by one Sonnet agent in its own worktree (branch `worktree-agent-ac6d7b56f16ac95e1`), from `main` at `4fb7035d`, in four commits: `4183e6b6` (G16), `5aefa6f9` (G18), `23339bf0` (the part-only screenshots), `c1d0430e` (G18's goldens). G20 needed no change: no help text, guide or skill names `quiz library shelf`.
+
+**The check.** My run, `npm run build && npm run check` with nothing else running, passes in 7 min 38 s (the same as 10e): startup tests 5 of 5; Vitest 4401 passed, 3 skipped, in 184 files; Playwright 995 passed, none skipped. Budgets, Chromium / Firefox: 300 questions 354 / 602 ms; ten-paper bundle 249 / 437 ms; large course 260 / 423 ms. `/tmp` the same before and after. Gzipped (the agent's), the page runtimes unchanged, the bundle runtimes +12 and +14 bytes.
+
+**Goldens: 8 changed, checked by script against `4fb7035d`:** the four filtered `library/list-*` outputs by their first line alone (`1 of 3 quizzes · 7 attempts · lib`, and `0 of 3 quizzes · 0 attempts · lib` over `no quiz matches`); the three bundle pages identical with scripts and hashes set aside (+51 bytes each), and `build-exam-json`'s printed size by the same 51 (G9).
+
+**Seen.** `docs/screens/10e/*-home-row-part-only.png`: "Not started" over "Part 2 · 0%", the ring not the done disc, "0 of 3 submitted".
+
+**Done differently** (accepted): a part-only paper no longer counts in the home's "N of M submitted", which follows from G12 and G18; `--sort` alone is not a term, so the header stays as before. The agent says its G16 test was written against the new output rather than run red first; the change is one line and its goldens show it.
+
+**Verdict:** 10f does what its brief asks and passes the check. Step 10's slices are done; 1.5.0 waits for the owner's yes.
 
 ## After 1.5: 1.6.0 (the owner's order)
 
