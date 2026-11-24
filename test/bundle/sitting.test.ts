@@ -292,3 +292,41 @@ describe("the home's fourth tile (G30)", () => {
     );
   });
 });
+
+describe("a paper's result in the sitting is its last whole submit (step 10, G12)", () => {
+  const parted = fixture("papers", "parted.md");
+  const planOf = (p: Page, id: string) => p.store.record.value[id]?.attempt.plan.source;
+
+  it("a one-part attempt submitted after the whole paper changes neither the record nor the paper's card", () => {
+    const p = page([parted, b], "free");
+    p.store.start("parted");
+    p.store.dispatch("parted", { type: "answer", question: "closest", answer: { choice: 0 } });
+    p.store.dispatch("parted", { type: "answer", question: "star", answer: { value: true } });
+    p.store.submit("parted");
+    expect(planOf(p, "parted")).toBe("full");
+    expect(p.store.result("parted")?.graded.total.earned).toBe(2);
+    // one part, nothing answered
+    p.store.newAttempt("parted");
+    p.store.start("parted", { part: "one" });
+    p.store.submit("parted");
+    expect(state(p, "parted").attempt.value.plan.source).toBe("section");
+    expect(planOf(p, "parted")).toBe("full");
+    expect(p.store.result("parted")?.graded.total.earned).toBe(2);
+    expect(p.store.submitted.value).toEqual(["parted"]);
+    // and a reload keeps it
+    const again = page([parted, b], "free", {}, p.memory);
+    expect(again.store.record.value.parted?.attempt.plan.source).toBe("full");
+  });
+
+  it("a paper submitted only as one part is not in the record, nor in the papers submitted, and the course is not finished", () => {
+    const p = page([parted, b], "free");
+    p.store.start("parted", { part: "one" });
+    p.store.dispatch("parted", { type: "answer", question: "closest", answer: { choice: 0 } });
+    p.store.submit("parted");
+    expect(p.store.record.value.parted).toBeUndefined();
+    expect(p.store.submitted.value).toEqual([]);
+    take(p, "b");
+    expect(p.store.finished.value).toBe(false);
+    expect(p.store.submitted.value).toEqual(["b"]);
+  });
+});

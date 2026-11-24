@@ -259,15 +259,15 @@ export function createBundleState(ctx: BundleContext): { part: BundlePart; hooks
       }
     },
     submitted(quizId, state, after) {
-      if (bundle !== null && state.sitting === current()) {
+      // a paper's result in the sitting is its last submit of the whole paper or its bank draw: a one-part attempt and a
+      // Retry missed never change it, and are not the paper's submit (G12, G23, G40)
+      const whole = after.plan.source === "full" || after.plan.source === "bank";
+      if (bundle !== null && whole && state.sitting === current()) {
         if (!doneList().includes(quizId)) setDone([...doneList(), quizId]);
-        // the sitting's result: a Retry missed never changes it (G23)
-        if (after.plan.source !== "retry" && after.plan.source !== "missed") {
-          setRecord({
-            ...kept.value,
-            [quizId]: { v: 1, startMs: state.startedAt, attempt: after, s: state.sitting },
-          });
-        }
+        setRecord({
+          ...kept.value,
+          [quizId]: { v: 1, startMs: state.startedAt, attempt: after, s: state.sitting },
+        });
       }
     },
     starting(state) {
