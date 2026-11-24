@@ -1365,7 +1365,7 @@ function Dialog({ state }: { state: GradeState }) {
   if (!open) return null;
   const close = (goTo: string | null = null): void => {
     state.dialog.value = "none";
-    state.error.value = null;
+    state.problem.value = null;
     dialog.current?.close();
     if (goTo !== null) state.current.value = goTo;
     else document.querySelector<HTMLElement>("[data-action=finish]")?.focus();
@@ -1380,7 +1380,7 @@ function Dialog({ state }: { state: GradeState }) {
   const nameOk = state.name.value.trim() !== "";
   const save = async (): Promise<void> => {
     state.sending.value = true;
-    state.error.value = null;
+    state.problem.value = null;
     try {
       const reply = await fetch("./submit", {
         method: "POST",
@@ -1402,9 +1402,9 @@ function Dialog({ state }: { state: GradeState }) {
         };
         state.dialog.value = "none";
         dialog.current?.close();
-      } else state.error.value = `${r.refused} ${await reply.text()}`;
+      } else state.problem.value = `${r.refused} ${await reply.text()}`;
     } catch {
-      state.error.value = r.failed;
+      state.problem.value = r.failed;
     } finally {
       state.sending.value = false;
     }
@@ -1475,9 +1475,9 @@ function Dialog({ state }: { state: GradeState }) {
               <span class="fm-grade-dialog-note">{r.nameHelp}</span>
             </label>
           )}
-          {state.error.value !== null ? (
+          {state.problem.value !== null ? (
             <p class="fm-grade-error" role="alert">
-              {state.error.value}
+              {state.problem.value}
             </p>
           ) : null}
           <div class="fm-dialog-actions">

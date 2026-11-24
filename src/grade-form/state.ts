@@ -1,5 +1,6 @@
 import { computed, signal } from "@preact/signals";
 import { type GradeMessages, gradeEn, gradeVi } from "../core/i18n/grade";
+import { formBase } from "../form-kit/state";
 import { num } from "../page/results";
 import type { GradeData, GradeItem } from "./data";
 import {
@@ -36,20 +37,15 @@ export function createGradeState(data: GradeData) {
   const fills = signal<Record<string, Fill>>(
     Object.fromEntries(data.items.map((i) => [i.id, base[i.id] ?? emptyFill(i)])),
   );
-  const current = signal<string>((data.items[0] ?? data.unanswered[0])?.id ?? "");
+  const kit = formBase<"finish", string>((data.items[0] ?? data.unanswered[0])?.id ?? "");
+  const { current, dialog } = kit;
   /** the "Scored by fullmark" row is chosen: the main column shows fullmark's own marking in a frame (G100) */
   const marked = signal(false);
-  const sidebar = signal(true);
-  /** below 760 px (the page's `PHONE_QUERY`): the compact bar, the stacked card, the foot bar, the full-screen sidebar */
-  const phone = signal(false);
   /** Finish was tried while some grade was unfinished: the notes still missing turn red (the Grade board's `err`) */
   const tried = signal(false);
   /** the sidebar groups the grader has folded (`grade`, `blank`, `auto`) */
   const fold = signal<Record<string, boolean>>({});
-  const dialog = signal<"none" | "finish">("none");
   const name = signal(data.name ?? "");
-  const sending = signal(false);
-  const error = signal<string | null>(null);
   const saved = signal<Saved | null>(null);
 
   // any other way to a question (a row, `N`, Previous and Next, a link in the Finish dialog) brings the card back
@@ -118,21 +114,16 @@ export function createGradeState(data: GradeData) {
   };
 
   return {
+    ...kit,
     data,
     r,
     all,
     fills,
-    current,
     marked,
-    sidebar,
-    phone,
     tried,
     openFinish,
     fold,
-    dialog,
     name,
-    sending,
-    error,
     saved,
     evaluated,
     totals,

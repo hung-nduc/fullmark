@@ -1,6 +1,7 @@
 import { type Signal, signal } from "@preact/signals";
 import { FORM_ID } from "../core/brief/form";
 import type { Question, QuestionValue } from "../core/brief/questions";
+import { type FormBase, formBase } from "../form-kit/state";
 import type { BriefData, BriefSubmit } from "./data";
 import {
   blocking,
@@ -25,16 +26,12 @@ export type Dialog = "none" | "summary" | "blocked";
 export type Ended = { kind: "written"; counts: Counts } | { kind: "cancelled" } | null;
 
 /** What the form holds while it is open. Nothing is stored: `brief.yaml` is the only record, written by the command. */
-export type FormState = {
+export type FormState = FormBase<Dialog, string | null> & {
   data: BriefData;
   model: Model;
   kept: Signal<Kept>;
   /** the question the keys act on: the last one focused, jumped to, or answered */
   current: Signal<string | null>;
-  sidebar: Signal<boolean>;
-  /** below 760 px (the page's `PHONE_QUERY`): the compact bar, the foot bar, the full-screen sidebar */
-  phone: Signal<boolean>;
-  dialog: Signal<Dialog>;
   /** Finish was pressed once: what is missing is shown as needed */
   tried: Signal<boolean>;
   /** the sidebar's folded groups, by section id */
@@ -44,7 +41,6 @@ export type FormState = {
   ended: Signal<Ended>;
   /** why the server did not take it, in its own words, or that it has stopped */
   problem: Signal<string | null>;
-  sending: Signal<boolean>;
   /** minutes until the form closes, counted from when the page loaded; null: it does not close */
   minutesLeft: Signal<number | null>;
   counts(): Counts;
@@ -86,21 +82,17 @@ export function createFormState(data: BriefData): FormState {
   const m = modelOf(data);
   const kept = signal<Kept>({ ...m.pre });
   const firstToAnswer = (): string | null => blocking(m, kept.value)[0]?.key ?? null;
-  const current = signal<string | null>(firstToAnswer());
+  const kit = formBase<Dialog, string | null>(firstToAnswer());
+  const { current } = kit;
   const state: FormState = {
+    ...kit,
     data,
     model: m,
     kept,
-    current,
-    sidebar: signal(true),
-    phone: signal(false),
-    dialog: signal("none"),
     tried: signal(false),
     folded: signal({}),
     more: signal(false),
     ended: signal(null),
-    problem: signal(null),
-    sending: signal(false),
     minutesLeft: signal(data.timeout > 0 ? minutesIn(data.timeout * 1000) : null),
     counts: () => countsOf(m, kept.value),
     next(inside) {

@@ -1,5 +1,6 @@
 import { type Signal, signal } from "@preact/signals";
 import type { Judged, ReasonId, Verdict } from "../core/review/reasons";
+import { type FormBase, formBase } from "../form-kit/state";
 import type { PageQuiz } from "../page/data";
 import type { ReviewData, SinceData } from "./data";
 import {
@@ -19,7 +20,7 @@ import {
 } from "./logic";
 
 /** What the form holds while it is open. Nothing here is stored: the file `quiz review` writes is the only record. */
-export type FormState = {
+export type FormState = FormBase<"rest" | "finish", string> & {
   page: PageQuiz;
   /** every question of the quiz in source order, a bank's whole pool included */
   items: readonly Item[];
@@ -34,7 +35,6 @@ export type FormState = {
   entries: Signal<Entries>;
   /** the question the keys act on: the last one focused or scrolled to */
   current: Signal<string>;
-  sidebar: Signal<boolean>;
   /** the quiz has materials sheets: the sidebar is the stacked Questions & materials (G39) */
   materials: boolean;
   /** the window is below 760 px wide: the compact bar, the foot bar and the full-screen sidebar (G65) */
@@ -47,7 +47,6 @@ export type FormState = {
   sheet: Signal<number>;
   /** the parts the learner opened or closed in the plain sidebar, by section id */
   mapOpen: Signal<Record<string, boolean>>;
-  dialog: Signal<"none" | "rest" | "finish">;
   /** Finish was pressed with questions that are not complete: those are listed, and nothing is written */
   held: Signal<string[]>;
   /** the counts of what was written; null until the server has taken the review */
@@ -56,7 +55,6 @@ export type FormState = {
   unfiled: Signal<string | null>;
   /** why the server did not take it, in its own words */
   problem: Signal<string | null>;
-  sending: Signal<boolean>;
   counts(): Counts;
   pick(id: string, verdict: Verdict): void;
   reason(id: string, reason: ReasonId): void;
@@ -95,7 +93,8 @@ export function createFormState(data: ReviewData, deps: Deps = {}): FormState {
     start[id] = earlier ? entryOf(earlier) : blank();
   }
   const entries = signal<Entries>(start);
-  const current = signal(scope[0]?.id ?? "");
+  const kit = formBase<"rest" | "finish", string>(scope[0]?.id ?? "");
+  const { current } = kit;
   const post = deps.post ?? defaultPost;
   const change = (id: string, to: (e: Entries[string]) => Entries[string]): void => {
     entries.value = { ...entries.value, [id]: to(entries.value[id] ?? blank()) };
@@ -103,6 +102,7 @@ export function createFormState(data: ReviewData, deps: Deps = {}): FormState {
     if (state.held.value.length > 0) state.held.value = incompleteIds(items, entries.value);
   };
   const state: FormState = {
+    ...kit,
     page,
     items,
     scope,
@@ -110,20 +110,14 @@ export function createFormState(data: ReviewData, deps: Deps = {}): FormState {
     since: data.since ?? null,
     number: (id) => numbers.get(id) ?? 0,
     entries,
-    current,
-    sidebar: signal(true),
     materials: (page.materials?.length ?? 0) > 0,
-    phone: signal(false),
     side: signal("questions"),
     miniPart: signal(null),
     sheet: signal(0),
     mapOpen: signal({}),
-    dialog: signal("none"),
     held: signal([]),
     saved: signal(null),
     unfiled: signal(null),
-    problem: signal(null),
-    sending: signal(false),
     // the counts the bar shows cover what is asked; the saved card's cover the whole review (below)
     counts: () => countsOf(scope, entries.value),
     pick: (id, verdict) => change(id, (e) => pickVerdict(e, verdict)),
