@@ -23,8 +23,9 @@ describe("which notices a page gets", () => {
       "Preact",
       "Preact Signals",
       "Preact Signals Core",
-      "Zod",
     ]);
+    // the answers are read by hand (step 12, G1): zod is the CLI's alone
+    expect(names({ fonts: [], maths: false })).not.toContain("Zod");
     expect(licencesFor({ fonts: [], maths: false }).texts.map((t) => t.licence)).toEqual(["MIT", "MIT"]);
   });
   it("KaTeX only with maths", () => {
