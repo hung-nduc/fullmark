@@ -1,7 +1,7 @@
 import type { Answer, Attempt, Plan } from "../../core/attempt";
 import type { Graded, GradedQuestion } from "../../core/grade";
+import { bundleCatalog } from "../catalog";
 import type { KeyBlob, PageQuiz, PageSection } from "../data";
-import { messagesFor } from "../questions/shared";
 import { missedIds } from "../results";
 import type { Own } from "../seam";
 import type { QuizState, Store } from "../store";
@@ -80,7 +80,7 @@ function tally(list: readonly GradedQuestion[]): Graded["total"] {
 export function practiceOf(store: Store): { page: PageQuiz; own: Own } {
   const papers = papersIn(store);
   const first = (papers[0] as QuizState).page;
-  const b = messagesFor(first).bundle;
+  const b = bundleCatalog(first.uiLang);
   const sections: PageSection[] = [];
   const firstKey = store.key(first.id);
   const key: KeyBlob = {

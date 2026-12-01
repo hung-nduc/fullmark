@@ -1,4 +1,5 @@
 import { useRef, useState } from "preact/hooks";
+import { bundleCatalog } from "../catalog";
 import type { PageQuiz } from "../data";
 import { Icon, type IconName } from "../icons";
 import { LicencesButton } from "../Licences";
@@ -55,7 +56,7 @@ function rule(icon: IconName, text: string): Row {
 
 /** How the papers relate, by mode: said only in the course's rules. */
 function courseRows(t: PageMessages, store: Store, lang: PageQuiz["uiLang"]): Row[] {
-  const b = t.bundle;
+  const b = bundleCatalog(lang);
   const unlock = store.bundle?.unlock;
   if (store.bundle?.mode === "exam") {
     // one clock, one Submit, and what the deadline does; an untimed sitting has no clock to tell of
@@ -80,14 +81,14 @@ function courseRows(t: PageMessages, store: Store, lang: PageQuiz["uiLang"]): Ro
 /** What a paper alone has (G24): its feedback, and its clock or its view; under `exam`, the sitting's (G5, G6). */
 const paperRows = (t: PageMessages, page: PageQuiz, exam: boolean): Row[] => [
   exam
-    ? rule("speech", t.bundle.feedbackAfter)
+    ? rule("speech", bundleCatalog(page.uiLang).feedbackAfter)
     : page.feedback === "instant"
       ? ["speech", t.ruleFeedbackInstant, page.view === "rapid" ? t.ruleRapidInstantBody : t.ruleFeedbackInstantBody]
       : ["speech", t.ruleFeedbackEnd, t.ruleFeedbackEndBody],
   page.view === "rapid"
     ? ["list", t.ruleRapidTitle, t.ruleRapidBody]
     : exam && page.timeLimit !== undefined
-      ? rule("timer", t.bundle.oneClockPaper)
+      ? rule("timer", bundleCatalog(page.uiLang).oneClockPaper)
       : page.timeLimit === undefined
         ? ["save", t.ruleSaved, t.ruleSavedBody]
         : ["timer", t.ruleTimeout, t.ruleTimeoutBody],
@@ -103,7 +104,7 @@ function Detail({ store, x, count }: { store: Store; x: PaperInfo; count: number
   const page = s.page;
   const id = page.id;
   const t = messagesFor(page);
-  const b = t.bundle;
+  const b = bundleCatalog(page.uiLang);
   const lang = page.uiLang;
   const exam = store.bundle?.mode === "exam";
   const titled = page.sections.filter((sec) => sec.title !== null);
@@ -224,7 +225,7 @@ export function Home({ store }: { store: Store }) {
   if (first === undefined || store.bundle === null) return null;
   const bundle = store.bundle;
   const t = messagesFor(first.page);
-  const b = t.bundle;
+  const b = bundleCatalog(first.page.uiLang);
   const lang = first.page.uiLang;
   const pages = xs.map((x) => x.state.page);
   const phone = store.screen.phone.value;

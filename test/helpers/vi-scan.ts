@@ -26,8 +26,11 @@ export function differing(a: Tree, b: Tree, path = ""): [string, string][] {
   return out;
 }
 
-/** The `en` page strings that differ from `vi`. */
-export const catalogStrings: [string, string][] = differing(en.page as unknown as Tree, vi.page as unknown as Tree);
+/** The `en` page strings that differ from `vi`, with a bundle page's own (its runtime's catalog, step 12, G2). */
+export const catalogStrings: [string, string][] = [
+  ...differing(en.page as unknown as Tree, vi.page as unknown as Tree),
+  ...differing(en.bundle as unknown as Tree, vi.bundle as unknown as Tree, "bundle"),
+];
 
 /** A stand-in for a function's argument: it splits the result where the argument went. */
 const HOLE = "\u0001";

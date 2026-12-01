@@ -288,7 +288,9 @@ function StatusLine({ t, state, store }: { t: PageMessages; state: QuizState; st
     ...(store.bundle === null || state.own
       ? {}
       : {
-          paper: `${t.bundle.paperOf([...store.quizzes.keys()].indexOf(state.page.id) + 1, store.quizzes.size)}, ${state.page.title}`,
+          paper: `${bundleParts()
+            .texts(state.page.uiLang)
+            .paperOf([...store.quizzes.keys()].indexOf(state.page.id) + 1, store.quizzes.size)}, ${state.page.title}`,
         }),
   });
   return (
@@ -393,6 +395,8 @@ function Dock({
   }, []);
   const phone = store.screen.phone.value;
   const screen = store.screen;
+  // a bundle's texts (Course, Submit all) come with its runtime (step 12, G2)
+  const b = store.bundle === null ? null : bundleParts().texts(state.page.uiLang);
   const line = phone
     ? compactParts({
         page: state.page,
@@ -411,18 +415,18 @@ function Dock({
     <div class="fm-dock" data-dock data-phone={phone ? "true" : undefined} ref={dock}>
       {grader ? null : (
         <div class="fm-topbar">
-          {store.bundle === null ? null : (
+          {b === null ? null : (
             // a bundle's paper: back to the course's home, at the bar's left; the attempt keeps its place
             <button
               type="button"
               class={phone ? "fm-button fm-icon-button fm-course" : "fm-button fm-course"}
               data-action="course"
-              aria-label={phone ? t.bundle.course : undefined}
-              title={phone ? t.bundle.course : undefined}
+              aria-label={phone ? b.course : undefined}
+              title={phone ? b.course : undefined}
               onClick={() => store.go(null)}
             >
               <Icon name="back" size={18} stroke={2.4} />
-              {phone ? null : t.bundle.course}
+              {phone ? null : b.course}
             </button>
           )}
           {phone ? (
@@ -454,7 +458,7 @@ function Dock({
                 data-action="submit-all"
                 onClick={() => setAsking(true)}
               >
-                {t.bundle.submitAll}
+                {b?.submitAll}
               </button>
             ) : answering ? (
               <button type="button" class="fm-button fm-primary" data-action="submit" onClick={() => setAsking(true)}>

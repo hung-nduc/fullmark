@@ -1,9 +1,13 @@
 import type { ComponentType } from "preact";
 import type { Attempt, Plan } from "../core/attempt";
 import type { Graded } from "../core/grade";
+import type { Messages } from "../core/i18n";
 import type { KeyBlob, PageQuiz } from "./data";
 import type { PageMessages } from "./questions/shared";
 import type { QuizState, Store } from "./store";
+
+/** A bundle page's texts: the bundle runtime's own catalog (`bundleCatalog`, step 12, G2). */
+export type BundleMessages = Messages["bundle"];
 
 /**
  * What a quiz that is not a paper brings to the store: the practice across a finished course ("Retry missed across a
@@ -24,8 +28,8 @@ export type Own = {
  * The seam between the page runtime and the bundle runtime (TECHNICAL_DESIGN.md, section 7, "Bundles, as built in 1.4").
  * The code only a bundle page uses (the course's home, the paper list, the Submit all dialog) is a runtime of its own,
  * which `quiz bundle build` adds after the page runtime. It fills this registry; the page runtime reads it when it renders
- * a bundle's part, so a single-quiz page carries none of that code. The registry is on `globalThis`, since the two
- * runtimes are separate scripts.
+ * a bundle's part, so a single-quiz page carries none of that code, nor the bundle's texts. The registry is on
+ * `globalThis`, since the two runtimes are separate scripts.
  */
 export type BundleParts = {
   /** the course's home: the list of papers, the overall card, Start for a sitting */
@@ -36,6 +40,8 @@ export type BundleParts = {
   SittingDialog: ComponentType<{ t: PageMessages; store: Store; onClose: () => void }>;
   /** the practice across the finished course: its page (every paper's questions) and what it brings */
   practice(store: Store): { page: PageQuiz; own: Own };
+  /** the bundle's texts in a language; the page runtime reads its few here (Course, Submit all, the status line) */
+  texts(lang: string | undefined): BundleMessages;
 };
 
 const KEY = "fullmarkBundle";

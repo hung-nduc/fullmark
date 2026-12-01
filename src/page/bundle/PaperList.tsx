@@ -1,4 +1,5 @@
 import { useEffect } from "preact/hooks";
+import { bundleCatalog } from "../catalog";
 import { Icon } from "../icons";
 import { focusPaper } from "../mapdom";
 import type { PageMessages } from "../questions/shared";
@@ -14,7 +15,7 @@ import { papersOf } from "./info";
 export function PaperList({ t, store, here }: { t: PageMessages; store: Store; here: QuizState }) {
   const open = store.paperList.value;
   const xs = papersOf(store);
-  const b = t.bundle;
+  const b = bundleCatalog(here.page.uiLang);
   const shown = store.mapPaper.value ?? here.page.id;
   const cur = xs.find((x) => x.id === shown) ?? xs[0];
   useEffect(() => {

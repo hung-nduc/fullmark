@@ -1,4 +1,5 @@
 import type { Graded } from "../../core/grade";
+import { bundleCatalog } from "../catalog";
 import { Icon } from "../icons";
 import { type ResultCell, resultsMap } from "../map";
 import { jumpTo } from "../mapdom";
@@ -71,7 +72,7 @@ export function Overall({ store, xs, picks }: { store: Store; xs: PaperInfo[]; p
   const bundle = store.bundle;
   if (first === undefined || bundle === null) return null;
   const t = messagesFor(first.state.page);
-  const b = t.bundle;
+  const b = bundleCatalog(first.state.page.uiLang);
   const lang = first.state.page.uiLang;
   const exam = bundle.mode === "exam";
   const results = xs.map((x) => store.result(x.id));
@@ -202,7 +203,7 @@ export function Finished({ store, xs, picks }: { store: Store; xs: PaperInfo[]; 
   const first = xs[0];
   if (first === undefined || store.bundle === null) return null;
   const t = messagesFor(first.state.page);
-  const b = t.bundle;
+  const b = bundleCatalog(first.state.page.uiLang);
   const exam = store.bundle.mode === "exam";
   return (
     <section class="fm-home-papers" aria-labelledby="fm-home-cards">

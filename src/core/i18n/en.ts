@@ -281,73 +281,11 @@ export const enPage = {
   passage: "Passage",
   rapidSaid: (n: number, total: number, text: string) => `Question ${n} of ${total}: ${text}`,
   sidebarTitleRapid: "The materials (M)",
-  /** a bundle page (step 9, G28): the course's home, the paper list, the papers' states */
-  bundle: {
-    /** the one line a bundle page shows when its bundle runtime is missing (step 10, G14) */
-    runtimeMissing: "This course's page is incomplete: its runtime is missing. Build the course again.",
-    course: "Course",
-    papers: "Papers",
-    paperOf: (n: number, of: number) => `Paper ${n} of ${of}`,
-    paperTitle: (n: number, title: string) => `Paper ${n} · ${title}`,
-    wholePaper: "The whole paper",
-    startPart: (n: number) => `Start part ${n}`,
-    takeAgain: "Take again",
-    notStarted: "Not started",
-    submitted: (percent: string) => `Submitted · ${percent}%`,
-    /** a paper's row after a one-part attempt newer than its last whole submit (step 10, G15): `Part 2 · 60%` */
-    partScore: (n: number, percent: string) => `Part ${n} · ${percent}%`,
-    submittedOf: (n: number, of: number) => `${n} of ${of} submitted`,
-    locked: "Locked",
-    opensAt: (percent: string, title: string) => `Opens at ${percent}% on ${title}`,
-    opensWhen: (title: string) => `Opens when ${title} is submitted`,
-    here: "you are here",
-    courseRules: "Rules for this course",
-    paperRules: "Rules for this paper",
-    anyOrder: "Any order: take the papers in the order you like.",
-    inTurn: (percent: string) => `In turn: a paper opens when you score ${percent}% on the one before it.`,
-    ownClock: "Each on its own clock: a timed paper keeps running while you are in another.",
-    parts: "Parts",
-    time: "Time",
-    home: "The course's home",
-    keyP: "P: the paper list",
-    // not in the table the owner checked (step 9, G29): Review, `unlock: done`, the status line's part, pending points
-    review: "Review",
-    inTurnDone: "In turn: a paper opens when you submit the one before it.",
-    partOf: (n: number, of: number, title: string | null) =>
-      title === null ? `Part ${n} of ${of}` : `Part ${n} of ${of}, ${title}`,
-    pendingOut: "points waiting for a grader do not count",
-    // 9c's words (the table the owner checked)
-    timeInAll: "Time in all",
-    toUnlock: "To unlock",
-    submitAll: "Submit all",
-    submitAllTitle: "Submit every paper?",
-    sittingRunning: "The sitting is running",
-    sittingLeftOf: (left: string, total: string) => `${left} left of ${total}`,
-    answeredAcross: (n: number, of: number, papers: number) => `${n} of ${of} answered across ${papers} papers`,
-    sittingLeft: (clock: string) => `Sitting ${clock} left`,
-    onSittingClock: "on the sitting's clock",
-    sittingOver: "The sitting is over",
-    everySubmitted: "Every paper is submitted",
-    overall: "Overall",
-    takeSittingAgain: "Take the sitting again",
-    oneClock: (minutes: string, papers: number) =>
-      `One clock: ${minutes} minutes for all ${papers} papers. Spend them as you like.`,
-    oneSubmit: "One Submit: Submit all ends the sitting. Until then every answer can change.",
-    timeRunsOut: "When time runs out: every paper is submitted as it is.",
-    feedbackAfter: "Feedback after the sitting: answers and explanations appear once the sitting is submitted.",
-    oneClockPaper: "One clock: the sitting's clock runs for every paper.",
-    // 11c: Retry missed across a course
-    retryAcross: (n: number) => `Retry ${n} missed`,
-    retryAcrossHint:
-      "One practice of the questions missed in every paper, with no time limit. No paper's result changes.",
-    inRetry: (n: number) => `Question ${n}: in the retry`,
-    leftOut: (n: number) => `Question ${n}: left out of the retry`,
-    leaveOut: "Leave out of the retry",
-    putBack: "Put back in the retry",
-    waitsGrade: "Waiting for a grade, so not in the retry",
-    practice: (title: string) => `Practice · ${title}`,
-    practiceRight: (n: number, of: number) => `Practice · ${n} of ${of} right`,
-  },
+  /**
+   * the one line a bundle page shows when its bundle runtime is missing (step 10, G14): in the page's catalog, not the
+   * bundle's, since it shows when the bundle runtime is not there
+   */
+  bundleMissing: "This course's page is incomplete: its runtime is missing. Build the course again.",
   timedOutNote: "Time ran out, so your answers were submitted.",
   storageBlocked: "This browser is not saving your progress. Export before you close the page.",
   rubric: "Rubric",
@@ -361,6 +299,76 @@ export const enPage = {
     pending: "Waiting for a grader",
     ungraded: "Not scored",
   },
+};
+
+/**
+ * A bundle page's texts (step 9, G28): the course's home, the paper list, the papers' states. They are the bundle
+ * runtime's own catalog, which it hands to the page runtime through the seam (`BundleParts`), so a single-quiz page
+ * carries none of them (TECHNICAL_DESIGN.md, section 7, "Bundles, as built in 1.4"; step 12, G2).
+ */
+export const enBundle = {
+  course: "Course",
+  papers: "Papers",
+  paperOf: (n: number, of: number) => `Paper ${n} of ${of}`,
+  paperTitle: (n: number, title: string) => `Paper ${n} · ${title}`,
+  wholePaper: "The whole paper",
+  startPart: (n: number) => `Start part ${n}`,
+  takeAgain: "Take again",
+  notStarted: "Not started",
+  submitted: (percent: string) => `Submitted · ${percent}%`,
+  /** a paper's row after a one-part attempt newer than its last whole submit (step 10, G15): `Part 2 · 60%` */
+  partScore: (n: number, percent: string) => `Part ${n} · ${percent}%`,
+  submittedOf: (n: number, of: number) => `${n} of ${of} submitted`,
+  locked: "Locked",
+  opensAt: (percent: string, title: string) => `Opens at ${percent}% on ${title}`,
+  opensWhen: (title: string) => `Opens when ${title} is submitted`,
+  here: "you are here",
+  courseRules: "Rules for this course",
+  paperRules: "Rules for this paper",
+  anyOrder: "Any order: take the papers in the order you like.",
+  inTurn: (percent: string) => `In turn: a paper opens when you score ${percent}% on the one before it.`,
+  ownClock: "Each on its own clock: a timed paper keeps running while you are in another.",
+  parts: "Parts",
+  time: "Time",
+  home: "The course's home",
+  keyP: "P: the paper list",
+  // not in the table the owner checked (step 9, G29): Review, `unlock: done`, the status line's part, pending points
+  review: "Review",
+  inTurnDone: "In turn: a paper opens when you submit the one before it.",
+  partOf: (n: number, of: number, title: string | null) =>
+    title === null ? `Part ${n} of ${of}` : `Part ${n} of ${of}, ${title}`,
+  pendingOut: "points waiting for a grader do not count",
+  // 9c's words (the table the owner checked)
+  timeInAll: "Time in all",
+  toUnlock: "To unlock",
+  submitAll: "Submit all",
+  submitAllTitle: "Submit every paper?",
+  sittingRunning: "The sitting is running",
+  sittingLeftOf: (left: string, total: string) => `${left} left of ${total}`,
+  answeredAcross: (n: number, of: number, papers: number) => `${n} of ${of} answered across ${papers} papers`,
+  sittingLeft: (clock: string) => `Sitting ${clock} left`,
+  onSittingClock: "on the sitting's clock",
+  sittingOver: "The sitting is over",
+  everySubmitted: "Every paper is submitted",
+  overall: "Overall",
+  takeSittingAgain: "Take the sitting again",
+  oneClock: (minutes: string, papers: number) =>
+    `One clock: ${minutes} minutes for all ${papers} papers. Spend them as you like.`,
+  oneSubmit: "One Submit: Submit all ends the sitting. Until then every answer can change.",
+  timeRunsOut: "When time runs out: every paper is submitted as it is.",
+  feedbackAfter: "Feedback after the sitting: answers and explanations appear once the sitting is submitted.",
+  oneClockPaper: "One clock: the sitting's clock runs for every paper.",
+  // 11c: Retry missed across a course
+  retryAcross: (n: number) => `Retry ${n} missed`,
+  retryAcrossHint:
+    "One practice of the questions missed in every paper, with no time limit. No paper's result changes.",
+  inRetry: (n: number) => `Question ${n}: in the retry`,
+  leftOut: (n: number) => `Question ${n}: left out of the retry`,
+  leaveOut: "Leave out of the retry",
+  putBack: "Put back in the retry",
+  waitsGrade: "Waiting for a grade, so not in the retry",
+  practice: (title: string) => `Practice · ${title}`,
+  practiceRight: (n: number, of: number) => `Practice · ${n} of ${of} right`,
 };
 
 /** The Information & Licences popup's text: the build renders it, so the page runtime does not carry it. */
@@ -477,6 +485,7 @@ export const en = {
     mode: { holistic: "holistic", additive: "additive", banded: "banded" },
   },
   page: enPage,
+  bundle: enBundle,
   info: enInfo,
 };
 

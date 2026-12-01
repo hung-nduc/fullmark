@@ -5,8 +5,8 @@ import { describe, expect, it } from "vitest";
 import { pageQuizOf } from "../../src/build/page";
 import { loadQuiz } from "../../src/cli/load";
 import { bundleHash } from "../../src/core/bundle/hash";
-import { enPage } from "../../src/core/i18n/en";
-import { viPage } from "../../src/core/i18n/vi";
+import { enBundle } from "../../src/core/i18n/en";
+import { viBundle } from "../../src/core/i18n/vi";
 import { App } from "../../src/page/App";
 import "../../src/page/bundle/register";
 import { papersOf } from "../../src/page/bundle/info";
@@ -397,8 +397,8 @@ describe("a paper's home row after a one-part attempt (step 10, G15)", () => {
   });
 
   it("the second line has its words in Vietnamese", () => {
-    expect(viPage.bundle.partScore(2, "60")).toBe("Phần 2 · 60%");
-    expect(enPage.bundle.partScore(2, "60")).toBe("Part 2 · 60%");
+    expect(viBundle.partScore(2, "60")).toBe("Phần 2 · 60%");
+    expect(enBundle.partScore(2, "60")).toBe("Part 2 · 60%");
   });
 });
 

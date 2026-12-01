@@ -42,7 +42,8 @@ export const PAGE_BUNDLE = {
 /**
  * The page runtime is built once per interface language: this plugin swaps `src/page/catalog.ts` (both catalogs, as
  * the CLI needs them) for `catalog-<lang>.ts`, so each runtime carries its own catalog alone (TECHNICAL_DESIGN.md,
- * section 9, "Only the chosen catalog is bundled").
+ * section 9, "Only the chosen catalog is bundled"). The bundle runtime is built with it too, for its own texts
+ * (`bundleCatalog`, step 12, G2).
  */
 export const pageCatalog = (lang) => ({
   name: "page-catalog",

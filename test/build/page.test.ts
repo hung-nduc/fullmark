@@ -11,6 +11,8 @@ import { loadQuiz } from "../../src/cli/load";
 import { parseResults } from "../../src/core/attempt";
 import { grade } from "../../src/core/grade";
 import { quizHash } from "../../src/core/hash";
+import { enBundle, enPage } from "../../src/core/i18n/en";
+import { viBundle, viPage } from "../../src/core/i18n/vi";
 import { decodeKey, toBase64 } from "../../src/core/keyblob";
 import { parse } from "../../src/core/parse";
 import { planFor } from "../../src/core/plan";
@@ -123,6 +125,14 @@ describe("page runtime budget", () => {
   }
 });
 
+/** A text as esbuild writes it in a runtime: every character past ASCII escaped, `\xF3` or `\u1ECD`. */
+const asBuilt = (text: string): string =>
+  text.replace(/[^ -~]/g, (c) => {
+    const code = c.charCodeAt(0);
+    const hex = code.toString(16).toUpperCase();
+    return code < 256 ? `\\x${hex.padStart(2, "0")}` : `\\u${hex.padStart(4, "0")}`;
+  });
+
 describe("the bundle runtime (TECHNICAL_DESIGN.md, section 7)", () => {
   for (const lang of ["en", "vi"] as const) {
     it(`the page runtime is under 64 KB gzipped and the bundle runtime under 32 KB, and the page runtime holds no bundle code: ${lang}`, () => {
@@ -138,6 +148,23 @@ describe("the bundle runtime (TECHNICAL_DESIGN.md, section 7)", () => {
       // the home's own class is in the bundle runtime alone
       expect(bundle).toContain("fm-home-cards");
       expect(page).not.toContain("fm-home-cards");
+    });
+
+    it(`the bundle's texts are in the bundle runtime alone, never in the page runtime (step 12, G2): ${lang}`, () => {
+      const page = readFileSync(join(dist, `page.${lang}.js`), "utf8");
+      const bundle = readFileSync(join(dist, `bundle.${lang}.js`), "utf8");
+      const [texts, other] = lang === "en" ? [enBundle, viBundle] : [viBundle, enBundle];
+      const pageTexts = Object.values(lang === "en" ? enPage : viPage).filter((v) => typeof v === "string");
+      // each plain text of the bundle's catalog that no text of the page's catalog holds too ("Trang khóa học" is in
+      // the line a bundle page shows without its runtime); short ones ("Time") could be anything in the code
+      const own = Object.values(texts)
+        .filter((v): v is string => typeof v === "string" && v.length >= 12 && !pageTexts.some((p) => p.includes(v)))
+        .map(asBuilt);
+      expect(own.length).toBeGreaterThan(20);
+      expect(own.filter((s) => !bundle.includes(s))).toEqual([]);
+      expect(own.filter((s) => page.includes(s))).toEqual([]);
+      // and the bundle runtime carries its own language's alone
+      expect(bundle).not.toContain(asBuilt(other.submitAllTitle));
     });
   }
 });

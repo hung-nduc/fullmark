@@ -3,6 +3,7 @@ import { pageCatalog } from "./catalog";
 import type { PageQuiz } from "./data";
 import { currentOf } from "./map";
 import { limitOf } from "./results";
+import { bundleParts } from "./seam";
 import { clockText } from "./store";
 
 /** One segment of the status line. `progress` carries the bar and its percentage. */
@@ -60,6 +61,8 @@ export function attemptCounts(attempt: Pick<Attempt, "plan" | "state">, moved?: 
 }
 
 const pageText = (page: PageQuiz) => pageCatalog(page.uiLang);
+/** A bundle's texts, from its runtime (step 12, G2): read only on a bundle's paper, which has it. */
+const bundleText = (page: PageQuiz) => bundleParts().texts(page.uiLang);
 
 /** `26 Oct, 14:32`'s parts from a zoneless stamp (`2026-10-26T14:32:00`), read as written: no `toLocaleString`. */
 export function stampParts(stamp: string): { day: number; month: number; time: string } | null {
@@ -135,7 +138,7 @@ export function statusFor({
       limit === undefined
         ? t.timeSoFar(clockText(elapsed))
         : limit - elapsed > 0
-          ? (sitting ? t.bundle.sittingLeft : t.timeLeft)(clockText(limit - elapsed))
+          ? (sitting ? bundleText(page).sittingLeft : t.timeLeft)(clockText(limit - elapsed))
           : t.timeUp,
   });
   named();
@@ -168,7 +171,10 @@ export function statusFor({
         left > 0 ? t.partTimeLeft(n, parts.length, title, clockText(left)) : t.partTimePassed(n, parts.length, title),
     });
   } else if (paper !== undefined && parts.length > 1 && at !== undefined && attempt.plan.source !== "retry") {
-    segments.push({ kind: "part", text: t.bundle.partOf(parts.indexOf(at) + 1, parts.length, section?.title ?? null) });
+    segments.push({
+      kind: "part",
+      text: bundleText(page).partOf(parts.indexOf(at) + 1, parts.length, section?.title ?? null),
+    });
   }
 
   if (currentId !== null) {
@@ -209,7 +215,7 @@ export function compactParts(input: StatusInput): { kind: string; text: string }
   for (const segment of statusFor(input)) {
     if (segment.kind === "time") {
       const left = limit === undefined ? null : limit - input.elapsed;
-      const compact = input.sitting === true ? t.bundle.sittingLeft : t.timeLeftCompact;
+      const compact = input.sitting === true ? bundleText(input.page).sittingLeft : t.timeLeftCompact;
       parts.push({ kind: "time", text: left !== null && left > 0 ? compact(clockText(left)) : segment.text });
     } else if (segment.kind === "question" && input.rapid === true) {
       parts.push({ kind: "question", text: segment.text });

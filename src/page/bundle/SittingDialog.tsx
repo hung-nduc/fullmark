@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from "preact/hooks";
+import { bundleCatalog } from "../catalog";
 import { jumpTo } from "../mapdom";
 import type { PageMessages } from "../questions/shared";
 import { limitOf } from "../results";
@@ -40,8 +41,8 @@ export function SittingDialog({ t, store, onClose }: { t: PageMessages; store: S
     el.addEventListener("click", outside);
     return () => el.removeEventListener("click", outside);
   }, []);
-  const b = t.bundle;
   const states = [...store.quizzes.values()];
+  const b = bundleCatalog(states[0]?.page.uiLang);
   const papers = states.filter((s) => s.attempt.value.phase === "answering" && store.inSitting(s.page.id));
   const first = papers[0];
   const limit = first === undefined ? undefined : limitOf(first.page, first.attempt.value);

@@ -1,3 +1,4 @@
+import { bundleCatalog } from "../catalog";
 import { answeringMap } from "../map";
 import { messagesFor, type PageMessages } from "../questions/shared";
 import type { RingOf } from "../Ring";
@@ -39,7 +40,7 @@ export function papersOf(store: Store): PaperInfo[] {
   return states.map((state, i) => {
     const page = state.page;
     const t: PageMessages = messagesFor(page);
-    const b = t.bundle;
+    const b = bundleCatalog(page.uiLang);
     const attempt = state.attempt.value;
     const phase = attempt.phase;
     const locked = !store.unlocked(page.id);

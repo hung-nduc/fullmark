@@ -8,7 +8,7 @@ import { pageCatalog } from "./catalog";
 export function BundleMissing({ lang }: { lang: string | undefined }) {
   return (
     <main class="fm-page fm-bundle-missing">
-      <h1>{pageCatalog(lang).bundle.runtimeMissing}</h1>
+      <h1>{pageCatalog(lang).bundleMissing}</h1>
     </main>
   );
 }
