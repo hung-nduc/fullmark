@@ -946,3 +946,157 @@ function largeExam(): string {
   run(dir, "bundle", "build", "large.yaml", "--built-at", BUILT_AT);
   return fileUrl(dir, "large.html");
 }
+
+/**
+ * Retry missed across a course (step 11, slice 11c; G8 to G13): the finished course offers Retry N missed on its
+ * overall card, each missed square can be left out and put back, and the practice runs, survives a reload and shows
+ * its own card, while the overall card and every paper's card stay as they were.
+ */
+test.describe("Retry missed across a course", () => {
+  /** Finishes the course in its mode, with misses: on waves the last four questions left, on drill two wrong. */
+  async function finish(page: Page, mode: "free" | "level" | "exam"): Promise<void> {
+    if (mode === "exam") {
+      await detail(page).locator("[data-action=start]").click();
+      await answer(paper(page, "waves"), WAVES.slice(0, 3));
+      await paper(page, "waves").locator(".fm-topbar [data-action=submit-all]").click();
+      await page.locator("dialog[data-submit-dialog=sitting] [data-action=confirm-submit]").click();
+    } else {
+      const waves = await startFromHome(page, "waves");
+      // `level` opens the next paper at 80%: there, waves is answered whole and drill takes the misses
+      await answer(waves, mode === "level" ? WAVES : WAVES.slice(0, 3));
+      await submit(waves);
+      await waves.locator("[data-action=course]").click();
+      const spectra = await startFromHome(page, "spectra");
+      await answer(spectra, SPECTRA);
+      await submit(spectra);
+      await spectra.locator("[data-action=course]").click();
+      const drill = await startFromHome(page, "drill");
+      await answerRapid(drill, [
+        { id: "period", type: "5" },
+        DRILL[1] as Step,
+        { id: "hertz", type: "volts" },
+        ...DRILL.slice(3),
+      ]);
+      await expect(drill).toHaveAttribute("data-phase", "submitted");
+      await drill.locator("[data-action=course]").click();
+    }
+    await expect(home(page).locator("[data-overall]")).toBeVisible();
+  }
+
+  /** What the practice must leave as it was: the overall card and every paper's card, text and states. */
+  const snapshot = (page: Page) =>
+    page
+      .locator(".fm-home [data-overall], .fm-home article.fm-home-card")
+      .evaluateAll((els) =>
+        els.map((el) => [
+          el.querySelector(".fm-home-card-head, .fm-overall-row")?.textContent ?? "",
+          [...el.querySelectorAll("[data-cell]")].map((c) => c.getAttribute("data-state")).join(","),
+        ]),
+      );
+
+  for (const mode of ["free", "level", "exam"] as const) {
+    test(`${mode}: finish, leave a square out, practise, reload, submit; the course's cards as before`, async ({
+      page,
+    }) => {
+      const { url } = course(mode);
+      await page.goto(url);
+      await finish(page, mode);
+      const before = await snapshot(page);
+      const offer = home(page).locator("[data-action=retry-across]");
+      const toggles = home(page).locator("[data-pick]");
+      const n = await toggles.count();
+      expect(n).toBeGreaterThan(1);
+      await expect(offer).toHaveText(`Retry ${n} missed`);
+      // a square left out: its mark, its name and the count follow
+      const first = toggles.first();
+      const left = (await first.getAttribute("data-pick")) ?? "";
+      await expect(first).toHaveAccessibleName(/: in the retry$/);
+      await first.click();
+      await expect(first).toHaveAccessibleName(/: left out of the retry$/);
+      await expect(first.locator("svg")).toHaveCount(0);
+      await expect(offer).toHaveText(`Retry ${n - 1} missed`);
+      await offer.click();
+      const practice = paper(page, "_practice");
+      await expect(practice).toBeVisible();
+      await expect(practice).toHaveAttribute("data-phase", "answering");
+      const cards = practice.locator("article.fm-question");
+      await expect(cards).toHaveCount(n - 1);
+      await expect(practice.locator(`article[data-qid="${left}"]`)).toHaveCount(0);
+      await expect(cards.first().locator(".fm-question-number")).toHaveText(/^Paper \d · \d+$/);
+      // untimed, no Submit all, no paper list
+      await expect(practice.locator(".fm-status [data-seg=time]")).not.toContainText("left");
+      await expect(practice.locator(".fm-topbar [data-action=submit-all]")).toHaveCount(0);
+      // an answer, then a reload: the practice comes back with it
+      const target = cards.first();
+      const qid = (await target.getAttribute("data-qid")) ?? "";
+      const choice = (await target.locator(".fm-choice").count()) > 0;
+      if (choice) await target.locator(".fm-choice").first().click();
+      else await target.locator("input.fm-text, input.fm-blank").first().fill("12");
+      await page.reload();
+      await expect(practice).toBeVisible();
+      const again = practice.locator(`article[data-qid="${qid}"]`);
+      if (choice) await expect(again.locator("input:checked")).toHaveCount(1);
+      else await expect(again.locator("input.fm-text, input.fm-blank").first()).toHaveValue("12");
+      await submit(practice);
+      await expect(practice.locator(".fm-total-label")).toHaveText(/^Practice · \d+ of \d+ right$/);
+      await expect(practice.locator("[data-action=export]")).toHaveCount(0);
+      await expect(practice.locator("[data-action=new-attempt]")).toHaveCount(0);
+      // by paper as parts, when it holds more than one paper's questions
+      for (const title of await practice.locator(".fm-part-title").allTextContents())
+        expect(title).toMatch(/^Paper \d · /);
+      // back to the home: the practice ends, and the course is as it was
+      await practice.locator("[data-action=course]").click();
+      await expect(home(page)).toBeVisible();
+      await expect(paper(page, "_practice")).toHaveCount(0);
+      expect(await snapshot(page)).toEqual(before);
+      await expect(offer).toHaveText(`Retry ${n} missed`);
+      await page.reload();
+      await expect(home(page)).toBeVisible();
+      expect(await snapshot(page)).toEqual(before);
+    });
+  }
+
+  test("the keyboard path through the toggles, and a square still opens its review", async ({ page }) => {
+    const { url } = course("free");
+    await page.goto(url);
+    await finish(page, "free");
+    const toggles = home(page).locator("[data-pick]");
+    const n = await toggles.count();
+    const square = home(page).locator(".fm-pick .fm-cell").first();
+    await square.focus();
+    await page.keyboard.press("Tab");
+    await expect(toggles.first()).toBeFocused();
+    await page.keyboard.press("Space");
+    await expect(toggles.first()).toHaveAccessibleName(/left out of the retry$/);
+    await expect(home(page).locator("[data-action=retry-across]")).toHaveText(`Retry ${n - 1} missed`);
+    await page.keyboard.press("Enter");
+    await expect(toggles.first()).toHaveAccessibleName(/in the retry$/);
+    await page.keyboard.press("Tab");
+    await expect(home(page).locator(".fm-pick .fm-cell").nth(1)).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Shift+Tab");
+    await expect(square).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(paper(page, "waves")).toBeVisible();
+    await noViolations(page);
+  });
+
+  test("axe on the finished course with a square left out, the practice and its card, light and dark", async ({
+    browser,
+  }) => {
+    const { url } = course("free");
+    for (const scheme of ["light", "dark"] as const) {
+      const context = await browser.newContext({ colorScheme: scheme });
+      const page = await context.newPage();
+      await page.goto(url);
+      await finish(page, "free");
+      await home(page).locator("[data-pick]").first().click();
+      await noViolations(page);
+      await home(page).locator("[data-action=retry-across]").click();
+      await noViolations(page);
+      await submit(paper(page, "_practice"));
+      await noViolations(page);
+      await context.close();
+    }
+  });
+});
