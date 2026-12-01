@@ -1,1 +1,1 @@
-{"status":"built","output":"quiz.html","bytes":260077,"errors":[],"warnings":[]}
+{"status":"built","output":"quiz.html","bytes":237616,"errors":[],"warnings":[]}
