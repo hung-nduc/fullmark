@@ -28,6 +28,8 @@ When the reader of stdout closes it early (`quiz library list | head -1`), the c
 | Option | Meaning |
 |---|---|
 | `--json` | Print the outcome as one JSON object on stdout. Human text goes to stderr. With `--json`, a command never prompts. Commands that run the one-shot server (`serve`, `review`, `brief --web`, `grade --web`, `library take`) first print a `listening` line, so the outcome is the second line: see `serve`. Content found wrong (check errors, a hash mismatch, invalid grades, a duplicate id) keeps the command's own status, such as `failed` or `problems`. A failure to run is `{"status": "error", "message"}`, with `"file"` when it concerns one input and `"errors": [{"file", "line", "message", "fix"}]` for a malformed config; its human text also goes to stderr |
+| `--log FILE` | Append the lines `--json` prints to `FILE` as well, on the commands that write pages: `build` (with `--watch`, `--serve` and a build file), `bundle build`, and `library publish`. Each line is exactly the line `--json` prints, with one key added first, `"time"`, the local time with its offset (`"2026-11-24T22:21:05+07:00"`). The file is UTF-8 with LF line ends and no BOM on every system (PowerShell's `>` writes UTF-16, which is why the flag exists); it is appended to, and created when missing. A folder that does not exist exits `2` before anything is built. With `--json` as well, both are written; stderr stays human with or without it. Any other command refuses it as an unknown option. A build file has no `log` key |
+| `--background` | Run the one-shot server in the background and give the prompt back at once, on every one-shot server: `serve`, `review`, `brief --web`, `grade --web`, `library take`, `library review`, `library grade --web`. See `serve`, "In the background". With `--watch` it exits `2`: that server is not one-shot |
 | `--plain` | Plain text with no colours, even in a terminal. `NO_COLOR` does the same |
 | `--open` / `--no-open` | Open, or don't open, the page in the default browser |
 | `--port N` | Port on 127.0.0.1 for the one-shot server. Default: a free port |
@@ -155,8 +157,8 @@ quiz build FILE... [-o OUT] [--profile P] [--config TOML] [--strict] [--open]
                 [--print [--answers none|key|inline] [--answer-sheet] [--seed S] [--materials none]]
                 [--built-at ISO] [--ui-lang en|vi]
                 [--watch [--serve] [--port N]]
-                [--json] [--plain]
-quiz build --build-file BUILD [FILE...] [-o DIR] [--json]
+                [--json] [--log FILE] [--plain]
+quiz build --build-file BUILD [FILE...] [-o DIR] [--json] [--log FILE]
 ```
 
 Checks the quiz (under the profile, as `check` does), then writes one self-contained HTML page. Nothing is written if `check` finds errors. With several files, each is checked and built on its own, one page per quiz; a page holding several quizzes is a bundle ([`quiz bundle build`](#quiz-bundle-build)).
@@ -210,7 +212,7 @@ ui-lang = "en"                        # overrides the top level
 ```
 
 - **Keys are `build` flag names**, top level as defaults, each `[[build]]` entry overriding them: `out`, `profile`, `config`, `strict`, `fonts`, `ui-lang`, `built-at`, `print`, `answers`, `answer-sheet`, `seed`, `materials`. `files` is required in each entry. A flag on the command line beats both.
-- **Not allowed:** `attempt`, `grades`, `watch`, `serve`, `open`, `port`: they are about one run, not about what to build. These and unknown keys exit 2 with `file:line`, as a malformed config does.
+- **Not allowed:** `attempt`, `grades`, `watch`, `serve`, `open`, `port`, `log`: they are about one run, not about what to build. These and unknown keys exit 2 with `file:line`, as a malformed config does.
 - **`out` is always a folder**, even for one file, so adding a file to an entry never changes where pages go. `-o DIR` replaces it for every entry; without either, a page goes beside its source. `out` and `-o` are refused as in [Several files](#several-files): a name ending in `.html` or `.htm`, or an existing file, exits 2.
 - **Clashes are found first.** Before anything is built, every page any entry would write is worked out. Two that would write the same path (the same file in two entries, or files of the same name into one folder) exit 2, naming both entries' lines, with the fix "give each entry its own `out`".
 - **`FILE`s given with `--build-file`** build only the entries' files that match them (by resolved path), each with its own entry's options. A `FILE` in no entry exits 2 naming it, before anything is built.
@@ -227,10 +229,10 @@ ui-lang = "en"                        # overrides the top level
 
 ```text
 quiz bundle build BUNDLE.yaml [-o OUT] [--profile P] [--config TOML] [--strict]
-                  [--fonts quiz|all|none] [--built-at ISO] [--ui-lang en|vi] [--json]
+                  [--fonts quiz|all|none] [--built-at ISO] [--ui-lang en|vi] [--json] [--log FILE]
 ```
 
-Checks the bundle as `quiz bundle check` does, then writes one self-contained HTML page holding every paper, in order, next to the file as `<id>.html` unless `-o` says otherwise. Nothing is written if the check finds errors. `--fonts quiz` means the papers' shared font; `--ui-lang` applies to every paper, after the papers are compared. The size check of `build` applies to the whole page, and over `warn-mb` its message names the three heaviest papers. `--json` prints one line, as `build`'s. `--watch`, `--print`, `--serve` and `--seed` are not for bundles: each exits `2` with a line saying so. Exit codes are `build`'s.
+Checks the bundle as `quiz bundle check` does, then writes one self-contained HTML page holding every paper, in order, next to the file as `<id>.html` unless `-o` says otherwise. Nothing is written if the check finds errors. `--fonts quiz` means the papers' shared font; `--ui-lang` applies to every paper, after the papers are compared. The size check of `build` applies to the whole page, and over `warn-mb` its message names the three heaviest papers. `--json` prints one line, as `build`'s, and `--log` appends it. `--watch`, `--print`, `--serve` and `--seed` are not for bundles: each exits `2` with a line saying so. Exit codes are `build`'s.
 
 A single-quiz page from `quiz build` is never a bundle and never changes because bundles exist. Serving and replaying a bundle as a whole (`bundle serve`, `bundle replay`, `bundle stats`) and the library's sessions and registered bundles come later ([proposals/multi-quiz-bundle.md](proposals/multi-quiz-bundle.md)).
 
@@ -263,7 +265,7 @@ Checks each paper under its profile, as `check` does, then the bundle's own rule
 ```text
 quiz serve FILE [--out RESULTS] [--timeout SECONDS] [--open]
                 [--focus] [--section S] [--autosave PROGRESS] [--port N]
-                [--profile P] [--config TOML] [--fonts quiz|all|none] [--json]
+                [--profile P] [--config TOML] [--fonts quiz|all|none] [--json] [--background]
 ```
 
 Serves the page on 127.0.0.1. When the learner presses **Submit** (or **Finish** in a survey), the page sends the results back, the server writes them and exits. It accepts exactly one submit; there is no mode that keeps serving. For questionnaires and quizzes that a tool or an agent is waiting on.
@@ -282,6 +284,8 @@ Serves the page on 127.0.0.1. When the learner presses **Submit** (or **Finish**
 Exit: `0` submitted, `1` check errors in `FILE`, `2` timeout, interrupted (Ctrl+C), a `.html` given, or usage error.
 
 **One submit, and only a valid one**. A submit the server cannot accept (another quiz id, a body that is not a valid attempt at this quiz's version) gets HTTP 400; the page says it could not save and to use **Download results**, and the server keeps waiting. Once a submit is accepted the server is closing and takes no other. If the results file cannot be written, the page is told (HTTP 500) and says it could not save and to use **Download results**, and the command exits 2 with the file named. The same holds for every one-shot server command.
+
+**In the background.** With `--background`, the command starts a detached copy of itself with the same arguments minus `--background` (hidden, no console window on Windows), its stdout and stderr going to a log file, `<tmpdir>/fullmark/serve-<pid>.log` (`%TEMP%\fullmark\` on Windows), `<pid>` being the copy's. The parent waits for the copy's `listening` line, prints it with `"results"` (the results file the copy will write) and `"log"` (the log's path) added, and exits `0`; on a terminal without `--json`, the human lines say the same. The browser opens as in the foreground, unless `--no-open`. The copy runs as the command does in the foreground: it exits on a submit or on `--timeout`, writing the results. The caller gives up the exit code and the final JSON line: completion is the results file appearing, and a timeout shows only in the log. Each `--background` run first removes logs in `<tmpdir>/fullmark/` older than 7 days whose process is gone; nothing else in fullmark writes there. The same holds for every one-shot server command.
 
 **Why only the source.** Shared pages carry no server code ([TECHNICAL_DESIGN.md](TECHNICAL_DESIGN.md), section 7, foundation 9): a built page has no submit code, no `connect-src` and a CSP hash fixed at build, so serving it would mean injecting code into finished HTML. `serve` builds the page in memory from the source, which is also what `--section` and the check errors of exit 1 need. `library take` builds from the stored source and `bundle serve` takes `BUNDLE.yaml`, so neither needs a built page.
 
@@ -1336,7 +1340,7 @@ The path alone and nothing else, never coloured, so it can be used as `$(quiz li
 
 ```text
 quiz library publish NAME --on | --off [--json]
-quiz library publish [DIR] [--with-brief | --no-brief] [--ui-lang en|vi] [--fonts quiz|all|none] [--dry-run] [--json]
+quiz library publish [DIR] [--with-brief | --no-brief] [--ui-lang en|vi] [--fonts quiz|all|none] [--dry-run] [--json] [--log FILE]
 ```
 
 Keeps a separate folder (a public repository, GitHub Pages) holding the current Markdown, assets and built page of every quiz on the `public` shelf, plus an index page and a `fullmark-shelf.json` manifest. Results, grades, reports, reviews, progress and older versions are never copied. Briefs are copied only with `--with-brief`.

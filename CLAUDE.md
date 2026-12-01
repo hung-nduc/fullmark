@@ -23,6 +23,7 @@ The full list is under "Rules for every slice" in the plan (and [docs/plans/arch
 - **No real network or real timers in unit tests:** the server binds 127.0.0.1 on port 0, and the clock, the timeout and the file watcher are injected.
 - **A command loads only what it uses.** `check` must never load `src/serve/`, and `@clack/prompts` loads only for `brief --tui`. `test/cli-graph.test.ts` and the startup tests guard this.
 - **Shared pages carry no server code.** A `build` page is byte-identical with and without the server features (TECHNICAL_DESIGN.md, foundation 9).
+- **Windows is tested on a VM, not assumed.** `fullmark-win` (in `~/.local/bin`, outside the repository) runs the checkout's `HEAD` and uncommitted tracked changes on the Windows 11 VM `win11-dev`: `fullmark-win` for the whole `npm test`, `fullmark-win test/x.test.ts` for some files, `fullmark-win --cli check FILE` for the CLI. A slice that touches paths, spawning, signals, `--open`, shell completion, config locations or console output runs it, and its review reports the result (step 11, G15). It takes a lock and the VM has one checkout: never run it beside another `fullmark-win`.
 - **Commit on `main`.** Work happens on a branch built on `main` (a worktree's branch) and is fast-forwarded into `main` after the review. Nobody pushes from this laptop: it has no GitHub credentials, and the owner pushes.
 
 ## Commands

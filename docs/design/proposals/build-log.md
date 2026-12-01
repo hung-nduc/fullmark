@@ -1,6 +1,6 @@
 # Proposal: build logs and the paper record
 
-**Status: proposal, not in v1 scope** (raised by the owner on 2026-11-03). v1 reports a build on stderr, and with `--json` as one JSON line per file and a summary ([COMMANDS.md](../COMMANDS.md), `quiz build`); `--watch` prints one line per rebuild. Builds are deterministic, so the inputs reproduce the output.
+**Status: idea 1 (`--log FILE`) adopted for 1.6, built in step 11 ([../../plans/STEP11.md](../../plans/STEP11.md)); it is now in [COMMANDS.md](../COMMANDS.md) (Common options, `--log`), which wins over this page, and it has no `log` key in a build file. Idea 2 (the paper record, `quiz verify`) stays a proposal.** Raised by the owner on 2026-11-03. v1 reports a build on stderr, and with `--json` as one JSON line per file and a summary ([COMMANDS.md](../COMMANDS.md), `quiz build`); `--watch` prints one line per rebuild. Builds are deterministic, so the inputs reproduce the output.
 
 ## Why v1 has no log file
 
