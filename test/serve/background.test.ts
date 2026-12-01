@@ -59,8 +59,9 @@ function setup() {
   return { dir, temp, run };
 }
 
-afterEach(() => {
-  for (const pid of started.splice(0)) {
+afterEach(async () => {
+  const stopped = started.splice(0);
+  for (const pid of stopped) {
     if (alive(pid)) {
       try {
         process.kill(pid);
@@ -69,6 +70,8 @@ afterEach(() => {
       }
     }
   }
+  // the copy holds its log open until it is gone, and Windows will not remove a folder with an open file in it
+  for (const pid of stopped) await until("the copy's end", () => !alive(pid));
   for (const dir of folders.splice(0)) rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
