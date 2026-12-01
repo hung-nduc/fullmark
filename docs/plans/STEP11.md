@@ -4,7 +4,7 @@
 
 A new session picks up from this section alone; it needs no earlier chat.
 
-> **Resumed on 2026-12-01.** The owner decided G1 to G15 as recommended (G7 as revised for the Windows VM, G15 new); they are in [STEP11-GAPS.md](STEP11-GAPS.md) and written into the design: COMMANDS.md (Common options, `--log` and `--background`; `quiz build`'s build file; `quiz bundle build`; `quiz serve`, "In the background"; `quiz library publish`), TECHNICAL_DESIGN.md (section 4, "A bundle's files"; section 8, "Bundle home" and the new row "Retry missed across a course"), and the two proposals' status lines. Writing them down raised G16 and G17, decided the same day as recommended and written into COMMANDS.md (`quiz serve`, "In the background"; Common options, `--log`). The owner approved the briefs of 11a and 11b the same day; **both are built, reviewed and in `main`** (their reviews at the end of their sections). 11b's review raised G18 and G19, decided the same day as recommended and written into COMMANDS.md (`quiz serve`, "In the background"). 11c was approved the same day, and is **built, reviewed and in `main`**; its review raised G20 to G23, decided the same day as recommended (G21 and G23 written into TECHNICAL_DESIGN.md's row, G20 into "Not in 1.6", G22 into 11d). **11d is briefed**, waiting for the owner's approval.
+> **Resumed on 2026-12-01.** The owner decided G1 to G15 as recommended (G7 as revised for the Windows VM, G15 new); they are in [STEP11-GAPS.md](STEP11-GAPS.md) and written into the design: COMMANDS.md (Common options, `--log` and `--background`; `quiz build`'s build file; `quiz bundle build`; `quiz serve`, "In the background"; `quiz library publish`), TECHNICAL_DESIGN.md (section 4, "A bundle's files"; section 8, "Bundle home" and the new row "Retry missed across a course"), and the two proposals' status lines. Writing them down raised G16 and G17, decided the same day as recommended and written into COMMANDS.md (`quiz serve`, "In the background"; Common options, `--log`). The owner approved the briefs of 11a and 11b the same day; **both are built, reviewed and in `main`** (their reviews at the end of their sections). 11b's review raised G18 and G19, decided the same day as recommended and written into COMMANDS.md (`quiz serve`, "In the background"). 11c was approved the same day, and is **built, reviewed and in `main`**; its review raised G20 to G23, decided the same day as recommended (G21 and G23 written into TECHNICAL_DESIGN.md's row, G20 into "Not in 1.6", G22 into 11d). **11d is briefed, approved by the owner the same day, and with its agent.**
 
 ### How the work runs
 
@@ -20,12 +20,12 @@ As in step 10 ([archive/STEP10.md](archive/STEP10.md), Handoff): the planner wri
 | 11a | **reviewed and in `main` (2026-12-01)** | `b54ef4fb`..`cc5c08a2` |
 | 11b | **reviewed and in `main` (2026-12-01)**; G18, G19 decided | `ef22c49c`..`aa867e5d` |
 | 11c | **reviewed and in `main` (2026-12-01)**; G20 to G23 decided | `39773f68`..`6748b3f2` |
-| 11d | **briefed (2026-12-01)**, waiting for the owner's approval | |
+| 11d | briefed and approved (2026-12-01); **with its agent** | |
 
 ### Next
 
-1. **The owner:** approve 11d's brief (below). Still with the owner from step 10: pushing `main` and the tags `v1.1.0` to `v1.5.0`.
-2. **Then:** hand 11d to one agent (Sonnet); review it; ship `1.6.0` on the owner's yes ("After the review: shipping 1.6.0"); close and archive step 11.
+1. **11d is with its agent (Sonnet).** When it reports: review it, then ship on the owner's yes. Still with the owner from step 10: pushing `main` and the tags `v1.1.0` to `v1.5.0`.
+2. **Then:** ship `1.6.0` on the owner's yes ("After the review: shipping 1.6.0"); close and archive step 11.
 3. **The lock:** every Vitest, `npm run check` and `fullmark-win` run, the agents' and the planner's, single files too, goes through `flock ~/.cache/fullmark-check.lock …`, so two never run at once (11a's review says why).
 
 ## Goal
@@ -223,7 +223,7 @@ What was done per task; the toggle's form and why; the seam and its size; the go
 
 ## Slice 11d: the docs, the leftovers, and 1.6.0
 
-**Briefed on 2026-12-01**, from G22 and what the reviews of 11a to 11c left, with the design as it now stands. Built on **Sonnet**, in its own worktree on a branch built on `main` (11a to 11c are in it). The last slice of step 11: it ends in `1.6.0`, shipped by the planner after the review, on the owner's yes.
+**Briefed on 2026-12-01** and approved by the owner the same day, from G22 and what the reviews of 11a to 11c left, with the design as it now stands. Built on **Sonnet**, in its own worktree on a branch built on `main` (11a to 11c are in it). The last slice of step 11: it ends in `1.6.0`, shipped by the planner after the review, on the owner's yes.
 
 ### Read first
 
