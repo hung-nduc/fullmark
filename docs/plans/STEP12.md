@@ -4,7 +4,7 @@
 
 A new session picks up from this section alone; it needs no earlier chat.
 
-> **Drafted on 2026-12-01**, after 1.6.0 shipped ([archive/STEP11.md](archive/STEP11.md)), on the owner's word: plan and build 12a first. 12a wins back room in the page runtime, which had 2.2 KB left under its 64 KB gzipped budget after step 11 (step 11, G20). **The owner decided G1 to G4 as recommended and approved 12a's brief the same day; 12a is with its agent.**
+> **Drafted on 2026-12-01**, after 1.6.0 shipped ([archive/STEP11.md](archive/STEP11.md)), on the owner's word: plan and build 12a first. 12a wins back room in the page runtime, which had 2.2 KB left under its 64 KB gzipped budget after step 11 (step 11, G20). The owner decided G1 to G4 as recommended and approved 12a's brief the same day; **12a is built, reviewed and in `main`** (the page runtime 7.2 KB smaller); its review raised **G5**, open below.
 
 ### How the work runs
 
@@ -23,13 +23,13 @@ Gaps are numbered from **G1**; decided ones move to `STEP12-GAPS.md`.
 | Slice | State | Commits |
 |---|---|---|
 | plan | drafted (2026-12-01); **G1 to G4 decided** | this file, STEP12-GAPS.md |
-| 12a | briefed and approved (2026-12-01); **with its agent** | |
+| 12a | **reviewed and in `main` (2026-12-01)**; G5 with the owner | `d914b15e`..`467014e7` |
 | 12b | outlined: `bundle serve` and `bundle replay`; its gaps are written once 12a is in `main` | |
 
 ### Next
 
-1. **12a is with its agent (Opus).** When it reports: review it (the check, the sizes, the goldens by script, `fullmark-win`), bring its gaps to the owner, and bring it into `main`. Still with the owner: pushing `main` and the tags `v1.1.0` to `v1.6.0`, after which CI's `windows-latest` job runs for the first time.
-2. **Then:** write 12b's gaps (`bundle serve`, `bundle replay`).
+1. **The owner:** decide G5 (below). Still with the owner: pushing `main` and the tags `v1.1.0` to `v1.6.0`, after which CI's `windows-latest` job runs for the first time.
+2. **Then:** write G5 into this step's Rules, and write 12b's gaps (`bundle serve`, `bundle replay`).
 
 ## Goal
 
@@ -63,7 +63,9 @@ Step 11's rules hold ([archive/STEP11.md](archive/STEP11.md), "Rules for every s
 
 ## Gaps
 
-G1 to G4 are decided ([STEP12-GAPS.md](STEP12-GAPS.md)): G1 and G2 written into TECHNICAL_DESIGN.md (section 4, "One reader of answers"; section 7, "Bundles, as built in 1.4"; section 9), G3 done by the planner the same day (14 worktrees and their merged branches removed, 8.6 GB freed, nothing uncommitted in any), G4 in "Not in 1.7". None open.
+G1 to G4 are decided ([STEP12-GAPS.md](STEP12-GAPS.md)): G1 and G2 written into TECHNICAL_DESIGN.md (section 4, "One reader of answers"; section 7, "Bundles, as built in 1.4"; section 9), G3 done by the planner the same day (14 worktrees and their merged branches removed, 8.6 GB freed, nothing uncommitted in any), G4 in "Not in 1.7". Open, from 12a's review:
+
+**G5. A page's Licences list loses Zod.** The Rules say a refactor changes a page only in its runtime scripts, their CSP hashes and the sizes and commit hashes that follow. With zod out of both runtimes, `THIRD_PARTY_NOTICES.md` (`npm run notices`) lists zod as in the CLI only, so every page's Licences popup no longer names it: 40 pages lose that one entry, and two tests that said a page's notices name Zod (`test/build/licences.test.ts`, `e2e/licences.spec.ts`) now say it does not. **Recommendation:** accept it: a page's notices must list exactly what it carries (TECHNICAL_DESIGN.md, section 3, "Licences"), so this follows from the runtime change as the sizes do; written into this step's Rules beside the sizes and commit hashes.
 
 ## Slices (outline)
 
@@ -117,3 +119,26 @@ G1 to G4 are decided ([STEP12-GAPS.md](STEP12-GAPS.md)): G1 and G2 written into 
 ### Report
 
 What was done per task; the oracle test's counts (answers checked per type); the sizes; the goldens and how they were checked; the counts and times here and on Windows; anything done differently and why; any new gap from G5 with a recommendation.
+
+### Review (2026-12-01)
+
+**Commits:** `d914b15e` (the oracle first), `7a31bb12`, `1d9c9dd6` (G1), `993ccd70` (G2), `05eba703` (goldens), `a0aafdbf`, `b288ff47`, `467014e7` (the notices, G5); built on `main` at `f8396abb` (the agent reset its worktree first).
+
+**Sizes (gzipped, zlib defaults):**
+
+| Runtime | Before | After | Change |
+|---|---|---|---|
+| `page.en.js` | 62,402 | 55,233 | −7,169 |
+| `page.vi.js` | 63,248 | 55,985 | −7,263 |
+| `bundle.en.js` | 24,979 | 18,470 | −6,509 |
+| `bundle.vi.js` | 25,898 | 19,294 | −6,604 |
+
+The page runtime now has about 10.3 KB of room under 64 KB (it had 2.2 KB). The bundle runtime also carried zod through `answers.ts`, so it shrinks by as much. G1 alone gave about 6.4 KB of the page runtime's 7.2 KB.
+
+**The oracle** (`test/attempt/answers-oracle.test.ts`): the `zod/mini` shapes unchanged, committed and passing against the zod reader before the reader was replaced, then passing unchanged against the hand-written one; 770 answers from every JSON file under `test/` and `e2e/`, each read as all 12 types, and about 7,200 generated answers (good ones, every key missing, `null` or `undefined`, 44 hostile values at each key and nested); results compared with `toStrictEqual`, and `answerProblem`'s messages word for word. A deliberately broken reader failed 10 of its tests.
+
+**Goldens, checked by the planner's own script** against `main`: 54 changed, all modified, none added or removed. 14 are identical once scripts, CSP hashes, sizes and a commit hash are set aside; the other 40 differ besides only by the removed Zod entry in the page's notices (G5). No other difference.
+
+**The check** (the planner's, through the lock, nothing else running): Vitest 4514 passed, 3 skipped; budgets 6 passed (300 questions 621 ms in Firefox, the slowest); Playwright 1009 passed in both browsers, none skipped; **7 min 58 s**; the sizes above measured again from its `dist/`, the same to the byte. **Windows** (`fullmark-win`, the whole `npm test`): 4510 passed, 7 skipped (the baseline's), 0 failed, 462 s.
+
+**Done differently,** accepted: the "bundle runtime missing" line stays in the page's catalog (`bundleMissing`), since it shows exactly when the bundle runtime is not there; `answerProblem` is hand-written too, keeping zod's English messages word for word for the CLI (the page carries short codes only); the Sitting dialog takes its language from the first paper; the no-zod test builds the runtimes with esbuild's metafile in the test rather than writing one into `dist/`.
