@@ -268,3 +268,5 @@ What was done per task; the goldens; the counts, times and budgets, here and on 
 ### After the review: shipping 1.6.0 (the planner, on the owner's yes)
 
 As 1.5.0 was: `main` at the reviewed branch; the owner tries `quiz serve … --background` once in PowerShell on the VM (G7), over RDP; an annotated tag `v1.6.0`; a fresh `npm run build`, packed to `~/fullmark-dist/fullmark-1.6.0.tgz` and installed with `npm install -g --prefix ~/.local`; smoke test: `quiz --version` gives `fullmark 1.6.0`, `quiz build … --log` writes its file, `quiz serve … --background --json` returns and its copy serves, and a finished course in `examples/course/` offers Retry N missed. Then step 11 is closed and archived.
+
+**The owner's word (2026-12-01):** ship `1.6.0` without the PowerShell try of G7. `--background` on Windows rests on the VM's runs (`background.test.ts` and the whole `npm test` through `fullmark-win`) and on CI's `windows-latest` job once the owner pushes; nobody has tried it by hand in PowerShell.
