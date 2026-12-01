@@ -83,7 +83,10 @@ export function copyArguments(argv: string[]): string[] {
   return [...before.filter((a) => a !== "--background"), ...(end === -1 ? [] : rest.slice(end))];
 }
 
-/** Removes the logs of copies that are gone and older than a week; nothing else in the folder is touched. */
+/**
+ * Removes the logs of copies that are gone and older than a week, a log that kept its first name (`serve-start-<pid>`,
+ * when the rename was refused) included; nothing else in the folder is touched.
+ */
 export function removeOldLogs(folder: string, deps: Pick<BackgroundDeps, "fs" | "now" | "alive">): void {
   let names: string[];
   try {
@@ -92,7 +95,7 @@ export function removeOldLogs(folder: string, deps: Pick<BackgroundDeps, "fs" | 
     return;
   }
   for (const name of names) {
-    const match = /^serve-(\d+)\.log$/.exec(name);
+    const match = /^serve-(?:start-)?(\d+)\.log$/.exec(name);
     if (match === null) continue;
     try {
       const age = deps.now() - deps.fs.statSync(join(folder, name)).mtimeMs;

@@ -236,9 +236,12 @@ describe("--background's clean-up", () => {
     make("serve-4.txt", KEEP_MS * 5); // not a log of ours: kept
     make("replay-page.html", KEEP_MS * 5); // another command's file: kept
     mkdirSync(join(folder, "serve-5.log")); // not a file: left alone
+    // a log that kept its first name (the rename refused): named by the parent's id, cleaned up the same way
+    make("serve-start-6.log", KEEP_MS + 1000); // old, gone: removed
+    make("serve-start-2.log", KEEP_MS + 1000); // old, running: kept
     removeOldLogs(folder, { fs: nodeFs, now: () => now, alive: (pid) => pid === 2 });
     expect(readdirSync(folder).sort()).toEqual(
-      ["replay-page.html", "serve-2.log", "serve-3.log", "serve-4.txt"].concat(["serve-5.log"]).sort(),
+      ["replay-page.html", "serve-2.log", "serve-3.log", "serve-4.txt", "serve-5.log", "serve-start-2.log"].sort(),
     );
   });
 
