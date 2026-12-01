@@ -4,7 +4,7 @@
 
 A new session picks up from this section alone; it needs no earlier chat.
 
-> **Resumed on 2026-12-01.** The owner decided G1 to G15 as recommended (G7 as revised for the Windows VM, G15 new); they are in [STEP11-GAPS.md](STEP11-GAPS.md) and written into the design: COMMANDS.md (Common options, `--log` and `--background`; `quiz build`'s build file; `quiz bundle build`; `quiz serve`, "In the background"; `quiz library publish`), TECHNICAL_DESIGN.md (section 4, "A bundle's files"; section 8, "Bundle home" and the new row "Retry missed across a course"), and the two proposals' status lines. Writing them down raised G16 and G17, decided the same day as recommended and written into COMMANDS.md (`quiz serve`, "In the background"; Common options, `--log`). The owner approved the briefs of 11a and 11b the same day; **both are built, reviewed and in `main`** (their reviews at the end of their sections). 11b's review raised G18 and G19, decided the same day as recommended and written into COMMANDS.md (`quiz serve`, "In the background"). 11c was approved the same day, and is **built, reviewed and in `main`**; its review raised **G20 to G23**, open below.
+> **Resumed on 2026-12-01.** The owner decided G1 to G15 as recommended (G7 as revised for the Windows VM, G15 new); they are in [STEP11-GAPS.md](STEP11-GAPS.md) and written into the design: COMMANDS.md (Common options, `--log` and `--background`; `quiz build`'s build file; `quiz bundle build`; `quiz serve`, "In the background"; `quiz library publish`), TECHNICAL_DESIGN.md (section 4, "A bundle's files"; section 8, "Bundle home" and the new row "Retry missed across a course"), and the two proposals' status lines. Writing them down raised G16 and G17, decided the same day as recommended and written into COMMANDS.md (`quiz serve`, "In the background"; Common options, `--log`). The owner approved the briefs of 11a and 11b the same day; **both are built, reviewed and in `main`** (their reviews at the end of their sections). 11b's review raised G18 and G19, decided the same day as recommended and written into COMMANDS.md (`quiz serve`, "In the background"). 11c was approved the same day, and is **built, reviewed and in `main`**; its review raised G20 to G23, decided the same day as recommended (G21 and G23 written into TECHNICAL_DESIGN.md's row, G20 into "Not in 1.6", G22 into 11d). **11d is briefed**, waiting for the owner's approval.
 
 ### How the work runs
 
@@ -16,16 +16,16 @@ As in step 10 ([archive/STEP10.md](archive/STEP10.md), Handoff): the planner wri
 
 | Slice | State | Commits |
 |---|---|---|
-| plan | drafted (2026-11-24); halted, then resumed (2026-12-01); **G1 to G19 decided** and written into the design | this file, STEP11-GAPS.md |
+| plan | drafted (2026-11-24); halted, then resumed (2026-12-01); **G1 to G23 decided** and written into the design | this file, STEP11-GAPS.md |
 | 11a | **reviewed and in `main` (2026-12-01)** | `b54ef4fb`..`cc5c08a2` |
 | 11b | **reviewed and in `main` (2026-12-01)**; G18, G19 decided | `ef22c49c`..`aa867e5d` |
-| 11c | **reviewed and in `main` (2026-12-01)**; G20 to G23 with the owner | `39773f68`..`6748b3f2` |
-| 11d | outlined | |
+| 11c | **reviewed and in `main` (2026-12-01)**; G20 to G23 decided | `39773f68`..`6748b3f2` |
+| 11d | **briefed (2026-12-01)**, waiting for the owner's approval | |
 
 ### Next
 
-1. **The owner:** decide G20 to G23 (below). Still with the owner from step 10: pushing `main` and the tags `v1.1.0` to `v1.5.0`.
-2. **Then:** write G21 and G23 into TECHNICAL_DESIGN.md's row "Retry missed across a course" (and G20's later step into the plan's "Not in 1.6"), and brief 11d: the guide, AGENTS.md and the skill for the three features; G22's ellipsis; what 11b's review left (`serve`'s missing `--no-open`, the parent's failures in plain words); `1.6.0`; ship.
+1. **The owner:** approve 11d's brief (below). Still with the owner from step 10: pushing `main` and the tags `v1.1.0` to `v1.5.0`.
+2. **Then:** hand 11d to one agent (Sonnet); review it; ship `1.6.0` on the owner's yes ("After the review: shipping 1.6.0"); close and archive step 11.
 3. **The lock:** every Vitest, `npm run check` and `fullmark-win` run, the agents' and the planner's, single files too, goes through `flock ~/.cache/fullmark-check.lock …`, so two never run at once (11a's review says why).
 
 ## Goal
@@ -36,7 +36,7 @@ As in step 10 ([archive/STEP10.md](archive/STEP10.md), Handoff): the planner wri
 - **`--background` for the one-shot server:** the prompt comes back at once, mostly for PowerShell ([proposals/background-serve.md](../design/proposals/background-serve.md)).
 - **Retry missed across a course:** one practice run of the missed questions from every paper of a finished course, picked on the finished course's grid (step 9, G18; [proposals/multi-quiz-bundle.md](../design/proposals/multi-quiz-bundle.md)).
 
-**Not in 1.6** (later, in no order yet): the paper record and `quiz verify` (build-log.md, idea 2); printing a bundle; the IELTS-style exam; bundles in the library; `bundle serve` and `bundle replay`; Markdown export; Vietnamese typo rules; self-hosting; the refactors 10a named and did not do (step 10, 10a's review).
+**Not in 1.6** (later, in no order yet): the paper record and `quiz verify` (build-log.md, idea 2); printing a bundle; the IELTS-style exam; bundles in the library; `bundle serve` and `bundle replay`; Markdown export; Vietnamese typo rules; self-hosting; the refactors 10a named and did not do (step 10, 10a's review); the bundle texts moved out of the page runtime into a catalog only the bundle runtime loads, to win back the page runtime's headroom (G20).
 
 **Done when:**
 - Every golden is byte-identical except where a feature changes it, each listed and explained; a page changes only in its runtime and CSP hash (and the version), checked by script.
@@ -58,15 +58,9 @@ Step 10's rules hold ([archive/STEP10.md](archive/STEP10.md), "Rules for every s
 
 ## Gaps
 
-G1 to G19 are decided ([STEP11-GAPS.md](STEP11-GAPS.md)). Open, from 11c's review, each with a recommendation:
+G1 to G23 are decided ([STEP11-GAPS.md](STEP11-GAPS.md)).
 
-**G20. The page runtime's headroom.** Most of 11c's code is the store's seam in the page runtime (G12 allowed a small one): it grew 471 B gzipped (en; 481 B vi) and now has **2.3 KB left** under its 64 KB budget, the tighter of the two (the bundle runtime is at 25.9 KB of 32 KB). Part of it is the practice's texts, which sit with the other bundle texts in the page's catalog. **Recommendation:** accept 11c as it is; in a later step (not 1.6), move the `bundle` texts into a catalog only the bundle runtime loads, with the vi scan reading it, to win back the room before the next page feature.
-
-**G21. Leaving the practice for a paper.** The design says the practice ends when the learner leaves it for the home or starts a new sitting; 11c ends it on any way out (Course, Back, a paper's link), and its sidebar has no paper list. **Recommendation:** keep it, and write it into TECHNICAL_DESIGN.md's row: leaving the practice by any way ends it.
-
-**G22. Long paper names on the practice's results card.** The by-part column is narrow, and "Paper 2 · Spectra and the Fourier transform" breaks one word to a line (`docs/screens/11c/wide-light-practice-card.png`). **Recommendation:** the course home's rule: one line, cut with an ellipsis, the whole name in its accessible name and a tooltip; built in 11d.
-
-**G23. The practice's settings, which the design leaves open.** 11c chose: feedback `instant` only when every paper has it, else `end`; a rapid paper's questions shown on the normal page (the practice is one page of every paper); "N of M right" counting only fully right questions, essays and code outside both the count and the score; a numeric answer's comma hint from the first paper's language (grading uses each paper's own). **Recommendation:** keep all four, and write them into TECHNICAL_DESIGN.md's row.
+None open.
 
 ## Slices (outline)
 
@@ -226,3 +220,38 @@ What was done per task; the toggle's form and why; the seam and its size; the go
 **Seen in the screenshots** (`docs/screens/11c/`, 36): the offer "Retry 14 missed" on the overall card; a toggle under each missed square, ticked while in, an empty box with the square dimmed and dashed once left out; the practice's cards "Paper 1 · 5"; its card "Practice · 0 of 15 right". Not tried in a browser by hand: the Playwright tests drive it in three modes and both browsers, with axe in light and dark.
 
 **Done differently,** accepted: the toggle needed CSS, so the bundle pages change in their style block too, not only in the runtime and its hash (single-quiz pages' style is unchanged); the toggle states itself in its accessible name, not `aria-pressed`; on the practice the map's parts are the papers' sections (so passages show) and the card's parts are the papers; neither Retry N missed nor the practice's own Retry missed asks to confirm (nothing kept is replaced); under `exam` the card reads Retry N missed (primary), Download results, Take the sitting again. G20 to G23 above.
+
+## Slice 11d: the docs, the leftovers, and 1.6.0
+
+**Briefed on 2026-12-01**, from G22 and what the reviews of 11a to 11c left, with the design as it now stands. Built on **Sonnet**, in its own worktree on a branch built on `main` (11a to 11c are in it). The last slice of step 11: it ends in `1.6.0`, shipped by the planner after the review, on the owner's yes.
+
+### Read first
+
+- This plan: Goal, Rules, and the reviews of 11a, 11b and 11c; [STEP11-GAPS.md](STEP11-GAPS.md). CLAUDE.md.
+- **The design, which wins:** COMMANDS.md, Common options (`--log`, `--background`, `--open` / `--no-open`), `quiz serve` ("In the background"), `quiz build`, `quiz bundle build`, `quiz library publish`; TECHNICAL_DESIGN.md, section 8, the row "Retry missed across a course" and "Bundle home" (a name too long for its place).
+- Code and docs: `guide/GUIDE.md` (and its example tests), `AGENTS.md` (what `quiz agent-guide` prints), `skill/SKILL.md`, `README.md`; `src/cli/background.ts`, `src/cli/paths.ts` (`readFailure`), `src/cli/commands/serve.ts`, `review.ts`, `grade.ts`; `src/page/ResultsCard.tsx` and `src/page/bundle/practice.ts` (the practice's by-part rows); step 10's 10e (the version bump, [archive/STEP10.md](archive/STEP10.md)).
+
+### Tasks
+
+1. **G22:** on the practice's results card each paper's name in the by-part rows is one line, cut with an ellipsis, the whole name in its accessible name and a tooltip, as on the course home. A Playwright check (a long name, wide and phone) and the screenshots `docs/screens/11d/{wide,phone}-{light,dark}-practice-card.png` (`FULLMARK_SCREENS=1`).
+2. **`--no-open`** (COMMANDS.md, Common options): `serve`, `review` and `grade` (with `--web`) take it too, as the other one-shot servers do; where nothing opens without `--open` it changes nothing. Help goldens by their new line.
+3. **The background parent's failures in plain words** (11b's review): when it cannot make the log's folder or start the copy, the message uses `readFailure` (COMMANDS.md, "Paths in output"), not the system's message; a unit test failing first for each.
+4. **The guide:** `guide/GUIDE.md` says, where it shows building and serving, that `--log FILE` keeps the `--json` lines in a UTF-8 file (the way to keep a build's record in PowerShell), and that `--background` gives the prompt back with the URL and the log (for PowerShell, where `&` does not); and, where it shows a course, that the finished course offers Retry N missed across every paper as untimed practice that never changes a result. The guide's example tests still pass. `AGENTS.md` says the same where it names these commands, with the line an agent needs: completion of a `--background` run is the results file appearing (and for the library's commands, `quiz library info NAME`).
+5. **The skill:** `skill/SKILL.md` gains one line each for `--log`, `--background` and Retry missed across a course.
+6. **The version** `1.6.0` in every place `1.5.0` is (`package.json`, `package-lock.json`, `README.md`, `test/cli.test.ts`, and any other a search finds), and README's status paragraph saying step 11 (`--log`, `--background`, Retry missed across a course) is done in 1.6.0, with one line that `--background` was tested on Windows on a VM and in CI's `windows-latest` job once the owner has pushed; then `npm run golden:update`, each changed golden shown by script to differ only in the version (pages: in the version, and in the runtime and its hash only where tasks 1 to 3 change them).
+7. **Windows (G15):** `fullmark-win`, the whole `npm test`.
+
+### Done when
+
+- `npm run build`, then `npm run check` through `flock ~/.cache/fullmark-check.lock`, passes in both browsers; counts, times and budgets reported.
+- `fullmark-win` passes, the skips the baseline's.
+- Goldens: the help goldens by their `--no-open` lines, the version, and the practice's card where task 1 touches it; each listed and checked by script.
+- A few commits, explicit paths; the model's `Co-Authored-By` line; no push, no tag.
+
+### Report
+
+What was done per task; the goldens; the counts, times and budgets, here and on Windows; the screenshots; anything done differently and why; any new gap from G24 with a recommendation.
+
+### After the review: shipping 1.6.0 (the planner, on the owner's yes)
+
+As 1.5.0 was: `main` at the reviewed branch; the owner tries `quiz serve … --background` once in PowerShell on the VM (G7), over RDP; an annotated tag `v1.6.0`; a fresh `npm run build`, packed to `~/fullmark-dist/fullmark-1.6.0.tgz` and installed with `npm install -g --prefix ~/.local`; smoke test: `quiz --version` gives `fullmark 1.6.0`, `quiz build … --log` writes its file, `quiz serve … --background --json` returns and its copy serves, and a finished course in `examples/course/` offers Retry N missed. Then step 11 is closed and archived.

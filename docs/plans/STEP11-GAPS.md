@@ -93,3 +93,21 @@ Each gap as it was put to the owner, with the decision under it. The plan is [ST
 **G19. The copy's two streams in one log.** G16 says a copy that fails first has its stdout replayed on stdout and its stderr on stderr, but the copy writes both into one log file, so the parent cannot tell them apart. **Recommendation:** as 11b built it: a line that is a JSON object goes to stdout, every other line to stderr. That is exact under `--json` (the one case a script reads); without `--json`, human lines the copy printed on stdout come out on stderr. COMMANDS.md says so. The other way, a second file per copy (`serve-<pid>.err`), is exact in both cases at the cost of a second path to report and clean.
 
 **Decided by the owner on 2026-12-01, as recommended.**
+
+### Raised in 11c's review
+
+**G20. The page runtime's headroom.** Most of 11c's code is the store's seam in the page runtime (G12 allowed a small one): it grew 471 B gzipped (en; 481 B vi) and now has **2.3 KB left** under its 64 KB budget, the tighter of the two (the bundle runtime is at 25.9 KB of 32 KB). Part of it is the practice's texts, which sit with the other bundle texts in the page's catalog. **Recommendation:** accept 11c as it is; in a later step (not 1.6), move the `bundle` texts into a catalog only the bundle runtime loads, with the vi scan reading it, to win back the room before the next page feature.
+
+**Decided by the owner on 2026-12-01, as recommended.**
+
+**G21. Leaving the practice for a paper.** The design says the practice ends when the learner leaves it for the home or starts a new sitting; 11c ends it on any way out (Course, Back, a paper's link), and its sidebar has no paper list. **Recommendation:** keep it, and write it into TECHNICAL_DESIGN.md's row: leaving the practice by any way ends it.
+
+**Decided by the owner on 2026-12-01, as recommended.**
+
+**G22. Long paper names on the practice's results card.** The by-part column is narrow, and "Paper 2 · Spectra and the Fourier transform" breaks one word to a line (`docs/screens/11c/wide-light-practice-card.png`). **Recommendation:** the course home's rule: one line, cut with an ellipsis, the whole name in its accessible name and a tooltip; built in 11d.
+
+**Decided by the owner on 2026-12-01, as recommended.**
+
+**G23. The practice's settings, which the design leaves open.** 11c chose: feedback `instant` only when every paper has it, else `end`; a rapid paper's questions shown on the normal page (the practice is one page of every paper); "N of M right" counting only fully right questions, essays and code outside both the count and the score; a numeric answer's comma hint from the first paper's language (grading uses each paper's own). **Recommendation:** keep all four, and write them into TECHNICAL_DESIGN.md's row.
+
+**Decided by the owner on 2026-12-01, as recommended.**
