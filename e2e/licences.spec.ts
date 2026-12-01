@@ -48,11 +48,13 @@ test("the button sits at the foot of the start screen and opens the popup with t
   await dialog(page).getByRole("tab", { name: "Licences" }).click();
   await expect(dialog(page).getByRole("tabpanel")).toContainText("MIT License");
   const text = ((await dialog(page).locator("[data-info-panel=licences]").textContent()) ?? "").replace(/\s+/g, " ");
-  for (const name of ["Preact", "Zod", "Source Serif 4", "MIT License", "SIL Open Font License"]) {
+  for (const name of ["Preact", "Noble Hashes", "Source Serif 4", "MIT License", "SIL Open Font License"]) {
     expect(text).toContain(name);
   }
   expect(text).not.toContain("KaTeX");
   expect(text).not.toContain("Lexend");
+  // the answers are read by hand (step 12, G1): zod is the CLI's alone
+  expect(text).not.toContain("Zod");
 });
 
 test("Esc closes the popup and the focus returns to the button; so does a click outside", async ({ page }) => {
