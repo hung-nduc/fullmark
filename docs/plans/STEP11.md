@@ -4,7 +4,7 @@
 
 A new session picks up from this section alone; it needs no earlier chat.
 
-> **Resumed on 2026-12-01.** The owner decided G1 to G15 as recommended (G7 as revised for the Windows VM, G15 new); they are in [STEP11-GAPS.md](STEP11-GAPS.md) and written into the design: COMMANDS.md (Common options, `--log` and `--background`; `quiz build`'s build file; `quiz bundle build`; `quiz serve`, "In the background"; `quiz library publish`), TECHNICAL_DESIGN.md (section 4, "A bundle's files"; section 8, "Bundle home" and the new row "Retry missed across a course"), and the two proposals' status lines. Writing them down raised G16 and G17, decided the same day as recommended and written into COMMANDS.md (`quiz serve`, "In the background"; Common options, `--log`). The owner approved the briefs of 11a and 11b the same day; **both are built, reviewed and in `main`** (their reviews at the end of their sections). 11b's review raised G18 and G19, decided the same day as recommended and written into COMMANDS.md (`quiz serve`, "In the background"). **11c is briefed**, waiting for the owner's approval.
+> **Resumed on 2026-12-01.** The owner decided G1 to G15 as recommended (G7 as revised for the Windows VM, G15 new); they are in [STEP11-GAPS.md](STEP11-GAPS.md) and written into the design: COMMANDS.md (Common options, `--log` and `--background`; `quiz build`'s build file; `quiz bundle build`; `quiz serve`, "In the background"; `quiz library publish`), TECHNICAL_DESIGN.md (section 4, "A bundle's files"; section 8, "Bundle home" and the new row "Retry missed across a course"), and the two proposals' status lines. Writing them down raised G16 and G17, decided the same day as recommended and written into COMMANDS.md (`quiz serve`, "In the background"; Common options, `--log`). The owner approved the briefs of 11a and 11b the same day; **both are built, reviewed and in `main`** (their reviews at the end of their sections). 11b's review raised G18 and G19, decided the same day as recommended and written into COMMANDS.md (`quiz serve`, "In the background"). **11c is briefed, approved by the owner the same day, and with its agent.**
 
 ### How the work runs
 
@@ -19,13 +19,13 @@ As in step 10 ([archive/STEP10.md](archive/STEP10.md), Handoff): the planner wri
 | plan | drafted (2026-11-24); halted, then resumed (2026-12-01); **G1 to G19 decided** and written into the design | this file, STEP11-GAPS.md |
 | 11a | **reviewed and in `main` (2026-12-01)** | `b54ef4fb`..`cc5c08a2` |
 | 11b | **reviewed and in `main` (2026-12-01)**; G18, G19 decided | `ef22c49c`..`aa867e5d` |
-| 11c | **briefed (2026-12-01)**, waiting for the owner's approval | |
+| 11c | briefed and approved (2026-12-01); **with its agent** | |
 | 11d | outlined | |
 
 ### Next
 
-1. **The owner:** approve 11c's brief (below). Still with the owner from step 10: pushing `main` and the tags `v1.1.0` to `v1.5.0`.
-2. **Then:** hand 11c to one agent (Opus), alone; review it; then brief 11d (the guide, AGENTS.md, the skill, 1.6.0). 11d also takes what 11b's review left: `serve`'s missing `--no-open` and the parent's failures in plain words.
+1. **11c is with its agent (Opus), alone.** When it reports: review it (the check, by hand, the screenshots, `fullmark-win`), bring its gaps to the owner, and bring it into `main`. Still with the owner from step 10: pushing `main` and the tags `v1.1.0` to `v1.5.0`.
+2. **Then:** brief 11d (the guide, AGENTS.md, the skill, 1.6.0). 11d also takes what 11b's review left: `serve`'s missing `--no-open` and the parent's failures in plain words.
 3. **The lock:** every Vitest, `npm run check` and `fullmark-win` run, the agents' and the planner's, single files too, goes through `flock ~/.cache/fullmark-check.lock …`, so two never run at once (11a's review says why).
 
 ## Goal
@@ -174,7 +174,7 @@ What was done per task; the goldens; the counts, times and budgets, here and on 
 
 ## Slice 11c: Retry missed across a course
 
-**Briefed on 2026-12-01**, from G8 to G13 as decided, written into TECHNICAL_DESIGN.md (section 8, "Bundle home" and "Retry missed across a course"; section 4, "A bundle's files"). Built on **Opus**, alone, in its own worktree on a branch built on `main` (11a and 11b are in it). Not shipped on its own.
+**Briefed on 2026-12-01** and approved by the owner the same day, from G8 to G13 as decided, written into TECHNICAL_DESIGN.md (section 8, "Bundle home" and "Retry missed across a course"; section 4, "A bundle's files"). Built on **Opus**, alone, in its own worktree on a branch built on `main` (11a and 11b are in it). Not shipped on its own.
 
 ### Read first
 
