@@ -180,6 +180,14 @@
     white-space: nowrap;
   }
 
+  /* its names are long ("Paper 2 · …"): on a wide screen a shorter bar and points column leave the name room to say
+     which paper (a phone has its own narrow columns already) */
+  @media (min-width: 520px) {
+    .fm-results[data-practice] .fm-part-row {
+      grid-template-columns: minmax(0, 1fr) 72px 64px 3.2em;
+    }
+  }
+
   .fm-home-state {
     display: flex;
     flex: 0 1 auto;

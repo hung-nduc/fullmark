@@ -1137,6 +1137,19 @@ test.describe("Retry missed across a course", () => {
             (el) => el.getBoundingClientRect().height < 2 * parseFloat(getComputedStyle(el).lineHeight || "30"),
           ),
         ).toBe(true);
+        // cut, but never so short that the papers cannot be told apart: "Paper 1 · " and a word of the title show
+        expect(
+          await t.evaluate((el) => {
+            const probe = el.cloneNode() as HTMLElement;
+            probe.removeAttribute("title");
+            probe.style.cssText = "position:absolute;visibility:hidden;width:auto;white-space:nowrap";
+            probe.textContent = (el.textContent ?? "").slice(0, 16);
+            el.parentElement?.appendChild(probe);
+            const need = probe.getBoundingClientRect().width;
+            probe.remove();
+            return el.clientWidth >= need;
+          }),
+        ).toBe(true);
       }
       expect(await titles.first().evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
       await noViolations(page);
