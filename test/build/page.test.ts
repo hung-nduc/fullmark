@@ -3,7 +3,9 @@ import { join, resolve } from "node:path";
 import { gzipSync } from "node:zlib";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { utf8ToBytes } from "@noble/hashes/utils.js";
+import { build } from "esbuild";
 import { describe, expect, it } from "vitest";
+import { PAGE_BUNDLE, pageCatalog, sharedWithPage } from "../../scripts/bundles.mjs";
 import { buildPage, type PageOptions } from "../../src/build/page";
 import { loadQuiz } from "../../src/cli/load";
 import { parseResults } from "../../src/core/attempt";
@@ -138,6 +140,33 @@ describe("the bundle runtime (TECHNICAL_DESIGN.md, section 7)", () => {
       expect(page).not.toContain("fm-home-cards");
     });
   }
+});
+
+describe('the page carries no zod (TECHNICAL_DESIGN.md, section 4, "One reader of answers"; step 12, G1)', () => {
+  /** Every source file and package module in a runtime, from esbuild's metafile, built as scripts/build-page.mjs does. */
+  async function inputsOf(entry: string, bundle: boolean): Promise<string[]> {
+    const plugins = bundle ? [pageCatalog("en"), sharedWithPage] : [pageCatalog("en")];
+    const result = await build({
+      ...PAGE_BUNDLE,
+      entryPoints: [join(root, entry)],
+      outfile: join(root, "dist-metafile", "runtime.js"),
+      write: false,
+      metafile: true,
+      plugins,
+      logLevel: "silent",
+    });
+    return Object.values(result.metafile.outputs).flatMap((o) => Object.keys(o.inputs));
+  }
+
+  it("neither the page runtime nor the bundle runtime holds zod: the answers are read by hand", async () => {
+    const page = await inputsOf("src/page/main.tsx", false);
+    const bundle = await inputsOf("src/page/bundle/register.ts", true);
+    // the check is not empty: both read answers
+    expect(page).toContain("src/core/attempt/answers.ts");
+    expect(bundle).toContain("src/core/attempt/answers.ts");
+    expect(page.filter((f) => f.includes("node_modules/zod/"))).toEqual([]);
+    expect(bundle.filter((f) => f.includes("node_modules/zod/"))).toEqual([]);
+  });
 });
 
 describe("one catalog per page (TECHNICAL_DESIGN.md, section 9)", () => {
