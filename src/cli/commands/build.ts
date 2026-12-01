@@ -21,6 +21,7 @@ export function register(program: Command, run: Run): void {
     .option("--built-at <iso>", "pin the build time, so a build is byte-identical across runs (default: now)")
     .option("--build-file <build>", "build what a build file lists (TOML): its [[build]] entries, in order")
     .option("--json", "print one JSON object per file on stdout")
+    .option("--log <file>", "also append each --json line to this file, with its time (UTF-8, LF)")
     .option("--open", "open the page after building (one file)")
     .option("--print", "write a printable exam paper (static HTML, black on white) instead of the page")
     .option("--seed <s>", "with --print: shuffle reproducibly; 1 to 8 letters or digits, printed as the paper code")
@@ -65,6 +66,7 @@ export function register(program: Command, run: Run): void {
         builtAt: (options.builtAt as string | undefined) ?? null,
         plain: Boolean(options.plain) || noColor(),
         json: Boolean(options.json),
+        log: (options.log as string | undefined) ?? null,
         buildFile: (options.buildFile as string | undefined) ?? null,
         open: Boolean(options.open),
         uiLang: (options.uiLang as string | undefined) ?? null,

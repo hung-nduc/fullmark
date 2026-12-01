@@ -1,0 +1,1 @@
+{"time":"2026-11-24T22:21:05+07:00","status":"error","file":"build.toml","message":"the build file has errors","errors":[{"file":"build.toml","line":3,"message":"`log` is about one run, not about what to build","fix":"give it on the command line instead"}]}

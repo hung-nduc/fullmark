@@ -26,6 +26,7 @@ import { UI_LANGS } from "./choices";
 import { loadUserConfig } from "./config";
 import { recordShelf } from "./config-write";
 import { EXIT, type ExitCode } from "./exit-codes";
+import { emit } from "./fail";
 import {
   gitFor,
   type LibraryIo,
@@ -72,7 +73,7 @@ type Built = {
 
 /** `needs input` (exit 3): no folder was given and none is remembered. */
 function needInput(io: LibraryIo, json: boolean, message: string, fix: string): ExitCode {
-  if (json) io.out(JSON.stringify({ status: "error", message, fix }));
+  emit(io, json, { status: "error", message, fix });
   io.err(`error: ${message}`);
   io.err(`    fix: ${fix}`);
   return EXIT.needsInput;
@@ -167,14 +168,11 @@ export async function runLibrarySync(
     if (result !== null) built.push(result);
   }
   if (failures.length > 0) {
-    if (opts.json)
-      io.out(
-        JSON.stringify({
-          status: "refused",
-          message: "a build failed, so nothing was written",
-          fix: "fix the quiz, or take it off the shelf with `quiz library publish NAME --off`",
-        }),
-      );
+    emit(io, opts.json, {
+      status: "refused",
+      message: "a build failed, so nothing was written",
+      fix: "fix the quiz, or take it off the shelf with `quiz library publish NAME --off`",
+    });
     for (const line of failures) io.err(line);
     io.err("error: a build failed, so nothing was written");
     io.err("    fix: fix the quiz, or take it off the shelf with `quiz library publish NAME --off`");
@@ -262,19 +260,16 @@ export async function runLibrarySync(
   });
   const unchangedLine = `unchanged: ${dir} already matches the library (${quizzes(built.length)})`;
   const reportUnchanged = (): ExitCode => {
-    if (opts.json)
-      io.out(
-        JSON.stringify({
-          status: "unchanged",
-          dir,
-          added: [],
-          updated: [],
-          removed: [],
-          committed: null,
-          warnings,
-          ...(opts.dryRun ? { dry_run: true } : {}),
-        }),
-      );
+    emit(io, opts.json, {
+      status: "unchanged",
+      dir,
+      added: [],
+      updated: [],
+      removed: [],
+      committed: null,
+      warnings,
+      ...(opts.dryRun ? { dry_run: true } : {}),
+    });
     out(unchangedLine);
     return EXIT.done;
   };
@@ -287,17 +282,7 @@ export async function runLibrarySync(
     if (plan.unchanged) return reportUnchanged();
     const lines = describePlan(plan);
     const counts = summary(plan);
-    if (opts.json)
-      io.out(
-        JSON.stringify({
-          status: "published",
-          dir,
-          ...counts,
-          committed: null,
-          warnings,
-          dry_run: true,
-        }),
-      );
+    emit(io, opts.json, { status: "published", dir, ...counts, committed: null, warnings, dry_run: true });
     out(`would publish ${quizzes(built.length)} to ${dir}`);
     for (const l of lines) out(l);
     out(p.dim("nothing written (--dry-run)"));
@@ -381,7 +366,7 @@ export async function runLibrarySync(
         }
 
         const counts = summary(plan);
-        if (opts.json) io.out(JSON.stringify({ status: "published", dir, ...counts, committed, warnings }));
+        emit(io, opts.json, { status: "published", dir, ...counts, committed, warnings });
         const parts = [
           counts.added.length > 0 ? `${counts.added.length} added` : null,
           counts.updated.length > 0 ? `${counts.updated.length} updated` : null,

@@ -1,0 +1,2 @@
+--log	also append each --json line to this file, with its time (UTF-8, LF)
+:nofile

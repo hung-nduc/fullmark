@@ -1,0 +1,3 @@
+build.toml: the build file has errors
+build.toml:3: `log` is about one run, not about what to build
+    fix: give it on the command line instead

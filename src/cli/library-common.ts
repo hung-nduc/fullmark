@@ -11,6 +11,7 @@ import type { LockEnv } from "../library/lock";
 import { realLockEnv } from "../library/lock";
 import { loadUserConfig, type Machine, realMachine } from "./config";
 import { EXIT, type ExitCode } from "./exit-codes";
+import { emit } from "./fail";
 import type { Io } from "./ids";
 import { type LoadedQuiz, loadQuiz } from "./load";
 import { terminalPainter } from "./look";
@@ -42,16 +43,12 @@ export function libraryFail(
   message: string,
   extra: { fix?: string; errors?: ConfigError[]; details?: string[] } = {},
 ): ExitCode {
-  if (json) {
-    io.out(
-      JSON.stringify({
-        status: "error",
-        message,
-        ...(extra.fix ? { fix: extra.fix } : {}),
-        ...(extra.errors ? { errors: extra.errors } : {}),
-      }),
-    );
-  }
+  emit(io, json, {
+    status: "error",
+    message,
+    ...(extra.fix ? { fix: extra.fix } : {}),
+    ...(extra.errors ? { errors: extra.errors } : {}),
+  });
   io.err(`error: ${message}`);
   if (extra.fix) io.err(`    fix: ${extra.fix}`);
   for (const d of extra.details ?? []) io.err(d);
@@ -63,7 +60,7 @@ export function libraryFail(
  * in git). `error: MESSAGE`, then `    fix: FIX`, and with `--json` `{"status": "refused", "message", "fix"}`. Exit 1.
  */
 export function libraryRefuse(io: LibraryIo, json: boolean, message: string, fix: string): ExitCode {
-  if (json) io.out(JSON.stringify({ status: "refused", message, fix }));
+  emit(io, json, { status: "refused", message, fix });
   io.err(`error: ${message}`);
   io.err(`    fix: ${fix}`);
   return EXIT.problems;

@@ -15,7 +15,7 @@ import { humanIssue, issueJson } from "./check";
 import { UI_LANGS } from "./choices";
 import { loadConfig, realMachine } from "./config";
 import { EXIT, type ExitCode } from "./exit-codes";
-import { fail } from "./fail";
+import { emit, fail } from "./fail";
 import { shownPath } from "./paths";
 
 export type BundleBuildOptions = {
@@ -28,6 +28,8 @@ export type BundleBuildOptions = {
   fonts: string | null;
   plain: boolean;
   json: boolean;
+  /** `--log FILE` (`log-file.ts`) */
+  log?: string | null;
   version: string;
 };
 
@@ -41,6 +43,11 @@ function weightOf(p: PaperResult): number {
 
 /** `quiz bundle build BUNDLE.yaml` (COMMANDS.md): the bundle is checked as `bundle check` does, then written as one page. */
 export async function runBundleBuild(file: string, opts: BundleBuildOptions, io: BuildIo): Promise<ExitCode> {
+  if (opts.log != null) {
+    const opened = (await import("./log-file")).openLog(io, opts.log, opts.json);
+    if ("exit" in opened) return opened.exit;
+    io = opened.io;
+  }
   const refuse = (message: string): ExitCode => {
     fail(io, opts.json, message);
     return EXIT.usage;
@@ -64,7 +71,7 @@ export async function runBundleBuild(file: string, opts: BundleBuildOptions, io:
   if (unreadable && unreadable.outcome.status === "error") {
     // a paper that cannot be read is an I/O problem (exit 2), as it is for `build`
     const o = unreadable.outcome;
-    if (opts.json) io.out(JSON.stringify({ status: "error", file: o.file, message: o.message }));
+    emit(io, opts.json, { status: "error", file: o.file, message: o.message });
     const { err } = describeBundle(checked, false);
     for (const line of err) io.err(line);
     return EXIT.usage;
@@ -76,17 +83,14 @@ export async function runBundleBuild(file: string, opts: BundleBuildOptions, io:
   const { def } = checked;
   if (checked.status === "failed" || def === null || checked.hash === null) {
     // nothing is written; the output is `bundle check`'s
-    if (opts.json) {
-      io.out(
-        JSON.stringify({
-          status: "failed",
-          output: null,
-          bytes: null,
-          errors: issues.filter((i) => i.level === "error").map(issueJson),
-          warnings: issues.filter((i) => i.level === "warning").map(issueJson),
-        }),
-      );
-    } else {
+    emit(io, opts.json, {
+      status: "failed",
+      output: null,
+      bytes: null,
+      errors: issues.filter((i) => i.level === "error").map(issueJson),
+      warnings: issues.filter((i) => i.level === "warning").map(issueJson),
+    });
+    if (!opts.json) {
       const { out, err } = describeBundle(checked, false);
       for (const line of out) io.out(line);
       for (const line of err) io.err(line);
@@ -200,17 +204,14 @@ export async function runBundleBuild(file: string, opts: BundleBuildOptions, io:
     fix: "use smaller or fewer images in those papers, or build with `--fonts quiz` or `--fonts none`",
   });
   const finish = (exit: ExitCode, status: "failed" | "built", output: string | null): ExitCode => {
-    if (opts.json) {
-      io.out(
-        JSON.stringify({
-          status,
-          output,
-          bytes: output === null ? null : page.length,
-          errors: issues.filter((i) => i.level === "error").map(issueJson),
-          warnings: issues.filter((i) => i.level === "warning").map(issueJson),
-        }),
-      );
-    } else for (const line of out) io.out(line);
+    emit(io, opts.json, {
+      status,
+      output,
+      bytes: output === null ? null : page.length,
+      errors: issues.filter((i) => i.level === "error").map(issueJson),
+      warnings: issues.filter((i) => i.level === "warning").map(issueJson),
+    });
+    if (!opts.json) for (const line of out) io.out(line);
     return exit;
   };
   if (page.length > maxMb * 1e6) {

@@ -1,0 +1,4 @@
+check
+--log
+check.jsonl
+good.md

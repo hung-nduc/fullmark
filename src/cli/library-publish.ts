@@ -27,6 +27,8 @@ export type LibraryPublishOptions = {
   fonts: string | null;
   dryRun: boolean;
   json: boolean;
+  /** `--log FILE` (`log-file.ts`), with the sync only */
+  log?: string | null;
   plain: boolean;
   /** the program's version, for the pages' footer */
   program: string;
@@ -44,10 +46,16 @@ export async function runLibraryPublish(
 ): Promise<ExitCode> {
   if (opts.on && opts.off) return libraryFail(io, opts.json, "--on and --off cannot be given together");
   if (!opts.on && !opts.off) {
+    if (opts.log != null) {
+      const opened = (await import("./log-file")).openLog(io, opts.log, opts.json);
+      if ("exit" in opened) return opened.exit;
+      io = opened.io;
+    }
     const { runLibrarySync } = await import("./library-sync");
     return runLibrarySync(target, opts, io);
   }
   const sync = [
+    opts.log != null ? "--log" : null,
     opts.withBrief ? "--with-brief" : null,
     opts.noBrief ? "--no-brief" : null,
     opts.uiLang !== null ? "--ui-lang" : null,

@@ -42,6 +42,7 @@ export function register(program: Command, run: Run): void {
     .option("--strict", "warnings count as errors, and nothing is written")
     .option("--built-at <iso>", "pin the build time, so a build is byte-identical across runs (default: now)")
     .option("--json", "print one JSON object on stdout")
+    .option("--log <file>", "also append each --json line to this file, with its time (UTF-8, LF)")
     .addOption(
       declared(
         new Option("--ui-lang <lang>", "the page's language for this build (default: the papers' ui_lang)"),
@@ -83,6 +84,7 @@ export function register(program: Command, run: Run): void {
           fonts: (options.fonts as string | undefined) ?? null,
           plain: Boolean(options.plain) || noColor(),
           json,
+          log: (options.log as string | undefined) ?? null,
           version,
         },
         io,

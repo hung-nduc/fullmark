@@ -129,7 +129,7 @@ ui-lang = "en"
   });
 
   it("keys about one run are refused with their line", () => {
-    for (const key of ["attempt", "grades", "watch", "serve", "open", "port"]) {
+    for (const key of ["attempt", "grades", "watch", "serve", "open", "port", "log"]) {
       expect(errs(`[[build]]\nfiles = ["a.md"]\n${key} = true\n`)).toEqual([
         `3: \`${key}\` is about one run, not about what to build`,
       ]);

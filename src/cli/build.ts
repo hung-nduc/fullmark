@@ -27,7 +27,7 @@ import {
 import { ANSWER_MODES, MATERIALS_CHOICES, UI_LANGS } from "./choices";
 import { loadConfig, realMachine } from "./config";
 import { EXIT, type ExitCode } from "./exit-codes";
-import { fail } from "./fail";
+import { emit, fail } from "./fail";
 import { expandInputs } from "./files";
 import type { LoadedQuiz } from "./load";
 import { shownPath } from "./paths";
@@ -47,6 +47,8 @@ export type BuildOptions = {
   plain: boolean;
   /** `--json`: one object per file on stdout, nothing else */
   json: boolean;
+  /** `--log FILE`: the same lines, appended to a file with their time (`log-file.ts`); null: none */
+  log?: string | null;
   /** `--build-file BUILD`: the entries of this file say what to build, with the `FILE`s as a filter */
   buildFile: string | null;
   /** `--open`: open the page after a single successful build */
@@ -463,6 +465,12 @@ export function runtimeReaders(io: BuildIo): Pick<RunContext, "runtime" | "paper
 
 /** `quiz build FILE...` (COMMANDS.md): each file is checked as `check` does, then written as one page; nothing on errors. */
 export async function runBuild(patterns: readonly string[], opts: BuildOptions, io: BuildIo): Promise<ExitCode> {
+  // `--log` opens first: a folder that is not there stops the run before anything is checked (G2)
+  if (opts.log != null) {
+    const opened = (await import("./log-file")).openLog(io, opts.log, opts.json);
+    if ("exit" in opened) return opened.exit;
+    io = opened.io;
+  }
   // `--serve` is a way of watching, and `--port` a way of serving (COMMANDS.md, G32)
   if (opts.serve && !opts.watch) {
     fail(io, opts.json, "--serve needs --watch");
@@ -615,8 +623,8 @@ export async function runBuild(patterns: readonly string[], opts: BuildOptions, 
     if (progress) showProgress(io, n, jobCount, item.job.file);
     const r = await buildOne(item.job, context);
     if (progress) clearProgress(io);
+    emit(io, opts.json, jsonLine(r, several, opts.replay !== undefined));
     if (opts.json) {
-      io.out(JSON.stringify(jsonLine(r, several, opts.replay !== undefined)));
       for (const line of r.err) io.err(line);
     } else {
       for (const line of r.out) io.out(line);
@@ -642,6 +650,9 @@ export async function runBuild(patterns: readonly string[], opts: BuildOptions, 
       }
     }
   }
-  if (several) io.out(opts.json ? JSON.stringify({ status: "done", ok, failed }) : batchSummary(ok, failed));
+  if (several) {
+    emit(io, opts.json, { status: "done", ok, failed });
+    if (!opts.json) io.out(batchSummary(ok, failed));
+  }
   return exit;
 }

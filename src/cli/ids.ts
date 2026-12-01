@@ -30,6 +30,8 @@ export type Io = {
   newId?: (used: ReadonlySet<string>) => string;
   /** the clock of the library commands; the default is the real one */
   now?: () => Date;
+  /** `--log FILE`: appends one `--json` line to the file, with its time (`src/cli/log-file.ts`, loaded only for `--log`) */
+  log?: (line: Record<string, unknown>) => void;
 };
 
 type FileResult =

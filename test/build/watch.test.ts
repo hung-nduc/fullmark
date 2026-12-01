@@ -2,6 +2,7 @@ import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { type BuildOptions, runBuild, type WatchIo } from "../../src/cli/build";
+import { localIso } from "../../src/cli/time";
 import { DEBOUNCE_MS } from "../../src/cli/watcher";
 import { base } from "../helpers/build";
 import { capture, quiz, tempTree } from "../helpers/cli";
@@ -129,6 +130,15 @@ async function watching(
 
 const text = (dir: string, file: string): string => readFileSync(join(dir, file), "utf8");
 
+/** Expected texts of functions, as test/golden-fn keeps them; `FULLMARK_GOLDEN_UPDATE=1` rewrites them. */
+const golden = (name: string, value: unknown): void => {
+  const file = resolve(import.meta.dirname, "..", "golden-fn", name);
+  const expected = `${JSON.stringify(value, null, 2)}\n`;
+  if (process.env.FULLMARK_GOLDEN_UPDATE === "1") writeFileSync(file, expected);
+  else expect(existsSync(file), name).toBe(true);
+  expect(expected).toBe(readFileSync(file, "utf8"));
+};
+
 describe("build --watch", () => {
   // builds the page three times in process (about 1 s each on this laptop when idle); a loaded 8-core run took over 5 s
   it("builds first, then rebuilds when the quiz is saved, and the page is the page `build` writes", async () => {
@@ -171,6 +181,57 @@ describe("build --watch", () => {
     expect(lines[1]).toMatchObject({ output: null, bytes: null });
     expect(await r.interrupt()).toBe(0);
     expect(JSON.parse(r.out.at(-1) as string)).toEqual({ status: "stopped" });
+  });
+
+  describe("--log", () => {
+    const AT = new Date("2026-11-24T22:21:05+07:00");
+    const logLines = (dir: string): Record<string, unknown>[] =>
+      text(dir, "watch.jsonl")
+        .split("\n")
+        .filter((l) => l !== "")
+        .map((l) => JSON.parse(l));
+
+    // the log of a watch: the first build, a rebuild with errors, a good rebuild, Ctrl+C (test/golden-fn)
+    it("appends one line per build, the failed one included, then `stopped` on Ctrl+C", async () => {
+      const r = await watching({ "q.md": quiz() }, ["q.md"], { log: "watch.jsonl" }, { now: () => AT });
+      await r.save("q.md", quiz("- [x] a\n- [x] b", "title: T", "Q {type=single}"));
+      await r.save("q.md", quiz("- [ ] a\n- [x] b"));
+      expect(await r.interrupt()).toBe(0);
+      const lines = logLines(r.dir);
+      expect(lines.map((l) => l.status)).toEqual(["built", "failed", "built", "stopped"]);
+      // every line carries the clock's time first; the golden keeps it as `<time>`, so the machine's zone is not in it
+      expect(lines.map((l) => Object.keys(l)[0])).toEqual(["time", "time", "time", "time"]);
+      expect(lines.every((l) => l.time === localIso(AT))).toBe(true);
+      golden(
+        "build-watch-log.txt",
+        lines.map((l) => ({ ...l, time: "<time>" })),
+      );
+      // stdout is what it is without --log
+      expect(r.out).toEqual(["q.md: wrote q.html"]);
+    });
+
+    it("under --json it holds the lines stdout holds, with the time first", async () => {
+      const r = await watching({ "q.md": quiz() }, ["q.md"], { log: "watch.jsonl", json: true }, { now: () => AT });
+      await r.save("q.md", quiz("- [ ] a\n- [x] b"));
+      expect(await r.interrupt()).toBe(0);
+      expect(logLines(r.dir).map(({ time, ...rest }) => rest)).toEqual(r.out.map((l) => JSON.parse(l)));
+    });
+
+    it("a missing folder stops the watch before anything is watched", async () => {
+      const t = tempTree({ ".git/keep": "", "q.md": quiz() });
+      trees.push(t);
+      const c = capture(t.dir);
+      const fake = fakes();
+      const code = await runBuild(["q.md"], { ...base, watch: true, log: "nowhere/watch.jsonl" }, {
+        ...c.io,
+        runtimeDir: dist,
+        folderWatch: fake.watch,
+        watchClock: fake.clock,
+      } as WatchIo);
+      expect(code).toBe(2);
+      expect(c.err).toEqual(["--log nowhere/watch.jsonl: the folder nowhere does not exist"]);
+      expect(fake.folders.size).toBe(0);
+    });
   });
 
   it("watches the files the quiz hash covers: an image, and one the quiz starts to use", async () => {

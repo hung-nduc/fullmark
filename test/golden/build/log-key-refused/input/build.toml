@@ -1,0 +1,3 @@
+[[build]]
+files = ["q/good.md"]
+log = "build.jsonl"

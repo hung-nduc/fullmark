@@ -30,7 +30,7 @@ export const BUILD_FILE_KEYS = [
   "materials",
 ] as const;
 /** Flags about one run, not about what to build. */
-const RUN_KEYS = ["attempt", "grades", "watch", "serve", "open", "port"] as const;
+const RUN_KEYS = ["attempt", "grades", "watch", "serve", "open", "port", "log"] as const;
 
 export type BuildEntry = {
   /** the line of the entry's `[[build]]` */

@@ -1,0 +1,47 @@
+[
+  {
+    "time": "<time>",
+    "status": "built",
+    "output": "q.html",
+    "bytes": 250502,
+    "errors": [],
+    "warnings": []
+  },
+  {
+    "time": "<time>",
+    "status": "failed",
+    "output": null,
+    "bytes": null,
+    "errors": [
+      {
+        "rule": "choice.correct-count",
+        "level": "error",
+        "file": "q.md",
+        "line": 5,
+        "message": "a single-answer question needs exactly one [x], not 2",
+        "fix": "mark one choice, or use type=multi"
+      },
+      {
+        "rule": "question.id-missing",
+        "level": "error",
+        "file": "q.md",
+        "line": 5,
+        "message": "the question has no `id`",
+        "fix": "run: quiz ids FILE"
+      }
+    ],
+    "warnings": []
+  },
+  {
+    "time": "<time>",
+    "status": "built",
+    "output": "q.html",
+    "bytes": 250502,
+    "errors": [],
+    "warnings": []
+  },
+  {
+    "time": "<time>",
+    "status": "stopped"
+  }
+]

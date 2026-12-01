@@ -134,6 +134,19 @@ describe("what each command loads", () => {
     expect(textOf(grade)).not.toContain("// src/core/bundle/");
   });
 
+  it("--log's writer is a chunk of its own: no command loads it unless the flag is given (step 11)", () => {
+    const writer = chunkWith("// src/cli/log-file.ts");
+    for (const name of ["main", "check", "build", "bundle-build", "library-publish", "library-sync", "grade"]) {
+      expect(closure(entry(name)), name).not.toContain(writer);
+    }
+    for (const name of ["build", "bundle-build", "library-publish"]) {
+      expect(readFileSync(join(dist, entry(name)), "utf8"), name).toContain(`import("./${writer}")`);
+    }
+    // and it is small: the time, the paths and the file system, nothing of the page builder or the server
+    const text = textOf(closure(writer));
+    for (const marker of [...BUILD_ONLY, ...SERVE_ONLY, ...LIBRARY_ONLY]) expect(text, marker).not.toContain(marker);
+  });
+
   it("the build and replay commands never load the server", () => {
     for (const name of ["build", "replay-command"]) {
       const text = textOf(closure(entry(name)));

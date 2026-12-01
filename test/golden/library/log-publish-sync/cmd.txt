@@ -1,0 +1,5 @@
+library
+publish
+shelf
+--log
+publish.jsonl

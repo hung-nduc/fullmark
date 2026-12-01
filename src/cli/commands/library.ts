@@ -271,6 +271,7 @@ export function register(program: Command, run: Run): void {
     )
     .option("--dry-run", "print what would be added, updated and removed, and write nothing")
     .option("--json", "print the outcome as one JSON object")
+    .option("--log <file>", "also append the --json line to this file, with its time (UTF-8, LF)")
     .option("--plain", "no colours, even in a terminal")
     .action(async (target: string | undefined, options: Record<string, unknown>) => {
       const text = (key: string): string | null => (options[key] as string | undefined) ?? null;
@@ -285,6 +286,7 @@ export function register(program: Command, run: Run): void {
           fonts: text("fonts"),
           dryRun: Boolean(options.dryRun),
           json: Boolean(options.json),
+          log: text("log"),
           plain: Boolean(options.plain) || noColor(),
           program: version,
         },

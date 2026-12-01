@@ -15,7 +15,7 @@ import {
 } from "./build";
 import { type Job, type PlanItem, planBuildFile } from "./build-file";
 import { EXIT, type ExitCode } from "./exit-codes";
-import { fail } from "./fail";
+import { emit, fail } from "./fail";
 import { readFailure, shownPath } from "./paths";
 import { createWatcher, realFolderWatch, realWatchClock } from "./watcher";
 
@@ -103,9 +103,7 @@ export async function runWatch(args: {
       );
       return EXIT.usage;
     }
-    if (opts.json) {
-      io.out(JSON.stringify({ status: "listening", url: server.url, port: server.port, pid: process.pid }));
-    }
+    emit(io, opts.json, { status: "listening", url: server.url, port: server.port, pid: process.pid });
     io.err(`serving at ${server.url}`);
   }
 
@@ -178,7 +176,7 @@ export async function runWatch(args: {
   /** `build`'s output for the first build; for a rebuild one line on stderr, or the errors and what was kept */
   const report = (r: FileResult, state: PageState, firstRound: boolean, seconds: string): void => {
     const several = jobs.length > 1;
-    if (opts.json) io.out(JSON.stringify(jsonLine(r, several, false)));
+    emit(io, opts.json, jsonLine(r, several, false));
     const good = r.status === "built";
     if (firstRound && !opts.json) {
       for (const line of r.out) io.out(line);
@@ -215,16 +213,12 @@ export async function runWatch(args: {
     if (opts.buildFile === null) return null;
     const plan = planBuildFile(opts.buildFile, patterns, opts, io.cwd);
     if (!plan.ok) {
-      if (opts.json) {
-        io.out(
-          JSON.stringify({
-            status: "error",
-            ...(plan.file ? { file: plan.file } : {}),
-            message: plan.message,
-            ...(plan.errors ? { errors: plan.errors } : {}),
-          }),
-        );
-      }
+      emit(io, opts.json, {
+        status: "error",
+        ...(plan.file ? { file: plan.file } : {}),
+        message: plan.message,
+        ...(plan.errors ? { errors: plan.errors } : {}),
+      });
       io.err(plan.file ? `${plan.file}: ${plan.message}` : plan.message);
       for (const d of plan.details) io.err(d);
       io.err("kept the last good pages");
@@ -326,7 +320,7 @@ export async function runWatch(args: {
   await running;
   await watcher.idle();
   if (server !== null) await server.stop();
-  if (opts.json) io.out(JSON.stringify({ status: "stopped" }));
+  emit(io, opts.json, { status: "stopped" });
   io.err("stopped");
   return EXIT.done;
 }

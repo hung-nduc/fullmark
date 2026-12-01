@@ -55,7 +55,7 @@ const FILE_OPTIONS: Record<string, "md" | "json"> = {
   "--review": "json",
   "--since": "json",
 };
-const PATH_OPTIONS = new Set(["--config", "--build-file", "--output", "-o", "--out", "--into", "--autosave"]);
+const PATH_OPTIONS = new Set(["--config", "--build-file", "--output", "-o", "--out", "--into", "--autosave", "--log"]);
 
 /** Where the walk of the typed words ended. */
 type Position = {

@@ -18,6 +18,8 @@ Options:
   --build-file <build>  build what a build file lists (TOML): its [[build]]
                         entries, in order
   --json                print one JSON object per file on stdout
+  --log <file>          also append each --json line to this file, with its time
+                        (UTF-8, LF)
   --open                open the page after building (one file)
   --print               write a printable exam paper (static HTML, black on
                         white) instead of the page
