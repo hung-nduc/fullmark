@@ -36,7 +36,7 @@ The full table, with what each step contains and when it is done, is [TECHNICAL_
 | 8 | Rapid response: `view: rapid`, one question at a time (1.3) | done, archived: [plans/archive/STEP8.md](plans/archive/STEP8.md), its decided gaps in [plans/archive/STEP8-GAPS.md](plans/archive/STEP8-GAPS.md) |
 | 9 | Several quizzes in one file: `quiz bundle build` and `check`, modes `free`, `level` and `exam` (1.4) | done, archived: [plans/archive/STEP9.md](plans/archive/STEP9.md), its decided gaps in [plans/archive/STEP9-GAPS.md](plans/archive/STEP9-GAPS.md) |
 | 10 | Tidy, fix, and three small features: `quiz bundle grade`, the styled guide, `library list` filters (1.5) | done, archived: [plans/archive/STEP10.md](plans/archive/STEP10.md), its decided gaps in [plans/archive/STEP10-GAPS.md](plans/archive/STEP10-GAPS.md) |
-| 11 | Three features: `--log FILE`, `--background` for the one-shot server, Retry missed across a course (1.6) | G1 to G19 decided ([plans/STEP11-GAPS.md](plans/STEP11-GAPS.md)), 11a and 11b in `main`, 11c briefed: [plans/STEP11.md](plans/STEP11.md) |
+| 11 | Three features: `--log FILE`, `--background` for the one-shot server, Retry missed across a course (1.6) | G1 to G19 decided ([plans/STEP11-GAPS.md](plans/STEP11-GAPS.md)), 11a, 11b and 11c in `main`, G20 to G23 with the owner: [plans/STEP11.md](plans/STEP11.md) |
 
 ## Plans (`plans/`)
 
