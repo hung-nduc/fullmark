@@ -27,9 +27,9 @@ When the reader of stdout closes it early (`quiz library list | head -1`), the c
 
 | Option | Meaning |
 |---|---|
-| `--json` | Print the outcome as one JSON object on stdout. Human text goes to stderr. With `--json`, a command never prompts. Commands that run the one-shot server (`serve`, `review`, `brief --web`, `grade --web`, `library take`) first print a `listening` line, so the outcome is the second line: see `serve`. Content found wrong (check errors, a hash mismatch, invalid grades, a duplicate id) keeps the command's own status, such as `failed` or `problems`. A failure to run is `{"status": "error", "message"}`, with `"file"` when it concerns one input and `"errors": [{"file", "line", "message", "fix"}]` for a malformed config; its human text also goes to stderr |
+| `--json` | Print the outcome as one JSON object on stdout. Human text goes to stderr. With `--json`, a command never prompts. Commands that run the one-shot server (`serve`, `review`, `brief --web`, `grade --web`, `library take`, `bundle serve`) first print a `listening` line, so the outcome is the second line: see `serve`. Content found wrong (check errors, a hash mismatch, invalid grades, a duplicate id) keeps the command's own status, such as `failed` or `problems`. A failure to run is `{"status": "error", "message"}`, with `"file"` when it concerns one input and `"errors": [{"file", "line", "message", "fix"}]` for a malformed config; its human text also goes to stderr |
 | `--log FILE` | Append the lines `--json` prints to `FILE` as well, on the commands that write pages: `build` (with `--watch`, `--serve` and a build file), `bundle build`, and the sync form of `library publish` (with `NAME --on | --off` it exits `2`, as the sync's other options do). Each line is exactly the line `--json` prints, with one key added first, `"time"`, the local time with its offset (`"2026-11-24T22:21:05+07:00"`). The file is UTF-8 with LF line ends and no BOM on every system (PowerShell's `>` writes UTF-16, which is why the flag exists); it is appended to, and created when missing. A folder that does not exist exits `2` before anything is built. With `--json` as well, both are written; stderr stays human with or without it. Any other command refuses it as an unknown option. A build file has no `log` key |
-| `--background` | Run the one-shot server in the background and give the prompt back at once, on every one-shot server: `serve`, `review`, `brief --web`, `grade --web`, `library take`, `library review`, `library grade --web`. See `serve`, "In the background". With `--watch` it exits `2`: that server is not one-shot |
+| `--background` | Run the one-shot server in the background and give the prompt back at once, on every one-shot server: `serve`, `review`, `brief --web`, `grade --web`, `library take`, `library review`, `library grade --web`, `bundle serve`. See `serve`, "In the background". With `--watch` it exits `2`: that server is not one-shot |
 | `--plain` | Plain text with no colours, even in a terminal. `NO_COLOR` does the same |
 | `--open` / `--no-open` | Open, or don't open, the page in the default browser |
 | `--port N` | Port on 127.0.0.1 for the one-shot server. Default: a free port |
@@ -234,7 +234,7 @@ quiz bundle build BUNDLE.yaml [-o OUT] [--profile P] [--config TOML] [--strict]
 
 Checks the bundle as `quiz bundle check` does, then writes one self-contained HTML page holding every paper, in order, next to the file as `<id>.html` unless `-o` says otherwise. Nothing is written if the check finds errors. `--fonts quiz` means the papers' shared font; `--ui-lang` applies to every paper, after the papers are compared. The size check of `build` applies to the whole page, and over `warn-mb` its message names the three heaviest papers. `--json` prints one line, as `build`'s, and `--log` appends it. `--watch`, `--print`, `--serve` and `--seed` are not for bundles: each exits `2` with a line saying so. Exit codes are `build`'s.
 
-A single-quiz page from `quiz build` is never a bundle and never changes because bundles exist. Serving and replaying a bundle as a whole (`bundle serve`, `bundle replay`, `bundle stats`) and the library's sessions and registered bundles come later ([proposals/multi-quiz-bundle.md](proposals/multi-quiz-bundle.md)).
+A single-quiz page from `quiz build` is never a bundle and never changes because bundles exist. A course is served as a whole by [`quiz bundle serve`](#quiz-bundle-serve) and replayed by [`quiz bundle replay`](#quiz-bundle-replay) (new in 1.7); `bundle stats` and the library's sessions and registered bundles come later ([proposals/multi-quiz-bundle.md](proposals/multi-quiz-bundle.md)).
 
 ### quiz bundle grade
 
@@ -247,6 +247,51 @@ quiz bundle grade BUNDLE.yaml RESULTS... [--json]
 `RESULTS` is a sitting file (from an `exam` bundle), or the `results-v2` files of one `free` or `level` sitting: every file carries the same `bundle.hash` and `bundle.sitting`. The bundle file is checked first, as `quiz bundle check` does, and its papers are the `--quiz` files: each paper is graded on its own, as `quiz grade` grades it, each paper's report written beside its results file as `quiz grade` writes it (with `--json`, its `-grades.json` template too); then one overall line follows: `Overall 45 of 64 points, 70%`, points waiting for a grader shown as `quiz grade` shows them. There is no overall pass mark. With `--json`, the papers as `quiz grade --json` reports several files, and `"overall": {"earned", "possible", "pending", "percent"}` beside them.
 
 Exit `2` when the files belong to different sittings or to another bundle (the message names which), when a file is neither a sitting file nor a `results-v2` with a `bundle`, or when the bundle file does not pass its check. A paper of the bundle with no results among the files counts as not taken, 0 of all its questions' points (the only total known without its file, even when the paper draws from a bank), so the overall line is always over the whole course; a paper's result is its last submit of the whole paper (or its bank draw) in the sitting, never a one-part attempt or a Retry missed; stderr names it, and `--json` lists it with `"taken": false`.
+
+### quiz bundle serve
+
+**new in 1.7**: a course on the one-shot server.
+
+```text
+quiz bundle serve BUNDLE.yaml [--out DIR] [--timeout SECONDS] [--open | --no-open] [--focus] [--port N]
+                  [--profile P] [--config TOML] [--fonts quiz|all|none] [--json] [--background]
+```
+
+Checks the bundle as `quiz bundle check` does (exit `1` on errors, nothing served), builds its page in memory with the server module, as `serve` builds a quiz's, and serves it on 127.0.0.1. It is `serve`'s one-shot server, taking submits keyed by paper and ending on the course's own condition (TECHNICAL_DESIGN.md, section 7, seam 6):
+
+- **Under `exam`** it takes one submit, **Submit all** (or the sitting's deadline), writes the sitting file, and ends.
+- **Under `free` and `level`** it takes each paper's whole submit (the whole paper or its bank draw) as it comes, writes that paper's `results-v2`, and ends when every paper has one: the finished course. A paper taken again before then writes a new file.
+- A one-part attempt, a Retry missed and the practice across the course are never sent: they are practice, as on a served single page.
+- `--timeout` (default `1800`, `0` waits forever) or Ctrl+C ends it early; the files already written stay.
+
+| Option | Meaning |
+|---|---|
+| `--out DIR` | The folder the files go to, made when missing. Default: the bundle file's folder. Each file is named as the page's **Download results** names it (`<quiz id>-results-<stamp>.json`, or `<bundle id>-sitting-<stamp>.json`). An existing file named as `--out` exits `2` before serving |
+| `--timeout SECONDS` | As `serve`'s. Under `exam`, a timeout shorter than the bundle's `time_limit` plus five minutes exits `2` before serving, saying so |
+| `--json` | The `listening` line first, as `serve`'s; under `free` and `level`, `{"status": "received", "quiz", "results"}` as each paper's file is written; last, `{"status": "submitted", "results": [...], "overall": {"earned", "possible", "pending", "percent"}}` (the overall as `quiz bundle grade` computes it), or `{"status": "timeout" \| "interrupted", "results": [...]}` with the files written so far |
+| `--background` | As on every one-shot server ([`quiz serve`](#quiz-serve), "In the background"); its `"results"` is the `--out` folder |
+
+`--open`, `--no-open`, `--focus`, `--port`, `--profile`, `--config` and `--fonts` are `serve`'s. There is no `--autosave` and no `--section`: the browser's own storage resumes a sitting in the same browser.
+
+Exit: `0` finished, `1` the bundle's check fails, `2` timeout, interrupted, or usage error.
+
+### quiz bundle replay
+
+**new in 1.7**: one learner's sitting, as a page.
+
+```text
+quiz bundle replay BUNDLE.yaml RESULTS... [--grades GRADES...] [-o OUT] [--open | --no-open]
+                   [--fonts quiz|all|none] [--built-at ISO] [--ui-lang en|vi] [--json]
+```
+
+Writes one bundle page opened on the **finished course**, each paper in its replay state (as [`quiz replay`](#quiz-replay) writes a quiz's), from a sitting file or the `results-v2` files of one `free` or `level` sitting. The bundle file is checked first, as `quiz bundle check` does.
+
+- `--grades` files are matched to their paper by `quizHash`; without them, each results file's own `-grades.json` beside it is used when it exists, as `replay` does.
+- A paper with no file among `RESULTS` shows as not taken, as `quiz bundle grade` counts it.
+- Retry missed and the practice across the course work as practice, under a replay key, and never touch the replayed attempts.
+- Default output, as `replay`'s: the first `RESULTS` with `-replay.html`; it opens, unless `--no-open`.
+
+Exit `2` as `quiz bundle grade` refuses (files of different sittings or another bundle, a file that is neither a sitting file nor a bundle's `results-v2`, a bundle that fails its check); exit `1` for a paper's file taken on another version of that paper, naming it, as `replay` does.
 
 ### quiz bundle check
 
@@ -497,7 +542,7 @@ Writes the quiz page **already submitted** with the learner's attempt: their ans
 
 | Argument or option | Meaning |
 |---|---|
-| `RESULTS...` | The `*-results-*.json` files the page exported. Several: see [Several files](#several-files), one page per attempt (a sitting file is refused with exit `2`: one page for a bundle's sitting is `bundle replay`, which comes later) |
+| `RESULTS...` | The `*-results-*.json` files the page exported. Several: see [Several files](#several-files), one page per attempt (a sitting file is refused with exit `2`, pointing to [`quiz bundle replay`](#quiz-bundle-replay), which makes one page of a bundle's sitting) |
 | `--quiz FILE` | The quiz `.md` the attempt was taken on. Parsed, but `check` is not run: the attempt already happened on this text |
 | `--grades GRADES` | Show these grades for essays and code. Default: `<RESULTS without .json>-grades.json` beside the results file, if it exists (the name `grade --json` writes); otherwise they show as pending. A grades file is checked against the quiz as `quiz grade` does, so one for another version of the rubric exits 1. One results file only |
 | `-o`, `--output OUT` | Output path. Default: `RESULTS` with `-replay.html`, so a replay never overwrites a page built from the source. With several files, a folder |
