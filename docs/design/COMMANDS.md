@@ -263,7 +263,7 @@ Checks each paper under its profile, as `check` does, then the bundle's own rule
 **changed**: adds `--section`, takes only the quiz source (0.x also took a built page), and drops `--once`: it always exits after one submit.
 
 ```text
-quiz serve FILE [--out RESULTS] [--timeout SECONDS] [--open]
+quiz serve FILE [--out RESULTS] [--timeout SECONDS] [--open | --no-open]
                 [--focus] [--section S] [--autosave PROGRESS] [--port N]
                 [--profile P] [--config TOML] [--fonts quiz|all|none] [--json] [--background]
 ```
@@ -275,7 +275,7 @@ Serves the page on 127.0.0.1. When the learner presses **Submit** (or **Finish**
 | `FILE` | The quiz `.md`. Given a `.html`, `serve` exits 2 with "serve takes the quiz source; to collect results from a built page, use its **Download results** button" |
 | `--out RESULTS` | Results file. Default: `<quiz-id>-results-<time>.json` next to the source |
 | `--timeout SECONDS` | Default `1800`. `0` waits forever. Exits 2 on timeout |
-| `--open` | Open the page in the browser |
+| `--open` / `--no-open` | Open the page in the browser. Nothing opens by default, so `--no-open` changes nothing unless it follows `--open` |
 | `--focus` | Tick **Focus mode** on the start screen, so pressing Start enters fullscreen with the sidebar closed (TECHNICAL_DESIGN.md, section 8). A page cannot go fullscreen without a click |
 | `--section S` | Serve only this section. Results record `plan.source: "section"` |
 | `--autosave PROGRESS` | Keep the attempt in progress in this file, so it resumes after the server or the browser closes. The file is a `results-v2` document whose attempt is still in progress, written atomically at most once a second. Started again with the same file, the page offers to resume it. The file is matched by its `quizHash`, which names one quiz and one version; its attempt's phase is `answering`. A file for another version, one that is not a results file, one already submitted, or one for another section exits 1, saying why, and is left alone. The same file as `--out` exits 2, since this one is deleted once the results are written. The browser's storage is not used, so the file is the only copy. Temp files a killed run left beside the file (`.NAME.<8 hex>.tmp`, in its folder, nothing else) are removed when the server starts and when the results are written |
@@ -294,7 +294,7 @@ Exit: `0` submitted, `1` check errors in `FILE`, `2` timeout, interrupted (Ctrl+
 **changed**: drops `--once`, as `serve` does.
 
 ```text
-quiz review FILE [--out REVIEW] [--since REVIEW] [--open]
+quiz review FILE [--out REVIEW] [--since REVIEW] [--open | --no-open]
                  [--timeout SECONDS] [--port N] [--json]
 ```
 
@@ -320,7 +320,7 @@ A form where the learner judges every question: keep, fix or drop, with a reason
 | `FILE` | The quiz `.md` only, as for `serve`: a built page is refused with exit 2 |
 | `--out REVIEW` | Default: `review.json` next to the quiz. An existing file is merged into |
 | `--since REVIEW` | Ask only about questions that are new or changed since this review, and merge into it. It is read and written, so `--out` may be left out; an `--out` naming another file exits 2, "--since merges into its own review: leave out --out" |
-| `--timeout`, `--open`, `--port` | As for `serve`, so the timeout is `1800` seconds. The server exits after the first **Finish** |
+| `--timeout`, `--open` / `--no-open`, `--port` | As for `serve`, so the timeout is `1800` seconds. The server exits after the first **Finish** |
 | `--json` | `{"status", "review", "keep", "fix", "drop"}` |
 
 A review file whose `fix` or `drop` entry lacks its `source` is refused (exit 2 for `quiz review`, also with `--since`; `check --review` and `inspect --review` give the reader's usual message), naming the entry. `--profile` and `--config` are as for `check`. A survey (`kind: survey`) has no key to judge: `quiz review` on one exits 2 before serving, "a survey has no answer key to review". A `scale` question in a graded quiz is judged like any other. With `--since`, when no question is new or changed since the review, nothing is served: it prints "nothing new or changed since your review of 28 Oct" (the date as `inspect --review` writes it) and exits 0, with `{"status":"unchanged","review":PATH}` under `--json`, and the file is not touched.
@@ -422,7 +422,7 @@ Exit: `0` written, `2` usage error, timeout, form cancelled, `--tui` without a t
 
 ```text
 quiz grade RESULTS... --quiz FILE... [-o OUT] [--grades GRADES] [--json] [--plain]
-quiz grade RESULTS --quiz FILE... --web [--grades GRADES] [--name NAME] [--open]
+quiz grade RESULTS --quiz FILE... --web [--grades GRADES] [--name NAME] [--open | --no-open]
                    [--timeout SECONDS] [--port N] [--json]
 ```
 
@@ -470,7 +470,7 @@ Re-grades an attempt with the shared grader and writes a report: score, per-sect
 | `--json` | Write `*-report.json` instead of Markdown, plus a `*-grades.json` template holding each rubric's structure with empty cells. An existing `*-grades.json` is never overwritten: the template is skipped with a warning that says to delete the file for a fresh one |
 | `--web` | Grade by hand in a form: the answer next to the rubric, inputs limited to valid steps or bands, a running total. With `--grades`, that file's grades are pre-filled to accept or adjust ("Pre-filled grades", below). Writes a new grades file with `kind: human`, each pre-filled question carrying `reviewed`, the grader it was pre-filled from, then the report. Waits `1800` seconds by default, as for `serve` |
 | `--name NAME` | With `--web`: the human grader's name. Without it, the form asks. Without `--web`: exit 2, "--name names the grader of --web" |
-| `--timeout`, `--open`, `--port` | With `--web`, as for `serve`: the timeout is `1800` seconds |
+| `--timeout`, `--open` / `--no-open`, `--port` | With `--web`, as for `serve`: the timeout is `1800` seconds |
 
 **Before it serves**, `--web` refuses, in this order: several results files, `--name` without `--web` (exit 2); then a `--grades` file as `quiz grade --grades` refuses it (exit 1, nothing served); then the results file and the quiz as `quiz grade` refuses them, with the same exits and messages (a hash mismatch exits 1); then an attempt with nothing to grade: it serves nothing, writes nothing, prints "nothing to grade: no essay or code question was answered; quiz grade RESULTS --quiz FILE writes the report" and exits 0 (`{"status":"nothing-to-grade"}` under `--json`); then an existing grades file: exit 2, "RESULTS-grades.json already holds grades; move it away, or adjust it with --grades". An existing file that is an empty template (`grader: null` and every component, note and text `null`) is replaced. An existing file that `--grades` itself names is not refused either: it is the usual way to review an agent's grades (`--grades RESULTS-grades.json`), and **Save grades** replaces it atomically; a timeout or Ctrl+C leaves it byte for byte.
 

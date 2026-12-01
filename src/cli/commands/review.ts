@@ -17,6 +17,7 @@ export function register(program: Command, run: Run): void {
     )
     .option("--timeout <seconds>", "how long to wait for Finish; 0 waits forever (default 1800)")
     .option("--open", "open the form in the default browser")
+    .option("--no-open", "do not open the form (the default)")
     .option("--port <n>", "the port on 127.0.0.1 (default: a free one)")
     .option("--profile <name>", "the check profile; overrides the quiz's profile")
     .option("--config <toml>", "use this config file instead of the nearest fullmark.toml")

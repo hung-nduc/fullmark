@@ -21,6 +21,7 @@ export function register(program: Command, run: Run): void {
     .option("--web", "grade by hand in a form on 127.0.0.1, then write the grades file and the report")
     .option("--name <name>", "with --web: the human grader's name (default: the form asks)")
     .option("--open", "with --web: open the form in the browser")
+    .option("--no-open", "with --web: do not open the form (the default)")
     .option(
       "--timeout <seconds>",
       "with --web: give up after this long without Save grades (default 1800; 0 waits forever)",

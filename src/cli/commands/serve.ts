@@ -15,6 +15,7 @@ export function register(program: Command, run: Run): void {
     .option("--out <results>", "the results file (default: <quiz-id>-results-<time>.json next to the quiz)")
     .option("--timeout <seconds>", "how long to wait for a submit; 0 waits forever (default 1800)")
     .option("--open", "open the page in the default browser")
+    .option("--no-open", "do not open the page (the default)")
     .option("--port <n>", "the port on 127.0.0.1 (default: a free one)")
     .option("--profile <name>", "the check profile; overrides the quiz's profile")
     .option("--config <toml>", "use this config file instead of the nearest fullmark.toml")
