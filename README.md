@@ -6,21 +6,21 @@ You write a quiz in Markdown. `quiz build` checks it and writes a single self-co
 
 An example: [biomed-quizzes](https://hung-nduc.github.io/biomed-quizzes/), a shelf of practice quizzes for biomedical engineering courses, published with `quiz library publish`. Each quiz opens in the browser and grades itself.
 
-**This is fullmark 1.0 (now `1.5.0`), a rewrite in TypeScript.** It isn't published to npm: it's installed from a packed tarball (`npm pack`, then `npm install -g` on the file). The Python prototype, fullmark 0.x, is at the tag `v0.10.2` and lives on as `fullmark-py` (<https://github.com/hung-nduc/fullmark-py>). 1.0 isn't compatible with it: [docs/design/fullmark-migration.md](docs/design/fullmark-migration.md) explains why.
+**This is fullmark 1.0 (now `1.6.0`), a rewrite in TypeScript.** It isn't published to npm: it's installed from a packed tarball (`npm pack`, then `npm install -g` on the file). The Python prototype, fullmark 0.x, is at the tag `v0.10.2` and lives on as `fullmark-py` (<https://github.com/hung-nduc/fullmark-py>). 1.0 isn't compatible with it: [docs/design/fullmark-migration.md](docs/design/fullmark-migration.md) explains why.
 
 ## What works today
 
 | Area | Commands |
 |---|---|
 | Check and fix a quiz | `check` (with `--review`), `rules`, `ids`, `inspect`, `review` (judge each question, with `--since`) |
-| Make the page or the paper | `build` (with `--print`, `--answers`, `--seed`, `--answer-sheet`, a build file, `--watch` and `--serve`) |
-| Take it with the answers sent back | `serve` (with `--section`, `--focus`, `--autosave`) |
+| Make the page or the paper | `build` (with `--print`, `--answers`, `--seed`, `--answer-sheet`, a build file, `--watch`, `--serve` and `--log`) |
+| Take it with the answers sent back | `serve` (with `--section`, `--focus`, `--autosave` and `--background`) |
 | Grade and look back | `grade` (with `--web` and `--web --grades`), `replay`, `stats` |
 | Start a quiz | `new`, `template`, `brief` (through flags, `--tui` or `--web`) |
 | Learn the syntax | `guide` (the authoring guide), `agent-guide` (the rules for AI agents); the Claude Code skill is `skill/SKILL.md` |
 | Complete with Tab | `shell-init SHELL` prints the script for PowerShell, bash, zsh or fish; one line in the shell's start-up file, and Tab completes commands, flags, values and the library's quiz names |
 
-Steps 1 to 6 are done, the library and the move from 0.x included (the plans: [docs/plans/archive/](docs/plans/archive/)); steps 7 (the guides, Tab completion), 8 (rapid response, `view: rapid`, 1.3.0) and 9 (several quizzes in one file, `quiz bundle`, 1.4.0) are done, and step 10 (a refactor, a bug sweep, `quiz bundle grade`, the styled `quiz guide`, filters on `quiz library list`, 1.5.0) is done in 1.5.0.
+Steps 1 to 6 are done, the library and the move from 0.x included (the plans: [docs/plans/archive/](docs/plans/archive/)); steps 7 (the guides, Tab completion), 8 (rapid response, `view: rapid`, 1.3.0) and 9 (several quizzes in one file, `quiz bundle`, 1.4.0) are done, and step 10 (a refactor, a bug sweep, `quiz bundle grade`, the styled `quiz guide`, filters on `quiz library list`, 1.5.0) is done in 1.5.0, and step 11 (`--log FILE`, `--background` for the one-shot servers, Retry missed across a course) is done in 1.6.0. `--background` was tested on Windows on a VM, and will be in CI's `windows-latest` job once the owner has pushed.
 
 ## Try it from source
 

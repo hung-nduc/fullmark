@@ -1,1 +1,1 @@
-fullmark 1.5.0
+fullmark 1.6.0

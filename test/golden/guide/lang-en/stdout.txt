@@ -739,6 +739,10 @@ quiz bundle build exam.yaml
 
 `check` lists every finding with its file and line and the fix; `build` checks the same way, then writes `<id>.html` next to the file. The page opens on the course's home, where the learner chooses a paper (or starts the sitting, under `exam`).
 
+**Keeping a record, and serving.** `quiz build` and `quiz bundle build` take `--log FILE`: it appends the lines `--json` prints, each with the time first, to a UTF-8 file with LF line ends, so it is the way to keep a build's record in PowerShell, whose `>` writes UTF-16. A one-shot server (`quiz serve quiz.md`) takes `--background`: the prompt comes back at once with the URL and the log's path, which is how to keep working in PowerShell, where `&` does not run a command in the background. The results file appearing is the sign that the learner has submitted.
+
+**A finished course.** When every paper is done, the course's overall card offers **Retry N missed**: one untimed practice of the questions not fully right across every paper, in the course's order, which the learner can narrow by leaving a missed square out on the grid. It never changes a paper's result or the overall score.
+
 **What comes back.** Under `free` and `level` the learner downloads one results file per paper, as from a single quiz, and `quiz grade` grades each as usual. Under `exam` the page writes **one sitting file** after Submit all, `<id>-sitting-YYYYMMDD-HHMMSS.json`, holding every paper's results. `quiz grade` reads it, grading each paper on its own against the quizzes given with `--quiz`, one for each paper (it finds each by the quiz's hash):
 
 ```text

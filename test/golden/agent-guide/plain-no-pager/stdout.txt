@@ -81,6 +81,12 @@ Decide from the code first, then read the `--json` output.
 2. The last line is `{"status": "submitted", ...}` or the command's own status object, or `{"status": "timeout"}`. The exit code matches: `0` done, `2` timeout.
 3. Read the file the last line names.
 
+With `--background` the command gives the prompt back at once, for a runner that cannot hold a process (PowerShell, where `&` does not): it prints the listening line with `"results"` (the file the copy will write) and `"log"` (the copy's output) added, and exits `0`, and the copy serves on. Completion is then the results file appearing; the exit code and the last line are the copy's and are only in the log. `quiz library take`, `library review` and `library grade --web` name no results file: look for completion in `quiz library info NAME`. A copy that fails (check errors, a busy port) makes the command exit with the copy's code and print what it printed.
+
+`--log FILE` on `quiz build`, `quiz bundle build` and `quiz library publish` appends the lines `--json` prints, each with a `"time"` first, to a UTF-8 file: use it to keep a build's record without redirecting (PowerShell's `>` writes UTF-16).
+
+A finished course page offers **Retry N missed** across every paper: an untimed practice that never changes a paper's result or the overall score.
+
 `quiz serve` takes the quiz `.md`, never a built page. `serve`, `review`, `brief --web` and `grade --web` wait 1800 seconds; `library take` waits forever.
 
 ## 6. Where to look next

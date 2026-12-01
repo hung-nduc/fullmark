@@ -19,6 +19,7 @@ Options:
   --name <name>        with --web: the human grader's name (default: the form
                        asks)
   --open               with --web: open the form in the browser
+  --no-open            with --web: do not open the form (the default)
   --timeout <seconds>  with --web: give up after this long without Save grades
                        (default 1800; 0 waits forever)
   --port <n>           with --web: the port on 127.0.0.1 (default: a free one)

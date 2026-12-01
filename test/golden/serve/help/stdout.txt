@@ -13,6 +13,7 @@ Options:
   --timeout <seconds>    how long to wait for a submit; 0 waits forever (default
                          1800)
   --open                 open the page in the default browser
+  --no-open              do not open the page (the default)
   --port <n>             the port on 127.0.0.1 (default: a free one)
   --profile <name>       the check profile; overrides the quiz's profile
   --config <toml>        use this config file instead of the nearest
