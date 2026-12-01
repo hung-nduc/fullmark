@@ -83,3 +83,13 @@ Each gap as it was put to the owner, with the decision under it. The plan is [ST
 **G17. `--log` on `library publish NAME --on | --off`.** G1 named `library publish`, which has two forms; only the sync writes pages. **Recommendation:** `--log` with the sync form only; with `--on` or `--off` it exits `2`, as the sync's other options do there. Written into COMMANDS.md, `quiz library publish`. (11a)
 
 **Decided by the owner on 2026-12-01, as recommended.**
+
+### Raised in 11b's review
+
+**G18. `"results"` for the library's one-shot servers.** `library take`, `library review` and `library grade --web` file what they write in the library under a stamp chosen at the submit, so the parent cannot name the file before it. COMMANDS.md says the parent adds `"results"`. **Recommendation:** leave `"results"` out of the parent's line for those three (as 11b built it), and say so in COMMANDS.md: their completion shows in `quiz library info NAME` (its last attempt) and in the log.
+
+**Decided by the owner on 2026-12-01, as recommended.**
+
+**G19. The copy's two streams in one log.** G16 says a copy that fails first has its stdout replayed on stdout and its stderr on stderr, but the copy writes both into one log file, so the parent cannot tell them apart. **Recommendation:** as 11b built it: a line that is a JSON object goes to stdout, every other line to stderr. That is exact under `--json` (the one case a script reads); without `--json`, human lines the copy printed on stdout come out on stderr. COMMANDS.md says so. The other way, a second file per copy (`serve-<pid>.err`), is exact in both cases at the cost of a second path to report and clean.
+
+**Decided by the owner on 2026-12-01, as recommended.**
