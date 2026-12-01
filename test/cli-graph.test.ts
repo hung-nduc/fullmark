@@ -140,7 +140,7 @@ describe("what each command loads", () => {
       expect(closure(entry(name)), name).not.toContain(writer);
     }
     for (const name of ["build", "bundle-build", "library-publish"]) {
-      expect(readFileSync(join(dist, entry(name)), "utf8"), name).toContain(`import("./${writer}")`);
+      expect(textOf(closure(entry(name))), name).toContain(`import("./${writer}")`);
     }
     // and it is small: the time, the paths and the file system, nothing of the page builder or the server
     const text = textOf(closure(writer));
