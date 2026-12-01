@@ -73,3 +73,13 @@ Each gap as it was put to the owner, with the decision under it. The plan is [ST
 **G15. Recording the Windows VM.** Since 2026-11-30 this laptop has a Windows 11 VM, `win11-dev`, and a script, `fullmark-win` (in `~/.local/bin`, outside the repository), that pushes the checkout's `HEAD` and uncommitted tracked changes to it and runs `npm test`, chosen Vitest files, or the CLI there. Its baseline at 1.5.0 (`e4cbc7a2`): 4397 passed, 0 failed, 7 skipped (bash, zsh, fish and the TUI's pty), the PowerShell completion test included; Playwright has never run there. No doc names it. **Recommendation:** write it into CLAUDE.md and this step's Rules: a slice that touches paths, spawning, signals, `--open`, shell completion, config locations or console output runs `fullmark-win` on its branch, and its review reports the Windows result; what needs a person at the screen (Tab in Windows Terminal, Ctrl+C, `--open` starting Edge, `npm install -g` of the tarball) is the owner's, over RDP.
 
 **Decided by the owner on 2026-12-01, as recommended.**
+
+### Raised while writing the decisions down
+
+**G16. A `--background` copy that fails before it listens.** The copy can stop before its `listening` line: check errors in the quiz (exit `1`), a busy `--port`, an unreadable file, a library lock (exit `2`). The design says what the parent prints once the copy listens, and nothing about this. **Recommendation:** the parent waits, with no time limit of its own, until the copy prints its `listening` line or exits; if it exits first, the parent prints what the copy printed (stdout to stdout, stderr to stderr, so `--json` still gives the copy's one line such as `{"status": "failed", …}`) and exits with the copy's code; the log stays in place. Written into COMMANDS.md, `quiz serve`, "In the background". (11b)
+
+**Decided by the owner on 2026-12-01, as recommended.**
+
+**G17. `--log` on `library publish NAME --on | --off`.** G1 named `library publish`, which has two forms; only the sync writes pages. **Recommendation:** `--log` with the sync form only; with `--on` or `--off` it exits `2`, as the sync's other options do there. Written into COMMANDS.md, `quiz library publish`. (11a)
+
+**Decided by the owner on 2026-12-01, as recommended.**
