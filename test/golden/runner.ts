@@ -175,7 +175,9 @@ export async function runCase(c: Case): Promise<Run> {
     for (const [rel, bytes] of after) {
       const was = before.get(rel);
       if (was === undefined || !was.equals(bytes)) {
-        files.set(rel, Buffer.from(normalise(bytes.toString("utf8"), tmp, false), "utf8"));
+        // a `--log` file holds the paths `--json` prints, so it is normalised as stdout is (the others byte for byte)
+        const slashes = rel.endsWith(".jsonl");
+        files.set(rel, Buffer.from(normalise(bytes.toString("utf8"), tmp, slashes), "utf8"));
       }
     }
     return {
