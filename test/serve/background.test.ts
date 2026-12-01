@@ -72,7 +72,18 @@ afterEach(async () => {
   }
   // the copy holds its log open until it is gone, and Windows will not remove a folder with an open file in it
   for (const pid of stopped) await until("the copy's end", () => !alive(pid));
-  for (const dir of folders.splice(0)) rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+  // a killed copy's folder is released a moment after the process is gone on Windows
+  for (const dir of folders.splice(0)) {
+    for (let tries = 0; ; tries++) {
+      try {
+        rmSync(dir, { recursive: true, force: true });
+        break;
+      } catch (error) {
+        if (tries >= 100) throw error;
+        await new Promise((r) => setTimeout(r, 100));
+      }
+    }
+  }
 });
 
 const attempt: Attempt = {
