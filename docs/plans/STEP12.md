@@ -4,7 +4,7 @@
 
 A new session picks up from this section alone; it needs no earlier chat.
 
-> **Drafted on 2026-12-01**, after 1.6.0 shipped ([archive/STEP11.md](archive/STEP11.md)), on the owner's word: plan and build 12a first. 12a wins back room in the page runtime, which had 2.2 KB left under its 64 KB gzipped budget after step 11 (step 11, G20). **G1 to G4 are with the owner**, and so is 12a's brief.
+> **Drafted on 2026-12-01**, after 1.6.0 shipped ([archive/STEP11.md](archive/STEP11.md)), on the owner's word: plan and build 12a first. 12a wins back room in the page runtime, which had 2.2 KB left under its 64 KB gzipped budget after step 11 (step 11, G20). **The owner decided G1 to G4 as recommended and approved 12a's brief the same day; 12a is with its agent.**
 
 ### How the work runs
 
@@ -22,14 +22,14 @@ Gaps are numbered from **G1**; decided ones move to `STEP12-GAPS.md`.
 
 | Slice | State | Commits |
 |---|---|---|
-| plan | **drafted (2026-12-01)**; G1 to G4 with the owner | this file |
-| 12a | **briefed (2026-12-01)**, waiting for G1 to G4 and the owner's approval | |
+| plan | drafted (2026-12-01); **G1 to G4 decided** | this file, STEP12-GAPS.md |
+| 12a | briefed and approved (2026-12-01); **with its agent** | |
 | 12b | outlined: `bundle serve` and `bundle replay`; its gaps are written once 12a is in `main` | |
 
 ### Next
 
-1. **The owner:** decide G1 to G4, and approve 12a's brief. Still with the owner: pushing `main` and the tags `v1.1.0` to `v1.6.0`, after which CI's `windows-latest` job runs for the first time.
-2. **Then:** write G1 and G2 into TECHNICAL_DESIGN.md, hand 12a to one agent (Opus), and review it. Do G3's clean-up as soon as it is decided.
+1. **12a is with its agent (Opus).** When it reports: review it (the check, the sizes, the goldens by script, `fullmark-win`), bring its gaps to the owner, and bring it into `main`. Still with the owner: pushing `main` and the tags `v1.1.0` to `v1.6.0`, after which CI's `windows-latest` job runs for the first time.
+2. **Then:** write 12b's gaps (`bundle serve`, `bundle replay`).
 
 ## Goal
 
@@ -63,25 +63,7 @@ Step 11's rules hold ([archive/STEP11.md](archive/STEP11.md), "Rules for every s
 
 ## Gaps
 
-Each with a recommendation; the owner decides.
-
-**G1. Taking zod out of the page.** zod reaches the page only through `readAnswer` (`src/core/attempt/answers.ts`), which checks an answer's shape for its question type with `zod/mini` and returns it with unknown keys dropped. The CLI's grader uses the same function. **Recommendation:**
-- Write `readAnswer` by hand, in core, with no schema library, and use it for both the CLI and the page.
-- It accepts, refuses and returns exactly what the `zod/mini` shapes do: unknown keys dropped; `null` and a missing key as each shape says; whole numbers from 0 for indices; the `{input}` record of strings.
-- The `zod/mini` shapes move into a test as the oracle. Both readers run over every answer in the test fixtures and goldens, and over a generated set of good and malformed answers per type, and must agree on each.
-- The CLI keeps `zod` for everything else (`results-v2`, the IR, the config): it is not in the page, and its size does not matter there.
-- Nothing else uses `ANSWER_SHAPES` (the JSON Schemas in `src/core/json-schemas.ts` come from the `results-v2` schema, not from it).
-
-**G2. The bundle texts (step 11, G20).** The page's catalog carries every `bundle` text (about 1.5 KB gzipped), though only a bundle page uses them. **Recommendation:**
-- Move them into a catalog of their own (`bundleCatalog`, en and vi), imported only by the bundle runtime and by the CLI (which renders pages in both languages).
-- The bundle runtime hands its texts to the page runtime through the seam (`BundleParts`, `src/page/seam.ts`). The page runtime's few uses (`status.ts`: the sitting's time left and "Part N of M"; `App.tsx`: Course, Submit all, "Paper N of M") read them from there.
-- A single-quiz page has none of them, and its interface is unchanged.
-- The vi scan (`e2e/vi-scan`'s catalog rules) reads the new catalog too.
-- Written into TECHNICAL_DESIGN.md, section 9 ("Only the chosen catalog is bundled") and section 7 ("Bundles, as built in 1.4").
-
-**G3. The old agent worktrees.** `.claude/worktrees/` holds 14 worktrees from steps 10 and 11, each on a `worktree-agent-*` branch that is already in `main`. **Recommendation:** the planner removes each worktree whose branch is in `main` and whose tree is clean, and deletes its branch. A worktree with uncommitted changes, or a branch not in `main`, is named to the owner and left alone. Nothing in the repository changes.
-
-**G4. What 12a leaves for later.** The bundle's store (`src/page/bundle/store.ts`, 3.9 KB minified) and 11c's practice code are in the page runtime too, and 10a named further refactors (`page/store.ts`'s look and clock as modules, one look factory, one `KeyLike`, the forms cut by part). **Recommendation:** none of them in 12a. G1 and G2 win back about 8 KB, enough for 12b and the next page features. Moving the bundle's store is a larger change to the seam, worth doing only when the room is needed again. The 10a refactors change no size and stay in "Not in 1.7".
+G1 to G4 are decided ([STEP12-GAPS.md](STEP12-GAPS.md)): G1 and G2 written into TECHNICAL_DESIGN.md (section 4, "One reader of answers"; section 7, "Bundles, as built in 1.4"; section 9), G3 done by the planner the same day (14 worktrees and their merged branches removed, 8.6 GB freed, nothing uncommitted in any), G4 in "Not in 1.7". None open.
 
 ## Slices (outline)
 
@@ -94,11 +76,11 @@ Each with a recommendation; the owner decides.
 
 ## Slice 12a: room in the page runtime
 
-**Briefed on 2026-12-01**, from G1 and G2 (as recommended, until the owner decides them). Built on **Opus**, alone, in its own worktree on a branch built on `main`. Not shipped on its own.
+**Briefed on 2026-12-01** and approved by the owner the same day, from G1 and G2 as decided. Built on **Opus**, alone, in its own worktree on a branch built on `main`. Not shipped on its own.
 
 ### Read first
 
-- This plan: Goal (the measurements), Rules, G1, G2, G4. CLAUDE.md.
+- This plan: Goal (the measurements), Rules; [STEP12-GAPS.md](STEP12-GAPS.md), G1, G2, G4. CLAUDE.md.
 - **The design, which wins:**
   - TECHNICAL_DESIGN.md, section 4 ("`results-v2`", the answers' table), section 7 ("Bundles, as built in 1.4", foundation 9) and section 9 ("Only the chosen catalog is bundled").
   - [archive/STEP10.md](archive/STEP10.md), Rules (G8, G9: how a refactor's goldens are checked).
