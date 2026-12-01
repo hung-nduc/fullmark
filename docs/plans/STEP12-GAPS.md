@@ -27,3 +27,9 @@ Each gap as it was put to the owner, with the decision under it. The plan is [ST
 **G4. What 12a leaves for later.** The bundle's store (`src/page/bundle/store.ts`, 3.9 KB minified) and 11c's practice code are in the page runtime too, and 10a named further refactors (`page/store.ts`'s look and clock as modules, one look factory, one `KeyLike`, the forms cut by part). **Recommendation:** none of them in 12a. G1 and G2 win back about 8 KB, enough for 12b and the next page features. Moving the bundle's store is a larger change to the seam, worth doing only when the room is needed again. The 10a refactors change no size and stay in "Not in 1.7".
 
 **Decided by the owner on 2026-12-01, as recommended.**
+
+### Raised in 12a's review
+
+**G5. A page's Licences list loses Zod.** The Rules say a refactor changes a page only in its runtime scripts, their CSP hashes and the sizes and commit hashes that follow. With zod out of both runtimes, `THIRD_PARTY_NOTICES.md` (`npm run notices`) lists zod as in the CLI only, so every page's Licences popup no longer names it: 40 pages lose that one entry, and two tests that said a page's notices name Zod (`test/build/licences.test.ts`, `e2e/licences.spec.ts`) now say it does not. **Recommendation:** accept it: a page's notices must list exactly what it carries (TECHNICAL_DESIGN.md, section 3, "Licences"), so this follows from the runtime change as the sizes do; written into this step's Rules beside the sizes and commit hashes.
+
+**Decided by the owner on 2026-12-01, as recommended.**

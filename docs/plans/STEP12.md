@@ -4,7 +4,7 @@
 
 A new session picks up from this section alone; it needs no earlier chat.
 
-> **Drafted on 2026-12-01**, after 1.6.0 shipped ([archive/STEP11.md](archive/STEP11.md)), on the owner's word: plan and build 12a first. 12a wins back room in the page runtime, which had 2.2 KB left under its 64 KB gzipped budget after step 11 (step 11, G20). The owner decided G1 to G4 as recommended and approved 12a's brief the same day; **12a is built, reviewed and in `main`** (the page runtime 7.2 KB smaller); its review raised **G5**, open below.
+> **Drafted on 2026-12-01**, after 1.6.0 shipped ([archive/STEP11.md](archive/STEP11.md)), on the owner's word: plan and build 12a first. 12a wins back room in the page runtime, which had 2.2 KB left under its 64 KB gzipped budget after step 11 (step 11, G20). The owner decided G1 to G4 as recommended and approved 12a's brief the same day; **12a is built, reviewed and in `main`** (the page runtime 7.2 KB smaller); its review raised G5, decided the same day as recommended.
 
 ### How the work runs
 
@@ -23,13 +23,13 @@ Gaps are numbered from **G1**; decided ones move to `STEP12-GAPS.md`.
 | Slice | State | Commits |
 |---|---|---|
 | plan | drafted (2026-12-01); **G1 to G4 decided** | this file, STEP12-GAPS.md |
-| 12a | **reviewed and in `main` (2026-12-01)**; G5 with the owner | `d914b15e`..`467014e7` |
+| 12a | **reviewed and in `main` (2026-12-01)**; G5 decided | `d914b15e`..`467014e7` |
 | 12b | outlined: `bundle serve` and `bundle replay`; its gaps are written once 12a is in `main` | |
 
 ### Next
 
-1. **The owner:** decide G5 (below). Still with the owner: pushing `main` and the tags `v1.1.0` to `v1.6.0`, after which CI's `windows-latest` job runs for the first time.
-2. **Then:** write G5 into this step's Rules, and write 12b's gaps (`bundle serve`, `bundle replay`).
+1. **The planner:** write 12b's gaps (`bundle serve`, `bundle replay`) for the owner. Still with the owner: pushing `main` and the tags `v1.1.0` to `v1.6.0`, after which CI's `windows-latest` job runs for the first time.
+2. **Then:** brief 12b once its gaps are decided and written into the design.
 
 ## Goal
 
@@ -59,13 +59,12 @@ Building the same runtime with `readAnswer` stubbed out gives **55,501 B** gzipp
 Step 11's rules hold ([archive/STEP11.md](archive/STEP11.md), "Rules for every slice", extending step 10's and earlier). In addition, for 12a:
 
 - **A refactor changes no output** (step 10, G8 and G9). The CLI's output, every golden that is not a page, and every page outside its inline scripts stay byte-identical. A page may change only in its runtime scripts and their CSP hash, and a reported size or commit hash may change only by that, all checked by script. Unlike step 10, a runtime must shrink, not grow.
+- **What follows from a runtime change** (G5): besides its scripts, CSP hashes and the sizes and commit hashes that follow, a page's Licences list changes when a package leaves or joins its runtime, as `THIRD_PARTY_NOTICES.md` (`npm run notices`) then says; each such change listed.
 - **One reader of answers.** The CLI's grader and the page's read an answer with the same code, as now, so the two can never disagree.
 
 ## Gaps
 
-G1 to G4 are decided ([STEP12-GAPS.md](STEP12-GAPS.md)): G1 and G2 written into TECHNICAL_DESIGN.md (section 4, "One reader of answers"; section 7, "Bundles, as built in 1.4"; section 9), G3 done by the planner the same day (14 worktrees and their merged branches removed, 8.6 GB freed, nothing uncommitted in any), G4 in "Not in 1.7". Open, from 12a's review:
-
-**G5. A page's Licences list loses Zod.** The Rules say a refactor changes a page only in its runtime scripts, their CSP hashes and the sizes and commit hashes that follow. With zod out of both runtimes, `THIRD_PARTY_NOTICES.md` (`npm run notices`) lists zod as in the CLI only, so every page's Licences popup no longer names it: 40 pages lose that one entry, and two tests that said a page's notices name Zod (`test/build/licences.test.ts`, `e2e/licences.spec.ts`) now say it does not. **Recommendation:** accept it: a page's notices must list exactly what it carries (TECHNICAL_DESIGN.md, section 3, "Licences"), so this follows from the runtime change as the sizes do; written into this step's Rules beside the sizes and commit hashes.
+G1 to G4 are decided ([STEP12-GAPS.md](STEP12-GAPS.md)): G1 and G2 written into TECHNICAL_DESIGN.md (section 4, "One reader of answers"; section 7, "Bundles, as built in 1.4"; section 9), G3 done by the planner the same day (14 worktrees and their merged branches removed, 8.6 GB freed, nothing uncommitted in any), G4 in "Not in 1.7". G5 is decided too (12a's review), and written into the Rules. None open.
 
 ## Slices (outline)
 
