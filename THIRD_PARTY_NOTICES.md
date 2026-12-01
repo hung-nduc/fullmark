@@ -59,7 +59,7 @@ SOFTWARE.
 - **smol-toml** 1.9.1, BSD-3-Clause. Copyright (c) Squirrel Chat et al., All rights reserved. (in: the CLI)
 - **uc.micro** 3.0.0, MIT. Copyright Mathias Bynens <https://mathiasbynens.be/> (in: the CLI)
 - **yaml** 2.9.1, ISC. Copyright Eemeli Aro <eemeli@gmail.com> (in: the CLI)
-- **zod** 4.6.7, MIT. Copyright (c) 2025 Colin McDonnell (in: the CLI, every page)
+- **zod** 4.6.7, MIT. Copyright (c) 2025 Colin McDonnell (in: the CLI)
 
 ## Licence texts
 
