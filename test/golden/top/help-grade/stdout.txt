@@ -23,4 +23,6 @@ Options:
                        (default 1800; 0 waits forever)
   --port <n>           with --web: the port on 127.0.0.1 (default: a free one)
   --plain              no progress line, even in a terminal
+  --background         run in the background: the prompt comes back at once,
+                       with the URL and the log's path
   -h, --help           help for the command

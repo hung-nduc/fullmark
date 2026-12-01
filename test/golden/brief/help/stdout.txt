@@ -66,4 +66,6 @@ Options:
   --accept-defaults       also take the default of a human-only value, recorded
                           as decided by the agent
   --json                  print the outcome as one JSON object on stdout
+  --background            run in the background: the prompt comes back at once,
+                          with the URL and the log's path
   -h, --help              help for the command

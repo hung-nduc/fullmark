@@ -25,4 +25,6 @@ Options:
                          resumes after a restart
   --json                 print a listening line, then the outcome, as JSON on
                          stdout
+  --background           run in the background: the prompt comes back at once,
+                         with the URL and the log's path
   -h, --help             help for the command
