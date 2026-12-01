@@ -108,7 +108,7 @@ export function ResultsCard({
   const own = (section: string): GradedQuestion[] => graded.questions.filter((q) => q.section === section);
 
   return (
-    <section class="fm-results" data-results>
+    <section class="fm-results" data-results data-practice={practice === undefined ? undefined : ""}>
       <div class="fm-results-top">
         <div class="fm-score">
           <p
@@ -157,7 +157,9 @@ export function ResultsCard({
                 const label = t.countsLabel(counts);
                 return (
                   <li key={s.id} class="fm-part-row" data-part={s.id} data-earned={s.earned} data-points={s.points}>
-                    <span class="fm-part-title">{s.title ?? t.mapPart(index + 1, null)}</span>
+                    <span class="fm-part-title" title={practice === undefined ? undefined : (s.title ?? undefined)}>
+                      {s.title ?? t.mapPart(index + 1, null)}
+                    </span>
                     <SplitBar counts={counts} label={label} />
                     <span class="fm-part-counts">{label}</span>
                     <span class="fm-part-points">

@@ -173,6 +173,13 @@
     white-space: nowrap;
   }
 
+  /* the practice's results card: a paper's name in the by-part rows is one line, cut, as on the course home (step 11, G22) */
+  .fm-results[data-practice] .fm-part-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .fm-home-state {
     display: flex;
     flex: 0 1 auto;

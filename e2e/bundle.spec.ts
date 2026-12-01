@@ -1099,4 +1099,47 @@ test.describe("Retry missed across a course", () => {
       await context.close();
     }
   });
+
+  // G22: a paper's name in the practice card's by-part rows is one line, cut, the whole name kept
+  for (const size of [
+    { name: "wide", width: 1280, height: 900 },
+    { name: "phone", ...PHONE },
+  ]) {
+    test(`a long paper name on the practice's card is cut to one line, whole in its tooltip (${size.name})`, async ({
+      page,
+    }) => {
+      const long = (md: string, name: string) =>
+        writeFileSync(md, readFileSync(md, "utf8").replace(/^title: ".*"$/m, `title: "${name}"`));
+      const { url } = course("free", (dir) => {
+        long(join(dir, "01-waves.md"), "Waves and signals: periods, frequencies and what a signal looks like in time");
+        long(
+          join(dir, "02-spectra.md"),
+          "Spectra and the Fourier transform, with convolution and the sampling theorem",
+        );
+      });
+      await page.setViewportSize({ width: size.width, height: size.height });
+      await page.goto(url);
+      await finish(page, "free");
+      await home(page).locator("[data-action=retry-across]").click();
+      const practice = paper(page, "_practice");
+      await submit(practice);
+      const titles = practice.locator(".fm-results .fm-part-title");
+      expect(await titles.count()).toBeGreaterThan(1);
+      for (let i = 0; i < (await titles.count()); i++) {
+        const t = titles.nth(i);
+        const text = (await t.textContent()) ?? "";
+        await expect(t).toHaveAttribute("title", text);
+        expect(await t.evaluate((el) => getComputedStyle(el).whiteSpace)).toBe("nowrap");
+        expect(await t.evaluate((el) => getComputedStyle(el).textOverflow)).toBe("ellipsis");
+        // one line: its height is a line's, not several
+        expect(
+          await t.evaluate(
+            (el) => el.getBoundingClientRect().height < 2 * parseFloat(getComputedStyle(el).lineHeight || "30"),
+          ),
+        ).toBe(true);
+      }
+      expect(await titles.first().evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+      await noViolations(page);
+    });
+  }
 });
