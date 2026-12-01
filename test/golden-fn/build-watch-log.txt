@@ -3,7 +3,7 @@
     "time": "<time>",
     "status": "built",
     "output": "q.html",
-    "bytes": 250502,
+    "bytes": 251780,
     "errors": [],
     "warnings": []
   },
@@ -36,7 +36,7 @@
     "time": "<time>",
     "status": "built",
     "output": "q.html",
-    "bytes": 250502,
+    "bytes": 251780,
     "errors": [],
     "warnings": []
   },
