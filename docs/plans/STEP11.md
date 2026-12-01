@@ -4,7 +4,7 @@
 
 A new session picks up from this section alone; it needs no earlier chat.
 
-> **Resumed on 2026-12-01.** The owner decided G1 to G15 as recommended (G7 as revised for the Windows VM, G15 new); they are in [STEP11-GAPS.md](STEP11-GAPS.md) and written into the design: COMMANDS.md (Common options, `--log` and `--background`; `quiz build`'s build file; `quiz bundle build`; `quiz serve`, "In the background"; `quiz library publish`), TECHNICAL_DESIGN.md (section 4, "A bundle's files"; section 8, "Bundle home" and the new row "Retry missed across a course"), and the two proposals' status lines. Writing them down raised G16 and G17, decided the same day as recommended and written into COMMANDS.md (`quiz serve`, "In the background"; Common options, `--log`). The owner approved the briefs of 11a and 11b the same day; **both are built, reviewed and in `main`** (their reviews at the end of their sections). 11b's review raised G18 and G19, decided the same day as recommended and written into COMMANDS.md (`quiz serve`, "In the background"). 11c was approved the same day, and is **built, reviewed and in `main`**; its review raised G20 to G23, decided the same day as recommended (G21 and G23 written into TECHNICAL_DESIGN.md's row, G20 into "Not in 1.6", G22 into 11d). **11d is briefed, approved by the owner the same day, and with its agent.**
+> **Resumed on 2026-12-01.** The owner decided G1 to G15 as recommended (G7 as revised for the Windows VM, G15 new); they are in [STEP11-GAPS.md](STEP11-GAPS.md) and written into the design: COMMANDS.md (Common options, `--log` and `--background`; `quiz build`'s build file; `quiz bundle build`; `quiz serve`, "In the background"; `quiz library publish`), TECHNICAL_DESIGN.md (section 4, "A bundle's files"; section 8, "Bundle home" and the new row "Retry missed across a course"), and the two proposals' status lines. Writing them down raised G16 and G17, decided the same day as recommended and written into COMMANDS.md (`quiz serve`, "In the background"; Common options, `--log`). The owner approved the briefs of 11a and 11b the same day; **both are built, reviewed and in `main`** (their reviews at the end of their sections). 11b's review raised G18 and G19, decided the same day as recommended and written into COMMANDS.md (`quiz serve`, "In the background"). 11c was approved the same day, and is **built, reviewed and in `main`**; its review raised G20 to G23, decided the same day as recommended (G21 and G23 written into TECHNICAL_DESIGN.md's row, G20 into "Not in 1.6", G22 into 11d). 11d was approved the same day and is **built, reviewed and in `main`**: step 11's work is done, and `1.6.0` waits for the owner's yes.
 
 ### How the work runs
 
@@ -20,13 +20,12 @@ As in step 10 ([archive/STEP10.md](archive/STEP10.md), Handoff): the planner wri
 | 11a | **reviewed and in `main` (2026-12-01)** | `b54ef4fb`..`cc5c08a2` |
 | 11b | **reviewed and in `main` (2026-12-01)**; G18, G19 decided | `ef22c49c`..`aa867e5d` |
 | 11c | **reviewed and in `main` (2026-12-01)**; G20 to G23 decided | `39773f68`..`6748b3f2` |
-| 11d | briefed and approved (2026-12-01); **with its agent** | |
+| 11d | **reviewed and in `main` (2026-12-01)**; `1.6.0` waits for the owner's yes | `af188604`..`a9a4ce44` |
 
 ### Next
 
-1. **11d is with its agent (Sonnet).** When it reports: review it, then ship on the owner's yes. Still with the owner from step 10: pushing `main` and the tags `v1.1.0` to `v1.5.0`.
-2. **Then:** ship `1.6.0` on the owner's yes ("After the review: shipping 1.6.0"); close and archive step 11.
-3. **The lock:** every Vitest, `npm run check` and `fullmark-win` run, the agents' and the planner's, single files too, goes through `flock ~/.cache/fullmark-check.lock …`, so two never run at once (11a's review says why).
+1. **The owner:** say yes to shipping `1.6.0`, and try `quiz serve … --background` once in PowerShell on the VM over RDP (G7), before the tag. Still with the owner: pushing `main` and the tags `v1.1.0` to `v1.6.0`.
+2. **Then (the planner):** ship as "After the review: shipping 1.6.0" (end of 11d) says; close and archive step 11.
 
 ## Goal
 
@@ -251,6 +250,20 @@ What was done per task; the toggle's form and why; the seam and its size; the go
 ### Report
 
 What was done per task; the goldens; the counts, times and budgets, here and on Windows; the screenshots; anything done differently and why; any new gap from G24 with a recommendation.
+
+### Review (2026-12-01)
+
+**In `main`:** `af188604`, `ecf751fa`, `eb365df6`, `3f4bbac9`, `745b4e97`, `679bafd9` (the agent's), then `a9a4ce44` (the review's fix); a fast-forward (the agent reset its worktree to `main` first).
+
+**The check** (the planner's, `flock … npm run check`, nothing else running), as the agent left it: Vitest 4498 passed, 3 skipped; Playwright 1009 passed in both browsers; 8 min 03 s. After the review's fix: Vitest 4498 passed, 3 skipped; budgets 6 passed; Playwright 1009 passed in both browsers, none skipped; **8 min 01 s**, against 7 min 38 s at the end of step 10 (step 11 added 14 Playwright tests and about 50 Vitest files' worth of tests). **Windows** (`fullmark-win`, the whole `npm test`, after the fix): 4494 passed, 7 skipped (the baseline's), 0 failed, 463 s.
+
+**Read:** the guide (section 11), `AGENTS.md` (section 5), `skill/SKILL.md` and README say what COMMANDS.md and TECHNICAL_DESIGN.md say about `--log`, `--background` (completion is the results file appearing; for the library's commands `quiz library info NAME`) and Retry missed across a course; README's status gives step 11 in 1.6.0 and the Windows line.
+
+**Found in review, fixed** (`a9a4ce44`, its test failing first): on a wide screen the practice card's by-part names were cut to "Paper …", all three alike (`docs/screens/11d/` as the agent left them): the row's bar (140 px) and points (110 px) left the name about 70 px. On the practice card, on a wide screen only, the bar is 72 px and the points 64 px (a phone keeps its own columns); the names now read "Paper 1 · Waves and si…". The Playwright test of G22 checks that each name shows at least "Paper N · " and a word. The four bundle pages' goldens change in their style block by that rule, checked by script (the rest identical but for hashes and sizes); the screenshots are taken again.
+
+**Goldens** (the agent's, checked by its script and by the planner's on 11c's pattern): `top/version` by the version; 46 pages and `--json` outputs identical once scripts, hashes, sizes and a commit hash are set aside; the four bundle pages besides by one insertion in their style block (the practice card's rules); `top/help-grade`, `serve/help`, `review/help` by their `--no-open` line; `guide/*` (5) and `agent-guide/*` (2) by the new paragraphs only; `test/golden-fn/build-watch-log.txt` by a page's byte count; new: `serve/no-open-bad-port`, `review/no-open-bad-port`, `grade/web-no-open-bad-port`.
+
+**Done differently,** accepted: the practice card's rules are in `bundle.css`, so a single-quiz page's style block is unchanged; the page runtime grows about 77 B (the card's `data-practice` and each name's `title`); `grade --no-open` without `--web` is accepted silently, as `--open` is there.
 
 ### After the review: shipping 1.6.0 (the planner, on the owner's yes)
 
