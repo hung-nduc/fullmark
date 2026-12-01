@@ -6,6 +6,7 @@ import { COPY_ENV } from "./background-copy";
 import { EXIT, type ExitCode } from "./exit-codes";
 import { fail } from "./fail";
 import type { Io } from "./ids";
+import { readFailure } from "./paths";
 
 /** The copy, as far as the parent needs it. */
 export type Copy = {
@@ -135,7 +136,7 @@ export async function runBackground(run: BackgroundRun, io: Io, deps: Background
   try {
     fs.mkdirSync(folder, { recursive: true });
   } catch (error) {
-    fail(io, run.json, `cannot make ${folder}: ${(error as Error).message}`);
+    fail(io, run.json, `cannot make the log's folder: ${readFailure(error)}`);
     return EXIT.usage;
   }
   removeOldLogs(folder, deps);
@@ -144,7 +145,7 @@ export async function runBackground(run: BackgroundRun, io: Io, deps: Background
   const staging = join(folder, `serve-start-${deps.pid}.log`);
   let copy: Copy;
   let exited: { code: number } | null = null;
-  let spawnError: string | null = null;
+  let spawnError: Error | null = null;
   try {
     const fd = fs.openSync(staging, "w");
     try {
@@ -159,14 +160,14 @@ export async function runBackground(run: BackgroundRun, io: Io, deps: Background
     }
   } catch (error) {
     fs.rmSync(staging, { force: true });
-    fail(io, run.json, `cannot start the background copy: ${(error as Error).message}`);
+    fail(io, run.json, `cannot start the background copy: ${readFailure(error)}`);
     return EXIT.usage;
   }
   copy.on("exit", (code) => {
     exited = { code: code ?? 1 };
   });
   copy.on("error", (error) => {
-    spawnError = error.message;
+    spawnError = error;
   });
   copy.unref();
 
@@ -174,7 +175,11 @@ export async function runBackground(run: BackgroundRun, io: Io, deps: Background
   await deps.sleep(0);
   if (spawnError !== null || copy.pid === undefined) {
     fs.rmSync(staging, { force: true });
-    fail(io, run.json, `cannot start the background copy: ${spawnError ?? "no process was started"}`);
+    fail(
+      io,
+      run.json,
+      `cannot start the background copy: ${spawnError === null ? "no process was started" : readFailure(spawnError)}`,
+    );
     return EXIT.usage;
   }
   let log = join(folder, `serve-${copy.pid}.log`);

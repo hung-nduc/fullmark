@@ -214,6 +214,59 @@ describe("--background's copy", () => {
     expect(readdirSync(join(t.h.folder, "fullmark"))).toEqual([]);
   });
 
+  /** An error as the system makes one: a code, and a message that names a path (with `\\` on Windows). */
+  const system = (code: string, what: string) =>
+    Object.assign(new Error(`${code}: ${what}, 'C:\\Users\\x\\AppData\\Local\\Temp\\fullmark'`), { code });
+
+  it("says in plain words, with no path, that it cannot make the log's folder", async () => {
+    const t = harness(() => undefined);
+    t.deps.fs = {
+      ...nodeFs,
+      mkdirSync: () => {
+        throw system("EACCES", "permission denied, mkdir");
+      },
+    } as BackgroundDeps["fs"];
+    expect(await runBackground({ argv: ARGV, json: false }, t.io, t.deps)).toBe(2);
+    expect(t.err).toEqual(["cannot make the log's folder: permission denied"]);
+    expect(t.calls).toEqual([]);
+  });
+
+  it("says in plain words that the log cannot be opened or the copy cannot be started", async () => {
+    const opening = harness(() => undefined);
+    opening.deps.fs = {
+      ...nodeFs,
+      openSync: () => {
+        throw system("ENOSPC", "no space left on device, open");
+      },
+    } as BackgroundDeps["fs"];
+    expect(await runBackground({ argv: ARGV, json: false }, opening.io, opening.deps)).toBe(2);
+    expect(opening.err).toEqual(["cannot start the background copy: the disk is full"]);
+
+    const starting = harness(() => undefined);
+    starting.deps.spawn = () => {
+      throw system("EACCES", "spawn /usr/bin/node");
+    };
+    expect(await runBackground({ argv: ARGV, json: false }, starting.io, starting.deps)).toBe(2);
+    expect(starting.err).toEqual(["cannot start the background copy: permission denied"]);
+  });
+
+  it("says in plain words that the program was not found, when the copy reports it after the spawn", async () => {
+    const t = harness(() => undefined);
+    t.deps.spawn = () =>
+      ({
+        pid: undefined,
+        unref: () => undefined,
+        on(event: string, listener: (error: Error) => void) {
+          if (event === "error") listener(system("ENOENT", "spawn /usr/bin/node"));
+        },
+      }) as Copy;
+    expect(await runBackground({ argv: ARGV, json: true }, t.io, t.deps)).toBe(2);
+    expect(t.out).toEqual([
+      JSON.stringify({ status: "error", message: "cannot start the background copy: no such file" }),
+    ]);
+    expect(readdirSync(join(t.h.folder, "fullmark"))).toEqual([]);
+  });
+
   it("refuses a command that has not the flag it needs (brief and grade serve only with --web)", async () => {
     const t = harness(() => undefined);
     expect(await runBackground({ argv: ARGV, json: false, needs: "--web" }, t.io, t.deps)).toBe(2);
