@@ -16,7 +16,7 @@ export type { Answer } from "./schema";
  */
 type Inputs = Record<string, string>;
 type AnswerShapes = {
-  /** the index of the picked choice; `inputs` is the text typed after picking a choice (`{input}`), by the choice's index */
+  /** the picked choice's index; `inputs`: the text typed after picking a choice (`{input}`), by its index */
   single: { choice?: number | null | undefined; inputs?: Inputs | undefined };
   /** the indices of the picked choices, in any order */
   multi: { choices?: number[] | undefined; inputs?: Inputs | undefined };
@@ -99,7 +99,7 @@ const inputs: Read = (v, p) => {
   return out;
 };
 
-/** An object of these keys, every one optional: a key that is there is kept (even when undefined), any other dropped. */
+/** An object of these keys, each optional: a key that is there is kept (undefined too), any other dropped. */
 const shape =
   (keys: Record<string, Read>): Read =>
   (v, p) => {
