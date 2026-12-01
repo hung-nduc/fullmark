@@ -3,7 +3,7 @@ import { dirname, resolve } from "node:path";
 import { EXIT, type ExitCode } from "./exit-codes";
 import { fail } from "./fail";
 import type { Io } from "./ids";
-import { shownPath } from "./paths";
+import { readFailure, shownPath } from "./paths";
 import { localIso } from "./time";
 
 /**
@@ -60,7 +60,7 @@ export function openLog<T extends Io>(
   try {
     fs.append(path, "");
   } catch (error) {
-    return refuse(`--log ${file}: cannot write to ${shown}: ${(error as Error).message}`);
+    return refuse(`--log ${file}: cannot write to ${shown}: ${readFailure(error)}`);
   }
   let warned = false;
   const log = (line: Record<string, unknown>): void => {
@@ -69,7 +69,7 @@ export function openLog<T extends Io>(
     } catch (error) {
       if (warned) return;
       warned = true;
-      io.err(`warning: cannot write to the log ${shown}: ${(error as Error).message}`);
+      io.err(`warning: cannot write to the log ${shown}: ${readFailure(error)}`);
     }
   };
   return { io: { ...io, log } };

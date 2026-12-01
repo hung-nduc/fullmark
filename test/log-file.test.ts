@@ -121,6 +121,21 @@ describe("opening the log", () => {
     expect(t.err[0]).toMatch(/^--log build\.jsonl: cannot write to build\.jsonl: no space left on device$/);
   });
 
+  it("says why in plain words, not with the system's message (COMMANDS.md, Paths in output)", () => {
+    const m = memory([CWD]);
+    const denied: LogFs = {
+      kind: m.fs.kind,
+      append() {
+        throw Object.assign(new Error("EACCES: permission denied, open '/somewhere/else/build.jsonl'"), {
+          code: "EACCES",
+        });
+      },
+    };
+    const t = io();
+    expect(openLog(t.io, "build.jsonl", false, denied)).toEqual({ exit: 2 });
+    expect(t.err).toEqual(["--log build.jsonl: cannot write to build.jsonl: permission denied"]);
+  });
+
   it("a line that cannot be written later is one warning, and the command goes on", () => {
     const m = memory([CWD]);
     const t = io();
