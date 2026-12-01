@@ -11,6 +11,7 @@ import type { Git } from "../library/git";
 import type { IndexQuiz } from "../library/index-file";
 import { type LibraryPaths, libraryPaths, type QuizPaths, shortHash } from "../library/layout";
 import { LockBusy, staleNote, withLock } from "../library/lock";
+import { announceListening } from "./background-copy";
 import { EXIT, type ExitCode } from "./exit-codes";
 import { fail } from "./fail";
 import {
@@ -472,7 +473,7 @@ export async function runLibraryTake(name: string, opts: LibraryTakeOptions, io:
             servingFile,
             `${JSON.stringify({ pid: process.pid, url, started: nowOf(io).toISOString() })}\n`,
           );
-          if (opts.json) io.out(JSON.stringify({ status: "listening", url, port: listening, pid: process.pid }));
+          announceListening(io, opts.json, { url, port: listening });
           out(`serving ${url}${opts.open ? "  (opened in your browser)" : ""}`);
           if (autosave) out("progress is saved: close the tab or press Ctrl+C, and take resumes it");
           else out("this attempt is not saved: another attempt of this version is in progress and is left alone");

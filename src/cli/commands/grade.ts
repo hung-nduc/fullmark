@@ -1,5 +1,6 @@
 import type { Command } from "commander";
 import type { GradeOptions } from "../grade";
+import { backgroundOption, inBackground } from "./background-flag";
 import type { Run } from "./run";
 
 /** Registers `quiz grade`; an action loads its command's module only when it runs. */
@@ -26,6 +27,7 @@ export function register(program: Command, run: Run): void {
     )
     .option("--port <n>", "with --web: the port on 127.0.0.1 (default: a free one)")
     .option("--plain", "no progress line, even in a terminal")
+    .addOption(backgroundOption())
     .action(
       async (
         results: string[],
@@ -40,8 +42,11 @@ export function register(program: Command, run: Run): void {
           timeout?: string;
           port?: string;
           plain?: boolean;
+          background?: boolean;
         },
+        command: Command,
       ) => {
+        if (await inBackground(command, options, run, options.web ? undefined : "--web")) return;
         const opts: GradeOptions = {
           quiz: options.quiz[0] ?? null,
           moreQuizzes: options.quiz.slice(1),

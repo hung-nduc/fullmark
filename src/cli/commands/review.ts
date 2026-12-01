@@ -1,5 +1,6 @@
 import type { Command } from "commander";
 import type { ReviewOptions } from "../review";
+import { backgroundOption, inBackground } from "./background-flag";
 import type { Run } from "./run";
 
 /** Registers `quiz review`; an action loads its command's module only when it runs. */
@@ -20,7 +21,9 @@ export function register(program: Command, run: Run): void {
     .option("--profile <name>", "the check profile; overrides the quiz's profile")
     .option("--config <toml>", "use this config file instead of the nearest fullmark.toml")
     .option("--json", "print a listening line, then the outcome, as JSON on stdout")
-    .action(async (file: string, options: Record<string, unknown>) => {
+    .addOption(backgroundOption())
+    .action(async (file: string, options: Record<string, unknown>, command: Command) => {
+      if (await inBackground(command, options, run)) return;
       const opts: ReviewOptions = {
         out: (options.out as string | undefined) ?? null,
         since: (options.since as string | undefined) ?? null,

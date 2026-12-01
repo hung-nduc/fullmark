@@ -14,6 +14,7 @@ import { createAutosaver } from "../serve/autosave";
 import { readServeModule } from "../serve/module-file";
 import { type ServerOutcome, startServer } from "../serve/server";
 import { removeStaleTemps, writeFileAtomic } from "./atomic";
+import { announceListening } from "./background-copy";
 import { type BuildIo, readPageRuntimes, runtimeFolder, systemOpen } from "./build";
 import { checkFile, describeOutcome, issueJson } from "./check";
 import { loadConfig, realMachine } from "./config";
@@ -387,8 +388,7 @@ export async function serveLoaded(
   const removeInterrupt = (io.onInterrupt ?? defaultInterrupt)(() => server.stop());
   if (hooks.announce) hooks.announce({ url: server.url, port: server.port });
   else {
-    if (opts.json)
-      io.out(JSON.stringify({ status: "listening", url: server.url, port: server.port, pid: process.pid }));
+    announceListening(io, opts.json, server, shownPath(target, io.cwd));
     io.err(`serving ${shownPath(source, io.cwd)} at ${server.url}`);
     io.err("waiting for Submit (Ctrl+C to stop)");
   }

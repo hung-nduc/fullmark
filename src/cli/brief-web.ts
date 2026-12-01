@@ -7,6 +7,7 @@ import { type Lang, type QuestionFile, type QuestionValue, questionOf, wordCount
 import type { Purpose } from "../core/brief/write";
 import { PURPOSES } from "../core/ir";
 import { type ServerOutcome, type SubmitRead, startServer } from "../serve/server";
+import { announceListening } from "./background-copy";
 import type { BriefIo, FlagText, Given } from "./brief";
 import { runtimeFolder, systemOpen } from "./runtime";
 
@@ -229,7 +230,7 @@ export async function serveBriefForm(run: WebRun): Promise<WebOutcome> {
   }
 
   const removeInterrupt = (io.onInterrupt ?? defaultInterrupt)(() => server.stop());
-  if (run.json) io.out(JSON.stringify({ status: "listening", url: server.url, port: server.port, pid: process.pid }));
+  announceListening(io, run.json, server, run.target);
   io.err(`asking about ${run.dir} at ${server.url}`);
   io.err("waiting for Finish (Ctrl+C to stop)");
   if (run.open) {

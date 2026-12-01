@@ -1,6 +1,7 @@
 import { type Command, Option } from "commander";
 import { FONT_CHOICES } from "../../core/fonts";
 import { declared, UI_LANGS } from "../choices";
+import { backgroundOption, inBackground } from "./background-flag";
 import type { Run } from "./run";
 
 /** Registers `quiz library` and its commands; an action loads its command's module only when it runs. */
@@ -130,7 +131,9 @@ export function register(program: Command, run: Run): void {
     .option("--port <n>", "the port on 127.0.0.1 (default: a free one)")
     .option("--json", "print a listening line, then the outcome, as JSON on stdout")
     .option("--plain", "no colours, even in a terminal")
-    .action(async (name: string, options: Record<string, unknown>) => {
+    .addOption(backgroundOption())
+    .action(async (name: string, options: Record<string, unknown>, command: Command) => {
+      if (await inBackground(command, options, run)) return;
       const text = (key: string): string | null => (options[key] as string | undefined) ?? null;
       outcome.exit = await (await import("../library-take")).runLibraryTake(
         name,
@@ -169,7 +172,9 @@ export function register(program: Command, run: Run): void {
     )
     .option("--port <n>", "with --web: the port on 127.0.0.1 (default: a free one)")
     .option("--plain", "no colours, even in a terminal")
-    .action(async (name: string, options: Record<string, unknown>) => {
+    .addOption(backgroundOption())
+    .action(async (name: string, options: Record<string, unknown>, command: Command) => {
+      if (await inBackground(command, options, run, options.web ? undefined : "--web")) return;
       const text = (key: string): string | null => (options[key] as string | undefined) ?? null;
       outcome.exit = await (await import("../library-grade")).runLibraryGrade(
         name,
@@ -210,7 +215,9 @@ export function register(program: Command, run: Run): void {
     .option("--no-open", "do not open the form in the browser")
     .option("--json", "print a listening line, then the outcome, as JSON on stdout")
     .option("--plain", "no colours, even in a terminal")
-    .action(async (name: string, options: Record<string, unknown>) => {
+    .addOption(backgroundOption())
+    .action(async (name: string, options: Record<string, unknown>, command: Command) => {
+      if (await inBackground(command, options, run)) return;
       const text = (key: string): string | null => (options[key] as string | undefined) ?? null;
       outcome.exit = await (await import("../library-review")).runLibraryReview(
         name,

@@ -1,5 +1,6 @@
 import type { Command } from "commander";
 import type { BriefOptions } from "../brief";
+import { backgroundOption, inBackground } from "./background-flag";
 import type { Run } from "./run";
 
 /** Registers `quiz brief`; an action loads its command's module only when it runs. */
@@ -37,7 +38,9 @@ export function register(program: Command, run: Run): void {
     .option("--config <toml>", "use this config file instead of the nearest fullmark.toml")
     .option("--accept-defaults", "also take the default of a human-only value, recorded as decided by the agent")
     .option("--json", "print the outcome as one JSON object on stdout")
-    .action(async (dir: string, options: Record<string, unknown>) => {
+    .addOption(backgroundOption())
+    .action(async (dir: string, options: Record<string, unknown>, command: Command) => {
+      if (await inBackground(command, options, run, options.web ? undefined : "--web")) return;
       const text = (key: string): string | null => (options[key] as string | undefined) ?? null;
       const opts: BriefOptions = {
         purpose: text("purpose"),

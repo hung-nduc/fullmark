@@ -13,6 +13,7 @@ import type { Review } from "../core/review/schema";
 import { reviewTarget } from "../core/review/target";
 import { type ServerOutcome, type SubmitRead, startServer } from "../serve/server";
 import { writeFileAtomic } from "./atomic";
+import { announceListening } from "./background-copy";
 import { runtimeFolder, systemOpen } from "./build";
 import { checkFile, describeOutcome, issueJson } from "./check";
 import { loadConfig, realMachine } from "./config";
@@ -371,8 +372,7 @@ export async function runReview(
   const removeInterrupt = (io.onInterrupt ?? defaultInterrupt)(() => server.stop());
   if (library) library.announce({ url: server.url, port: server.port }, { quiz, review: old.review });
   else {
-    if (opts.json)
-      io.out(JSON.stringify({ status: "listening", url: server.url, port: server.port, pid: process.pid }));
+    announceListening(io, opts.json, server, shown);
     io.err(`reviewing ${shownPath(source, io.cwd)} at ${server.url}`);
     io.err("waiting for Finish (Ctrl+C to stop)");
   }

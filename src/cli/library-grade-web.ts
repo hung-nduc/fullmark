@@ -2,6 +2,7 @@ import { join } from "node:path";
 import type { AppliedGrades } from "../core/rubric/grades";
 import { LockBusy } from "../library/lock";
 import { writeFileAtomic } from "./atomic";
+import { announceListening } from "./background-copy";
 import { EXIT, type ExitCode } from "./exit-codes";
 import type { LibraryGradeHooks } from "./grade-web";
 import { libraryFail } from "./library-common";
@@ -55,7 +56,7 @@ export async function runLibraryGradeWeb(
     files: { grades: `grades/${t.stamp}-…-grades.json`, report: `reports/${t.stamp}-report.md` },
     nothing: `nothing to grade: no essay or code question was answered; quiz library grade ${t.quiz.name} writes the report`,
     announce({ url, port }: { url: string; port: number }) {
-      if (opts.json) io.out(JSON.stringify({ status: "listening", url, port, pid: process.pid }));
+      announceListening(io, opts.json, { url, port });
       out(`serving ${url}${opts.open ? "  (opened in your browser)" : ""}`);
     },
     async save({ file, applied }: { file: Record<string, unknown>; applied: AppliedGrades }) {

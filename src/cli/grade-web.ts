@@ -24,6 +24,7 @@ import {
 } from "../core/rubric/grades";
 import { type ServerOutcome, type SubmitRead, startServer } from "../serve/server";
 import { writeFileAtomic } from "./atomic";
+import { announceListening } from "./background-copy";
 import { readPageRuntimes, runtimeFolder, systemOpen } from "./build";
 import { loadConfig, realMachine } from "./config";
 import { EXIT, type ExitCode } from "./exit-codes";
@@ -382,8 +383,7 @@ export async function runGradeWeb(
   const removeInterrupt = (io.onInterrupt ?? defaultInterrupt)(() => server.stop());
   if (library !== undefined) library.announce({ url: server.url, port: server.port });
   else {
-    if (opts.json)
-      io.out(JSON.stringify({ status: "listening", url: server.url, port: server.port, pid: process.pid }));
+    announceListening(io, opts.json, server, reportShown);
     io.err(`grading ${shownPath(resultsPath, io.cwd)} at ${server.url}`);
     io.err("waiting for Save grades (Ctrl+C to stop)");
   }

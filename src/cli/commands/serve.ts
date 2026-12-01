@@ -2,6 +2,7 @@ import { type Command, Option } from "commander";
 import { FONT_CHOICES } from "../../core/fonts";
 import { declared } from "../choices";
 import type { ServeOptions } from "../serve";
+import { backgroundOption, inBackground } from "./background-flag";
 import type { Run } from "./run";
 
 /** Registers `quiz serve`; an action loads its command's module only when it runs. */
@@ -24,7 +25,9 @@ export function register(program: Command, run: Run): void {
     .option("--section <s>", "serve only this section (its slug or title)")
     .option("--autosave <progress>", "keep the attempt in progress in this file, so it resumes after a restart")
     .option("--json", "print a listening line, then the outcome, as JSON on stdout")
-    .action(async (file: string, options: Record<string, unknown>) => {
+    .addOption(backgroundOption())
+    .action(async (file: string, options: Record<string, unknown>, command: Command) => {
+      if (await inBackground(command, options, run)) return;
       const opts: ServeOptions = {
         out: (options.out as string | undefined) ?? null,
         timeout: (options.timeout as string | undefined) ?? null,

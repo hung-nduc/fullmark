@@ -7,6 +7,7 @@ import type { IndexQuiz } from "../library/index-file";
 import { libraryPaths, type QuizPaths, shortHash } from "../library/layout";
 import { LockBusy, staleNote, withLock } from "../library/lock";
 import { writeFileAtomic } from "./atomic";
+import { announceListening } from "./background-copy";
 import { EXIT, type ExitCode } from "./exit-codes";
 import {
   findQuiz,
@@ -172,7 +173,7 @@ export async function runLibraryReview(
     profile: storedProfile(root, quiz, quiz.current),
     sinceMissing: `--since needs an existing review; run quiz library review ${quiz.name} first`,
     announce({ url, port }, { quiz: asked, review }) {
-      if (opts.json) io.out(JSON.stringify({ status: "listening", url, port, pid: process.pid }));
+      announceListening(io, opts.json, { url, port });
       const questions = asked.sections.reduce((n, s) => n + s.questions.length, 0);
       const before =
         review === null

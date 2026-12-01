@@ -177,6 +177,21 @@ describe("what each command loads", () => {
     expect(closure(chunkWith("// src/cli/brief.ts"))).not.toContain(prompts);
   });
 
+  it("--background is a chunk of its own, loaded by a dynamic import() from the one-shot servers' registrations and nowhere else", () => {
+    const background = chunkWith("// src/cli/background.ts");
+    const flag = chunkWith("// src/cli/commands/background-flag.ts");
+    expect(readFileSync(join(dist, flag), "utf8")).toContain(`import("./${background}")`);
+    expect(closure(flag)).not.toContain(background);
+    // the spawning code is in no command's static closure, the commands that serve included
+    for (const start of [entry("main"), entry("check"), entry("serve"), entry("build"), entry("grade")]) {
+      expect(closure(start), start).not.toContain(background);
+      expect(textOf(closure(start)), start).not.toContain("// src/cli/background.ts");
+    }
+    // the chunk holds neither the server nor the page builder, nor the library
+    const text = textOf(closure(background));
+    for (const marker of [...SERVE_ONLY, ...BUILD_ONLY, ...LIBRARY_ONLY]) expect(text, marker).not.toContain(marker);
+  });
+
   it("brief --web is a chunk of its own with the server, and the form is not in it (dist/brief.js)", () => {
     const web = chunkWith("// src/cli/brief-web.ts");
     const text = textOf(closure(web));
