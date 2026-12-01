@@ -24,11 +24,11 @@ Gaps are numbered from **G1**; decided ones move to `STEP12-GAPS.md`.
 |---|---|---|
 | plan | drafted (2026-12-01); **G1 to G4 decided** | this file, STEP12-GAPS.md |
 | 12a | **reviewed and in `main` (2026-12-01)**; G5 decided | `d914b15e`..`467014e7` |
-| 12b | outlined: `bundle serve` and `bundle replay`; its gaps are written once 12a is in `main` | |
+| 12b, 12c, 12d | outlined; **G6 to G12 with the owner** | |
 
 ### Next
 
-1. **The planner:** write 12b's gaps (`bundle serve`, `bundle replay`) for the owner. Still with the owner: pushing `main` and the tags `v1.1.0` to `v1.6.0`, after which CI's `windows-latest` job runs for the first time.
+1. **The owner:** decide G6 to G12 (`bundle serve`, `bundle replay`). Still with the owner: pushing `main` and the tags `v1.1.0` to `v1.6.0`, after which CI's `windows-latest` job runs for the first time.
 2. **Then:** brief 12b once its gaps are decided and written into the design.
 
 ## Goal
@@ -64,14 +64,55 @@ Step 11's rules hold ([archive/STEP11.md](archive/STEP11.md), "Rules for every s
 
 ## Gaps
 
-G1 to G4 are decided ([STEP12-GAPS.md](STEP12-GAPS.md)): G1 and G2 written into TECHNICAL_DESIGN.md (section 4, "One reader of answers"; section 7, "Bundles, as built in 1.4"; section 9), G3 done by the planner the same day (14 worktrees and their merged branches removed, 8.6 GB freed, nothing uncommitted in any), G4 in "Not in 1.7". G5 is decided too (12a's review), and written into the Rules. None open.
+G1 to G4 are decided ([STEP12-GAPS.md](STEP12-GAPS.md)): G1 and G2 written into TECHNICAL_DESIGN.md (section 4, "One reader of answers"; section 7, "Bundles, as built in 1.4"; section 9), G3 done by the planner the same day (14 worktrees and their merged branches removed, 8.6 GB freed, nothing uncommitted in any), G4 in "Not in 1.7". G5 is decided too (12a's review), and written into the Rules. 
+### `quiz bundle serve` (12b) and `quiz bundle replay` (12c)
+
+Open, each with a recommendation. The proposal ([proposals/multi-quiz-bundle.md](../design/proposals/multi-quiz-bundle.md), "`bundle serve`") was written before 1.4 changed the modes (`free`, `level`, `exam`; one Submit all under `exam`; no Finish button), so these settle what it leaves open or got wrong.
+
+**G6. What the bundle server takes, and when it ends.** **Recommendation:** one server for the whole course, on `serve/`'s module with a finish predicate (TECHNICAL_DESIGN.md, section 7, seam 6):
+- under `exam`, it takes **one** submit, Submit all (or the deadline), and writes the sitting file, as Download results names it;
+- under `free` and `level`, it takes each paper's whole submit as it comes and writes that paper's `results-v2`, and ends when every paper has a whole submit (the finished course);
+- a one-part attempt, a Retry missed or the practice across the course is never sent (practice, as on a served single page);
+- `--timeout` or Ctrl+C ends it early, keeping what was written.
+
+**G7. Where the files go: `--out DIR`.** **Recommendation:** a folder, made when missing, default the bundle file's own folder. Each file is named as the page's Download results names it (`<quiz id>-results-<stamp>.json`, or `<bundle id>-sitting-<stamp>.json`). An `--out` naming an existing file exits `2` before serving.
+
+**G8. Its `--json` lines and exit codes.** **Recommendation:**
+- first the `listening` line, as every one-shot server;
+- under `free` and `level`, one `{"status": "received", "quiz", "results"}` line per paper as it is written;
+- last, `{"status": "submitted", "results": [...], "overall"}`, `overall` being `quiz bundle grade`'s (`earned`, `possible`, `pending`, `percent`), or `{"status": "timeout" | "interrupted", "results": [...]}` with the files written so far.
+- Exit `0` when finished; `2` on timeout, Ctrl+C or a usage error; `1` when the bundle's check fails, before serving.
+
+**G9. Its options.** **Recommendation:**
+- `--open` / `--no-open`, `--port`, `--focus`, `--profile`, `--config`, `--fonts`, `--json` as `serve` has them;
+- `--background` as on every one-shot server (step 11, G5), its `"results"` being the `--out` folder;
+- `--timeout` defaults to 1800 s as `serve`'s, and under `exam` a timeout shorter than the bundle's `time_limit` plus five minutes exits `2` before serving, saying why;
+- **not** `--autosave` in 1.7 (a sitting's saved state is the sitting id, the deadline and every paper's attempt; the browser's own storage already resumes it in the same browser), and not `--section`.
+
+**G10. What the served course page shows.** **Recommendation:** as a served single page does (TECHNICAL_DESIGN.md, foundation 9):
+- the Submit and Submit all dialogs add "Your answers will be sent to fullmark.";
+- a paper's card (`free`, `level`) or the overall card (`exam`) shows **Sent** in place of Download results, or says it could not save and to use Download results;
+- once the server has ended, the page works as a built one, and nothing more is sent.
+- A built bundle page stays byte-identical with and without the server features.
+
+**G11. `quiz bundle replay`.** **Recommendation:** `quiz bundle replay BUNDLE.yaml RESULTS... [--grades GRADES...] [-o OUT] [--open | --no-open] [--fonts …] [--built-at ISO] [--ui-lang en|vi] [--json]`:
+- one bundle page opened on the finished course, from a sitting file or one `free` or `level` sitting's `results-v2` files, each paper in its replay state;
+- grades are matched to their paper by `quizHash`;
+- a paper with no file shows as not taken (as `bundle grade` counts it, step 10, G7);
+- Retry missed and the practice across the course work as practice, under a replay key, never touching the replayed attempts;
+- refused as `bundle grade` refuses (exit `2`: different sittings, another bundle, not a bundle's file), and exit `1` for a paper taken on another version, naming it, as `replay` does;
+- `quiz replay`'s refusal of a sitting file then points to `bundle replay`.
+
+**G12. The slices.** **Recommendation:** 12b is `bundle serve` (G6 to G10), Sonnet; 12c is `bundle replay` (G11), Sonnet, built after 12b (both touch the bundle page's served and replay states); then 12d, the guide, AGENTS.md, the skill and `1.7.0`.
 
 ## Slices (outline)
 
 | Slice | Content | Model | Needs |
 |---|---|---|---|
 | **12a** | Room in the page runtime: `readAnswer` without zod (G1), the bundle texts in their own catalog (G2) | Opus | G1, G2 decided and written into the design |
-| **12b** | `quiz bundle serve` and `quiz bundle replay` (proposals/multi-quiz-bundle.md); its gaps once 12a is in `main` | to say | 12a reviewed |
+| **12b** | `quiz bundle serve` (G6 to G10) | Sonnet | G6 to G10 decided and written into COMMANDS.md and TECHNICAL_DESIGN.md |
+| **12c** | `quiz bundle replay` (G11) | Sonnet | 12b reviewed; G11 written into COMMANDS.md |
+| **12d** | The guide, AGENTS.md and the skill for both; `1.7.0`; ship | Sonnet | 12b, 12c reviewed |
 
 **Not in 1.7** (later, in no order yet): the paper record and `quiz verify`; printing a bundle; the IELTS-style exam; bundles in the library; Markdown export; Vietnamese typo rules; self-hosting; the bundle's store out of the page runtime; the refactors 10a named.
 
