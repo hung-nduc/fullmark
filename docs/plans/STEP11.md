@@ -255,7 +255,7 @@ What was done per task; the goldens; the counts, times and budgets, here and on 
 
 **In `main`:** `af188604`, `ecf751fa`, `eb365df6`, `3f4bbac9`, `745b4e97`, `679bafd9` (the agent's), then `a9a4ce44` (the review's fix); a fast-forward (the agent reset its worktree to `main` first).
 
-**The check** (the planner's, `flock … npm run check`, nothing else running), as the agent left it: Vitest 4498 passed, 3 skipped; Playwright 1009 passed in both browsers; 8 min 03 s. After the review's fix: Vitest 4498 passed, 3 skipped; budgets 6 passed; Playwright 1009 passed in both browsers, none skipped; **8 min 01 s**, against 7 min 38 s at the end of step 10 (step 11 added 14 Playwright tests and about 50 Vitest files' worth of tests). **Windows** (`fullmark-win`, the whole `npm test`, after the fix): 4494 passed, 7 skipped (the baseline's), 0 failed, 463 s.
+**The check** (the planner's, `flock … npm run check`, nothing else running), as the agent left it: Vitest 4498 passed, 3 skipped; Playwright 1009 passed in both browsers; 8 min 03 s. After the review's fix: Vitest 4498 passed, 3 skipped; budgets 6 passed; Playwright 1009 passed in both browsers, none skipped; **8 min 01 s**, against 7 min 38 s at the end of step 10 (step 11 added 14 Playwright tests, 995 to 1009). **Windows** (`fullmark-win`, the whole `npm test`, after the fix): 4494 passed, 7 skipped (the baseline's), 0 failed, 463 s.
 
 **Read:** the guide (section 11), `AGENTS.md` (section 5), `skill/SKILL.md` and README say what COMMANDS.md and TECHNICAL_DESIGN.md say about `--log`, `--background` (completion is the results file appearing; for the library's commands `quiz library info NAME`) and Retry missed across a course; README's status gives step 11 in 1.6.0 and the Windows line.
 
