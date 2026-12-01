@@ -30,6 +30,8 @@ type PageBase = {
   hintHtml: string | null;
   /** the author's tags, shown as `#tag` in the card's header */
   tags: string[];
+  /** the practice across a course: the card's number names the question's paper ("Paper 2 · 5"); never built */
+  label?: string;
 };
 
 /** A union on `type`: each type holds only what the learner may see before Submit. */

@@ -33,7 +33,8 @@ export type PaperInfo = RingOf & {
 
 /** The papers of a bundle page, in order, each with its state ("Bundle home", "Moving between papers"). */
 export function papersOf(store: Store): PaperInfo[] {
-  const states = [...store.quizzes.values()];
+  // the practice across the course, while it runs, is not a paper
+  const states = [...store.quizzes.values()].filter((s) => s.own === undefined);
   const unlock = store.bundle?.unlock;
   return states.map((state, i) => {
     const page = state.page;

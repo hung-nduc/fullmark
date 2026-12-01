@@ -1,15 +1,54 @@
 import type { Graded } from "../../core/grade";
-import { resultsMap } from "../map";
+import { Icon } from "../icons";
+import { type ResultCell, resultsMap } from "../map";
 import { jumpTo } from "../mapdom";
-import { messagesFor } from "../questions/shared";
+import { messagesFor, type PageMessages } from "../questions/shared";
 import { Percent, Points } from "../ResultsCard";
 import { PaperRing } from "../Ring";
-import { num, percentOf } from "../results";
-import { ResultCellButton } from "../Sidebar";
+import { num, percentOf, type ResultState } from "../results";
 import { clockText, download, type Store } from "../store";
 import type { PaperInfo } from "./info";
 import { opens } from "./logic";
+import { practiceId } from "./practice";
 import { sittingFor } from "./store";
+
+/**
+ * The finished course's choice for Retry missed across it (G9): the questions it offers, those waiting for a grade
+ * (never in), and those the learner has left out. Ids are the practice's (`<paper>/<question>`).
+ */
+export type Picks = { missed: string[]; pending: string[]; out: string[]; toggle(id: string): void };
+
+/** The map's glyphs, a result's mark beside its colour. */
+const GLYPH: Record<ResultState, string> = {
+  correct: "✓",
+  incorrect: "✗",
+  partial: "◐",
+  unanswered: "–",
+  pending: "…",
+  ungraded: "",
+};
+
+/** A square of the finished course's map: it opens that paper's review at that question. `why` adds to its name. */
+function Square({ t, cell, why, onJump }: { t: PageMessages; cell: ResultCell; why?: string; onJump(): void }) {
+  const name = t.mapResultCell(cell.number, t.mapState[cell.state], cell.flagged);
+  return (
+    <button
+      type="button"
+      class="fm-cell"
+      data-cell={cell.id}
+      data-state={cell.state}
+      data-flagged={cell.flagged ? "true" : undefined}
+      aria-label={why === undefined ? name : `${name}. ${why}`}
+      title={why}
+      onClick={onJump}
+    >
+      {cell.number}
+      <span class="fm-cell-glyph" aria-hidden="true">
+        {GLYPH[cell.state]}
+      </span>
+    </button>
+  );
+}
 
 /** The pass colour of a score (G33): the paper's `pass_mark` reached or, under `level`, the share that opens the next. */
 function passes(store: Store, x: PaperInfo, graded: Graded): boolean {
@@ -27,7 +66,7 @@ function passes(store: Store, x: PaperInfo, graded: Graded): boolean {
  * the papers' points added, earned over possible and the percentage, pending points as on a single quiz's results card;
  * no overall pass mark. Under `exam` the time used over the limit and Take the sitting again; else the papers submitted.
  */
-export function Overall({ store, xs }: { store: Store; xs: PaperInfo[] }) {
+export function Overall({ store, xs, picks }: { store: Store; xs: PaperInfo[]; picks: Picks }) {
   const first = xs[0];
   const bundle = store.bundle;
   if (first === undefined || bundle === null) return null;
@@ -53,6 +92,8 @@ export function Overall({ store, xs }: { store: Store; xs: PaperInfo[] }) {
   // one clock: the sitting's time used is the papers' (they share one deadline); untimed, each counted while on show
   const timeUsed = limit === undefined ? used.reduce((n, s) => n + s, 0) : Math.max(0, ...used);
   const percent = percentOf(earned, points);
+  // Retry N missed across the course (G10): the questions offered less those left out, when there is one
+  const chosen = picks.missed.filter((id) => !picks.out.includes(id));
   return (
     <section class="fm-results fm-overall" data-overall aria-labelledby="fm-overall-title">
       <div class="fm-overall-row">
@@ -104,22 +145,42 @@ export function Overall({ store, xs }: { store: Store; xs: PaperInfo[] }) {
             </dl>
           </div>
         </div>
-        {exam ? (
+        {exam || chosen.length > 0 ? (
           <div class="fm-actions">
-            <button
-              type="button"
-              class="fm-button fm-primary"
-              data-action="download-sitting"
-              onClick={() => {
-                const file = sittingFor(store, new Date());
-                if (file !== null) download(file.name, file.text);
-              }}
-            >
-              {t.download}
-            </button>
-            <button type="button" class="fm-button" data-action="sitting-again" onClick={() => store.newSitting()}>
-              {b.takeSittingAgain}
-            </button>
+            {chosen.length > 0 ? (
+              <button
+                type="button"
+                class="fm-button fm-primary"
+                data-action="retry-across"
+                data-count={chosen.length}
+                title={b.retryAcrossHint}
+                onClick={() => {
+                  store.look.menu.value = false;
+                  store.practise(chosen);
+                }}
+              >
+                <Icon name="retry" size={18} />
+                {b.retryAcross(chosen.length)}
+              </button>
+            ) : null}
+            {exam ? (
+              <>
+                <button
+                  type="button"
+                  class={chosen.length > 0 ? "fm-button" : "fm-button fm-primary"}
+                  data-action="download-sitting"
+                  onClick={() => {
+                    const file = sittingFor(store, new Date());
+                    if (file !== null) download(file.name, file.text);
+                  }}
+                >
+                  {t.download}
+                </button>
+                <button type="button" class="fm-button" data-action="sitting-again" onClick={() => store.newSitting()}>
+                  {b.takeSittingAgain}
+                </button>
+              </>
+            ) : null}
           </div>
         ) : null}
       </div>
@@ -137,7 +198,7 @@ export function Overall({ store, xs }: { store: Store; xs: PaperInfo[] }) {
  * square of its map, ✓ and ✗ marked, pending as on the map. A square opens that paper's review at that question. Each
  * card's head carries its paper's actions (G36): Review, and Take again under `free` and `level`.
  */
-export function Finished({ store, xs }: { store: Store; xs: PaperInfo[] }) {
+export function Finished({ store, xs, picks }: { store: Store; xs: PaperInfo[]; picks: Picks }) {
   const first = xs[0];
   if (first === undefined || store.bundle === null) return null;
   const t = messagesFor(first.state.page);
@@ -195,9 +256,48 @@ export function Finished({ store, xs }: { store: Store; xs: PaperInfo[] }) {
                 </span>
               </div>
               <div class="fm-grid fm-home-card-grid">
-                {cells.map((cell) => (
-                  <ResultCellButton key={cell.id} t={t} cell={cell} onJump={(id) => review(id)} />
-                ))}
+                {cells.map((cell) => {
+                  const id = practiceId(x.id, cell.id);
+                  const missed = picks.missed.includes(id);
+                  const waits = picks.pending.includes(id);
+                  const out = picks.out.includes(id);
+                  const square = (
+                    <Square
+                      key={cell.id}
+                      t={t}
+                      cell={cell}
+                      why={waits ? b.waitsGrade : undefined}
+                      onJump={() => review(cell.id)}
+                    />
+                  );
+                  // a missed square carries its toggle under it (G9): in the retry or left out, said by its mark and
+                  // its name; a square waiting for a grade says why it is not in
+                  return missed || waits ? (
+                    <span key={cell.id} class="fm-pick" data-out={out ? "true" : undefined}>
+                      {square}
+                      {missed ? (
+                        <button
+                          type="button"
+                          class="fm-pick-toggle"
+                          data-pick={id}
+                          aria-label={out ? b.leftOut(cell.number) : b.inRetry(cell.number)}
+                          title={out ? b.putBack : b.leaveOut}
+                          onClick={() => picks.toggle(id)}
+                        >
+                          <span class="fm-pick-box" aria-hidden="true">
+                            {out ? null : <Icon name="check" size={12} stroke={3} />}
+                          </span>
+                        </button>
+                      ) : (
+                        <span class="fm-pick-why" title={b.waitsGrade} aria-hidden="true">
+                          <Icon name="clock" size={14} />
+                        </span>
+                      )}
+                    </span>
+                  ) : (
+                    square
+                  );
+                })}
               </div>
             </article>
           );

@@ -21,13 +21,22 @@ export function opens(unlock: PageBundle["unlock"], questions: readonly GradedQu
   return typeof unlock !== "number" || points <= 0 || earned * 100 >= unlock * points;
 }
 
-/** Whether the paper at `index` can be opened: always outside `level`, else the first, or one whose paper before it opened it. */
+/**
+ * Whether the paper at `index` can be opened: always outside `level`, else the first, or one whose paper before it opened
+ * it. What is not a paper (-1: the practice across the course) is never locked.
+ */
 export const isOpen = (
   bundle: PageBundle,
   ids: readonly string[],
   reached: readonly string[],
   index: number,
-): boolean => bundle.mode !== "level" || index === 0 || reached.includes(ids[index - 1] ?? "");
+): boolean => bundle.mode !== "level" || index <= 0 || reached.includes(ids[index - 1] ?? "");
+
+/**
+ * The id of the practice across a finished course ("Retry missed across a course"): a quiz of the page's own beside the
+ * papers, while it runs. `_` is never in a quiz id (a slug), so it is never a paper's.
+ */
+export const PRACTICE = "_practice";
 
 /** Whether a paper has a question waiting for a grader once answered (an essay or code question that carries points). */
 export const waits = (page: PageQuiz): boolean =>

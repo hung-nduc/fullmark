@@ -338,6 +338,17 @@ export const viPage = {
     timeRunsOut: "Khi hết giờ: mọi đề được nộp như hiện có.",
     feedbackAfter: "Phản hồi sau lượt thi: đáp án và lời giải hiện ra khi lượt thi đã được nộp.",
     oneClockPaper: "Một đồng hồ: đồng hồ lượt thi tính cho mọi đề.",
+    // 11c: làm lại câu sai của cả khóa học
+    retryAcross: (n: number) => `Làm lại ${n} câu sai`,
+    retryAcrossHint:
+      "Một lượt luyện tập gồm các câu chưa đúng của mọi đề, không giới hạn thời gian. Kết quả của các đề không đổi.",
+    inRetry: (n: number) => `Câu ${n}: có trong lượt làm lại`,
+    leftOut: (n: number) => `Câu ${n}: đã bỏ khỏi lượt làm lại`,
+    leaveOut: "Bỏ khỏi lượt làm lại",
+    putBack: "Đưa lại vào lượt làm lại",
+    waitsGrade: "Đang chờ chấm, nên chưa có trong lượt làm lại",
+    practice: (title: string) => `Luyện tập · ${title}`,
+    practiceRight: (n: number, of: number) => `Luyện tập · đúng ${n} trên ${of} câu`,
   },
   timedOutNote: "Đã hết giờ nên bài của bạn được nộp.",
   storageBlocked: "Trình duyệt này không lưu tiến độ của bạn. Hãy xuất kết quả trước khi đóng trang.",

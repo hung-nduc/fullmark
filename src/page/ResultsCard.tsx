@@ -73,6 +73,7 @@ export function ResultsCard({
   grader = false,
   served = false,
   delivery = "waiting",
+  practice,
 }: {
   page: PageQuiz;
   state: Pick<QuizState, "attempt">;
@@ -87,6 +88,11 @@ export function ResultsCard({
   /** a served page: once the server has the results, **Sent** takes the place of Download results (not a button) */
   served?: boolean;
   delivery?: "waiting" | "sent" | "failed";
+  /**
+   * the practice across a course: its label in place of "Your score" ("Practice · 9 of 12 right"); it is never exported
+   * and keeps nothing to replace, so no Download results, no New attempt, and its Retry missed asks nothing
+   */
+  practice?: string | undefined;
 }) {
   const t: PageMessages = messagesFor(page);
   const attempt = state.attempt.value;
@@ -112,7 +118,7 @@ export function ResultsCard({
             data-pending={total.pending}
             data-percent={percentOf(total.earned, total.points) ?? undefined}
           >
-            <span class="fm-total-label">{t.yourScore}</span>
+            <span class="fm-total-label">{practice ?? t.yourScore}</span>
             <span class="fm-percent">
               <Percent earned={total.earned} points={total.points} pending={total.pending} />
             </span>
@@ -181,7 +187,7 @@ export function ResultsCard({
               class="fm-button fm-primary"
               data-action="retry-missed"
               title={t.retryMissedHint}
-              onClick={() => dialog.current?.showModal()}
+              onClick={() => (practice ? onRetry() : dialog.current?.showModal())}
             >
               <Icon name="retry" size={18} />
               {t.retryMissed(missed)}
@@ -203,13 +209,13 @@ export function ResultsCard({
             ) : null}
           </span>
         ) : null}
-        {delivery === "sent" || grader ? null : (
+        {delivery === "sent" || grader || practice ? null : (
           <button type="button" class="fm-button" data-action="export" title={t.exportHint} onClick={onDownload}>
             <Icon name="download" size={18} />
             {t.download}
           </button>
         )}
-        {replaying ? null : (
+        {replaying || practice ? null : (
           <button type="button" class="fm-button" data-action="new-attempt" onClick={onNew}>
             {t.newAttempt}
           </button>

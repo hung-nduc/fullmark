@@ -134,7 +134,7 @@ export function QuestionCard({
       <header class="fm-question-head">
         <span class="fm-question-meta">
           <span class="fm-question-number">
-            {rapid === undefined ? t.questionLabel(number) : t.questionOf(number, rapid.total)}
+            {rapid === undefined ? (question.label ?? t.questionLabel(number)) : t.questionOf(number, rapid.total)}
           </span>
           {changed ? (
             <span class="fm-changed-mark" data-changed-mark>

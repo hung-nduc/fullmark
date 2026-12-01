@@ -9,8 +9,9 @@ import { PaperRing } from "../Ring";
 import { limitOf, num } from "../results";
 import { quizCount, quizPoints, wholeTime } from "../start";
 import { clockText, type Store } from "../store";
-import { Finished, Overall } from "./Finished";
+import { Finished, Overall, type Picks } from "./Finished";
 import { type PaperInfo, papersOf } from "./info";
+import { missedAcross, resultsOf } from "./practice";
 import { SittingDialog } from "./SittingDialog";
 
 /** A tile, a rule cell: its icon, its label or title, its value or body. */
@@ -242,6 +243,13 @@ export function Home({ store }: { store: Store }) {
   const [asking, setAsking] = useState(false);
   const running = store.running.value;
   const finished = store.finished.value;
+  // Retry missed across the finished course (G9): what it offers, all in at first; the squares left out, for the home's life
+  const [out, setOut] = useState<string[]>([]);
+  const picks: Picks = {
+    ...(finished ? missedAcross(resultsOf(store)) : { missed: [], pending: [] }),
+    out,
+    toggle: (id) => setOut(out.includes(id) ? out.filter((o) => o !== id) : [...out, id]),
+  };
   const answers = xs.reduce(
     (n, x) => {
       const c = x.state.attempt.value.phase === "answering" ? x.counts : { answered: 0, total: 0 };
@@ -300,7 +308,7 @@ export function Home({ store }: { store: Store }) {
         <header class="fm-header">
           <h1>{bundle.title}</h1>
         </header>
-        {finished ? <Overall store={store} xs={xs} /> : null}
+        {finished ? <Overall store={store} xs={xs} picks={picks} /> : null}
         <Tiles
           rows={[
             ["papers", b.papers, num(xs.length, lang)],
@@ -333,7 +341,7 @@ export function Home({ store }: { store: Store }) {
           ]}
         />
         {finished ? (
-          <Finished store={store} xs={xs} />
+          <Finished store={store} xs={xs} picks={picks} />
         ) : (
           <section class="fm-home-papers" aria-labelledby="fm-home-papers">
             <div class="fm-home-papers-head">

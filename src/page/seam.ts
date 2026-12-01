@@ -1,6 +1,24 @@
 import type { ComponentType } from "preact";
+import type { Attempt, Plan } from "../core/attempt";
+import type { Graded } from "../core/grade";
+import type { KeyBlob, PageQuiz } from "./data";
 import type { PageMessages } from "./questions/shared";
 import type { QuizState, Store } from "./store";
+
+/**
+ * What a quiz that is not a paper brings to the store: the practice across a finished course ("Retry missed across a
+ * course"), whose questions are the papers' own. Its key, its grader and its plans are the papers', through the bundle
+ * runtime: each question is graded by its paper's grader and planned by its paper's rules.
+ */
+export type Own = {
+  /** the papers' keys, as one: what the question cards show after Submit */
+  key: KeyBlob;
+  grade(attempt: Attempt): Graded;
+  /** a plan of these questions (Retry missed), drawn with `seed` */
+  plan(questions: readonly string[], seed: string): Plan;
+  /** what its results card says in place of "Your score": "Practice · 9 of 12 right" */
+  label(graded: Graded): string;
+};
 
 /**
  * The seam between the page runtime and the bundle runtime (TECHNICAL_DESIGN.md, section 7, "Bundles, as built in 1.4").
@@ -16,6 +34,8 @@ export type BundleParts = {
   PaperList: ComponentType<{ t: PageMessages; store: Store; here: QuizState }>;
   /** the Submit all dialog of an exam sitting */
   SittingDialog: ComponentType<{ t: PageMessages; store: Store; onClose: () => void }>;
+  /** the practice across the finished course: its page (every paper's questions) and what it brings */
+  practice(store: Store): { page: PageQuiz; own: Own };
 };
 
 const KEY = "fullmarkBundle";

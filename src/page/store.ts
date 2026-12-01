@@ -6,7 +6,7 @@ import type { FontId } from "../core/fonts";
 import { type Graded, type GradedQuestion, grade } from "../core/grade";
 import { planFor } from "../core/plan";
 import { type Choice, isChoice, shownTheme, type ThemeName } from "../core/themes";
-import { fragmentOf, paperOfFragment } from "./bundle/logic";
+import { fragmentOf, PRACTICE, paperOfFragment } from "./bundle/logic";
 import { createBundleState } from "./bundle/store";
 import { pageCatalog } from "./catalog";
 import { type KeyBlob, openKey, type PageBundle, type PageData, type PageQuiz, type PageReplay } from "./data";
@@ -19,6 +19,7 @@ import { replayAttempt } from "./replay";
 import { limitOf, missedIds } from "./results";
 import {
   attemptKey,
+  bundleKey,
   isReplayKey,
   lookKey,
   quizPrefix,
@@ -32,6 +33,7 @@ import {
   sidebarKey,
   sidebarStart,
 } from "./saved";
+import { bundleParts, type Own } from "./seam";
 import { drawSeed } from "./seed";
 
 /** An autosaved attempt that can be continued: how far it got, for the start screen. */
@@ -91,6 +93,8 @@ export type QuizState = {
   delivery: Signal<"waiting" | "sent" | "failed">;
   /** a bundle's paper: the sitting its attempt began in (G22), which its export carries; null before Start */
   sitting: string | null;
+  /** the practice across a finished course: its key, grader and plans are its papers' (absent on every paper) */
+  own?: Own;
 };
 
 /** The browser's screen, for Focus mode: set once the page is running, never at build */
@@ -234,6 +238,17 @@ export type Store = {
   skip(quizId: string): void;
   /** Retry missed: a new attempt of this plan's missed questions, with a fresh seed, replacing the saved one */
   retry(quizId: string, seed?: string): void;
+  /** a paper's key, decoded once */
+  key(quizId: string): KeyBlob;
+  /** grades an attempt of a paper by the paper's own grader */
+  gradeOf(quizId: string, attempt: Attempt): Graded;
+  /** a Retry missed plan of a paper's questions, by the paper's own rules */
+  replan(quizId: string, questions: readonly string[], seed: string): Plan;
+  /**
+   * Retry N missed across the finished course ("Retry missed across a course"): the practice starts on these questions
+   * and shows; null brings back the one saved, if there is one.
+   */
+  practise(questions: readonly string[] | null): void;
   /** the learner is on this question: its section gets the time that follows */
   focus(quizId: string, questionId: string): void;
   /** Opens, closes or (without `open`) toggles a quiz's sidebar, and stores the choice. */
@@ -434,9 +449,13 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
         : bundle.timeLimit === undefined
           ? (({ timeLimit: _none, ...rest }) => rest)(shared)
           : { ...shared, timeLimit: bundle.timeLimit };
-    const ids = page.sections.flatMap((s) => s.questions.map((q) => q.id));
     sectionOf.set(page.id, new Map(page.sections.flatMap((s) => s.questions.map((q) => [q.id, s.id] as const))));
-    quizzes.set(page.id, {
+    quizzes.set(page.id, make(page));
+  }
+  /** a quiz's state before Start */
+  function make(page: PageQuiz): QuizState {
+    const ids = page.sections.flatMap((s) => s.questions.map((q) => q.id));
+    return {
       page,
       sitting: null,
       // before Start the plan is a stand-in: every question, in the data's order
@@ -463,7 +482,7 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
       sheet: bundle === null ? signal(0) : sheet,
       shelf: signal(false),
       delivery: signal("waiting"),
-    });
+    };
   }
   const ids = data.quizzes.map((q) => q.id);
   const need = (quizId: string): QuizState => {
@@ -472,13 +491,20 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
     return state;
   };
   const keyOf = (state: QuizState): KeyBlob => {
-    state.key.value ??= openKey(state.page);
+    state.key.value ??= state.own?.key ?? openKey(state.page);
     return state.key.value;
   };
 
-  /** where this quiz's attempt is saved: a replay page keeps its own, apart from the page built from the source */
+  /**
+   * where this quiz's attempt is saved: a replay page keeps its own, apart from the page built from the source; the
+   * practice across a course keeps its own under the bundle's key, beside the sitting's and never in a paper's
+   */
   const attemptKeyOf = (state: QuizState): string =>
-    state.page.replay === undefined ? attemptKey(keyed(state.page)) : replayAttemptKey(keyed(state.page));
+    state.own !== undefined
+      ? bundleKey(bundle?.id ?? "", PRACTICE)
+      : state.page.replay === undefined
+        ? attemptKey(keyed(state.page))
+        : replayAttemptKey(keyed(state.page));
 
   const save = (state: QuizState): void => {
     const attempt = state.attempt.value;
@@ -491,7 +517,7 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
     // the key is decoded only now: the page grades with the one grader, `core/grade`
     const key = keyOf(state);
     // a replay's grades file gives the essay and code marks; any other attempt has none
-    const graded = grade(key.quiz, attempt, state.replay.value?.grades?.marks ?? {});
+    const graded = state.own?.grade(attempt) ?? grade(key.quiz, attempt, state.replay.value?.grades?.marks ?? {});
     state.graded.value = graded;
     hooks.graded(state, attempt, graded);
   };
@@ -507,7 +533,8 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
     const key = keyOf(state);
     const found: Record<string, GradedQuestion> = {};
     for (const id of ids) {
-      const one = grade(key.quiz, { ...attempt, plan: { ...attempt.plan, questions: [id] } });
+      const cut = { ...attempt, plan: { ...attempt.plan, questions: [id] } };
+      const one = state.own?.grade(cut) ?? grade(key.quiz, cut);
       const result = one.questions[0];
       if (result) found[id] = result;
     }
@@ -747,6 +774,16 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
     } else store.focus(state.page.id, next);
   };
 
+  /** A new attempt on `plan`, now, replacing the saved one: the retry is saved from its first answer on, like any attempt. */
+  const begin = (state: QuizState, plan: Plan): void => {
+    const at = now();
+    resetState(state);
+    keyOf(state);
+    state.startedAt = at;
+    store.dispatch(state.page.id, { type: "start", at: localIso(new Date(at)), plan });
+    beginRun(state, at, at);
+  };
+
   const store: Store = {
     look,
     events,
@@ -842,19 +879,32 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
       if (before.phase !== "submitted" || graded === null) return;
       const missed = missedIds(graded);
       if (missed.length === 0) return;
-      const at = now();
-      const plan = planFor(keyOf(state).quiz, {
-        source: "retry",
-        questions: missed,
-        seed: seed ?? drawSeed(bytes),
-        quizHash: state.page.hash,
-      });
-      // the one saved attempt is replaced: the retry is saved from its first answer on, like any attempt
-      resetState(state);
-      keyOf(state);
-      state.startedAt = at;
-      store.dispatch(quizId, { type: "start", at: localIso(new Date(at)), plan });
-      beginRun(state, at, at);
+      const drawn = seed ?? drawSeed(bytes);
+      begin(state, state.own?.plan(missed, drawn) ?? store.replan(quizId, missed, drawn));
+    },
+    key: (quizId) => keyOf(need(quizId)),
+    gradeOf: (quizId, attempt) => grade(keyOf(need(quizId)).quiz, attempt),
+    replan: (quizId, questions, seed) =>
+      planFor(keyOf(need(quizId)).quiz, { source: "retry", questions, seed, quizHash: need(quizId).page.hash }),
+    practise(questions) {
+      if (bundle === null) return;
+      const { page, own } = bundleParts().practice(store);
+      const state = make(page);
+      state.own = own;
+      state.sidebar.value = need(ids[0] ?? "").sidebar.value;
+      quizzes.set(PRACTICE, state);
+      if (questions === null) {
+        // a reload: the practice saved comes back as it was, else there is none
+        const saved = readSaved(saver?.get(attemptKeyOf(state)) ?? null, page);
+        if (saved === null) {
+          resetState(state);
+          quizzes.delete(PRACTICE);
+          return;
+        }
+        offerSaved(state, saved, now());
+        store.continueAttempt(PRACTICE);
+      } else begin(state, own.plan(questions, drawSeed(bytes)));
+      store.go(PRACTICE, questions !== null);
     },
     submit(quizId, at) {
       const state = need(quizId);
@@ -874,7 +924,7 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
       for (const state of quizzes.values()) {
         if (bundle === null && state.page.id !== quizId) continue;
         state.sidebar.value = want;
-        saver?.set(sidebarKey(keyed(state.page)), want ? "open" : "closed");
+        if (state.own === undefined) saver?.set(sidebarKey(keyed(state.page)), want ? "open" : "closed");
       }
       if (!want) paperList.value = false;
     },
@@ -943,6 +993,10 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
         if (bundle !== null && state.resume.value !== null) store.continueAttempt(page.id);
       }
       hooks.restored();
+      // the practice across the finished course comes back, and shows (it ends only when the learner leaves it)
+      if (bundle !== null && part.finished.value && saver.get(bundleKey(bundle.id, PRACTICE)) !== null) {
+        store.practise(null);
+      }
     },
     continueAttempt(quizId) {
       const state = need(quizId);
@@ -1044,7 +1098,7 @@ export function createStore(data: PageData, deps: Deps = {}): Store {
       window.addEventListener("pagehide", onLeave);
       // a bundle's fragment names the paper on show: a link opens it, Back returns to the home (G25)
       const onHash = (): void => {
-        const id = paperOfFragment(location.hash, ids);
+        const id = paperOfFragment(location.hash, [...quizzes.keys()]);
         // the page's own step has already shown it
         if (id !== paper.value || location.hash !== fragmentOf(id)) store.go(id, false);
       };

@@ -20,7 +20,8 @@ export function PaperList({ t, store, here }: { t: PageMessages; store: Store; h
   useEffect(() => {
     if (open) focusPaper();
   }, [open]);
-  if (cur === undefined) return null;
+  // the practice across the course has no paper list: leaving it ends it
+  if (cur === undefined || here.own !== undefined) return null;
   const close = (): void => {
     store.paperList.value = false;
     setTimeout(() => document.querySelector<HTMLElement>(".fm-quiz:not([hidden]) [data-action=papers]")?.focus(), 0);

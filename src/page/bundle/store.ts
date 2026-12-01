@@ -6,7 +6,7 @@ import type { KeyBlob, PageBundle } from "../data";
 import { bundleKey, readList, readLook, readSaved, type Saved, type Saver, SITTING, sittingKey } from "../saved";
 import { drawSeed } from "../seed";
 import { type Deps, localStamp, type QuizState, type Store } from "../store";
-import { fragmentOf, isOpen, opens } from "./logic";
+import { fragmentOf, isOpen, opens, PRACTICE } from "./logic";
 
 /**
  * A bundle's part of the page's `Store` (TECHNICAL_DESIGN.md, section 7, "Bundles, as built in 1.4"): the paper on show,
@@ -226,6 +226,12 @@ export function createBundleState(ctx: BundleContext): { part: BundlePart; hooks
     unlocked,
     go(id, write = true) {
       const store = ctx.store();
+      // the practice across the course ends when the learner leaves it, for the home or a paper
+      const practice = quizzes.get(PRACTICE);
+      if (practice !== undefined && id !== PRACTICE) {
+        resetState(practice);
+        quizzes.delete(PRACTICE);
+      }
       const state = id === null ? undefined : quizzes.get(id);
       const shown = state !== undefined && state.attempt.value.phase !== "start" && unlocked(state.page.id) ? id : null;
       if (state !== undefined) chosen.value = id;
@@ -317,6 +323,8 @@ export function sittingFor(store: Store, now: Date): { name: string; text: strin
   const results: Results[] = [];
   let stamp: { hash: string; sitting: string } | null = null;
   for (const id of store.quizzes.keys()) {
+    // the practice across the course is never exported
+    if (id === PRACTICE) continue;
     const found = store.result(id);
     stamp = store.bundleStamp(id);
     if (found === null || stamp === null) return null;

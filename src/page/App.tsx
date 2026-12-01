@@ -285,7 +285,7 @@ function StatusLine({ t, state, store }: { t: PageMessages; state: QuizState; st
     ...(isRapid(state.page, state.attempt.value.phase) ? { moved: state.moved.value } : {}),
     sitting: store.inSitting(state.page.id),
     // a bundle's paper: "Paper 2 of 4, X-ray and CT", and its part named whether timed or not
-    ...(store.bundle === null
+    ...(store.bundle === null || state.own
       ? {}
       : {
           paper: `${t.bundle.paperOf([...store.quizzes.keys()].indexOf(state.page.id) + 1, store.quizzes.size)}, ${state.page.title}`,
@@ -682,6 +682,7 @@ function QuizView({
                   onRetry={() => store.retry(page.id)}
                   // under `exam` the sitting is taken again from the home only (G23)
                   replaying={state.replay.value !== null || store.bundle?.mode === "exam"}
+                  practice={state.own?.label(graded)}
                   grader={grader}
                   served={store.served}
                   delivery={state.delivery.value}

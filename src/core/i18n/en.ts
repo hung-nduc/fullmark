@@ -336,6 +336,17 @@ export const enPage = {
     timeRunsOut: "When time runs out: every paper is submitted as it is.",
     feedbackAfter: "Feedback after the sitting: answers and explanations appear once the sitting is submitted.",
     oneClockPaper: "One clock: the sitting's clock runs for every paper.",
+    // 11c: Retry missed across a course
+    retryAcross: (n: number) => `Retry ${n} missed`,
+    retryAcrossHint:
+      "One practice of the questions missed in every paper, with no time limit. No paper's result changes.",
+    inRetry: (n: number) => `Question ${n}: in the retry`,
+    leftOut: (n: number) => `Question ${n}: left out of the retry`,
+    leaveOut: "Leave out of the retry",
+    putBack: "Put back in the retry",
+    waitsGrade: "Waiting for a grade, so not in the retry",
+    practice: (title: string) => `Practice · ${title}`,
+    practiceRight: (n: number, of: number) => `Practice · ${n} of ${of} right`,
   },
   timedOutNote: "Time ran out, so your answers were submitted.",
   storageBlocked: "This browser is not saving your progress. Export before you close the page.",
