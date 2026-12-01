@@ -1,6 +1,6 @@
 # Proposal: `--background` for the one-shot server
 
-**Status: adopted for 1.6, built in step 11 ([../../plans/STEP11.md](../../plans/STEP11.md)); it is now in [COMMANDS.md](../COMMANDS.md) (Common options, `--background`; `quiz serve`, "In the background"), which wins over this page, for every one-shot server including `library review` and `library grade --web`.** The seam it needs is in v1 ([TECHNICAL_DESIGN.md](../TECHNICAL_DESIGN.md), section 7, "Seams for later features"): with `--json`, every one-shot server prints `{"status": "listening", "url", "port", "pid"}` as soon as it is up, before it waits for a submit.
+**Status: adopted for 1.6, built in step 11 ([../../plans/archive/STEP11.md](../../plans/archive/STEP11.md)); it is now in [COMMANDS.md](../COMMANDS.md) (Common options, `--background`; `quiz serve`, "In the background"), which wins over this page, for every one-shot server including `library review` and `library grade --web`.** The seam it needs is in v1 ([TECHNICAL_DESIGN.md](../TECHNICAL_DESIGN.md), section 7, "Seams for later features"): with `--json`, every one-shot server prints `{"status": "listening", "url", "port", "pid"}` as soon as it is up, before it waits for a submit.
 
 ## The idea
 

@@ -1,5 +1,7 @@
 # Step 11: three features (1.6)
 
+> **After step 11 (2026-12-01):** `1.6.0` is shipped: tag `v1.6.0`, packed to `~/fullmark-dist/fullmark-1.6.0.tgz` and installed with `npm install -g --prefix ~/.local`; the smoke test passed (`quiz --version`, `build --log`, `serve --background --json` and its copy serving, a course page built with Retry missed across it). The owner shipped it without the PowerShell try of G7. **Step 12 is not planned:** the owner chooses from "Not in 1.6" below (the page runtime's headroom, G20, before the next page feature). **With the owner:** pushing `main` and the tags `v1.1.0` to `v1.6.0`; once pushed, CI's `windows-latest` job runs `--background`'s real test for the first time.
+
 ## Handoff (2026-12-01): start here
 
 A new session picks up from this section alone; it needs no earlier chat.
@@ -8,7 +10,7 @@ A new session picks up from this section alone; it needs no earlier chat.
 
 ### How the work runs
 
-As in step 10 ([archive/STEP10.md](archive/STEP10.md), Handoff): the planner writes a slice's full brief here, commits it, and hands it to **one implementing agent** once the owner approves it. The agent implements and commits (never pushes) and reports. The planner reviews, running the check and trying the work by hand (and on Windows with `fullmark-win`, G15), and brings every gap to the owner with a recommendation; the owner decides, and the decisions go into `docs/design/` as plain statements. Commit after every round. Gaps are numbered from **G1**; decided ones move to `STEP11-GAPS.md`.
+As in step 10 ([archive/STEP10.md](STEP10.md), Handoff): the planner writes a slice's full brief here, commits it, and hands it to **one implementing agent** once the owner approves it. The agent implements and commits (never pushes) and reports. The planner reviews, running the check and trying the work by hand (and on Windows with `fullmark-win`, G15), and brings every gap to the owner with a recommendation; the owner decides, and the decisions go into `docs/design/` as plain statements. Commit after every round. Gaps are numbered from **G1**; decided ones move to `STEP11-GAPS.md`.
 
 **Where the work is:** the Linux server, `/home/ibmelab/fullmark`. Work happens on a branch built on `main` and is brought into `main` after the review (rebased when `main` has moved, the rebased commits named here). **Windows:** the VM `win11-dev`, driven by `fullmark-win` (G15, "Rules for every slice").
 
@@ -20,7 +22,7 @@ As in step 10 ([archive/STEP10.md](archive/STEP10.md), Handoff): the planner wri
 | 11a | **reviewed and in `main` (2026-12-01)** | `b54ef4fb`..`cc5c08a2` |
 | 11b | **reviewed and in `main` (2026-12-01)**; G18, G19 decided | `ef22c49c`..`aa867e5d` |
 | 11c | **reviewed and in `main` (2026-12-01)**; G20 to G23 decided | `39773f68`..`6748b3f2` |
-| 11d | **reviewed and in `main` (2026-12-01)**; `1.6.0` waits for the owner's yes | `af188604`..`a9a4ce44` |
+| 11d | **reviewed and in `main` (2026-12-01)**; **`1.6.0` shipped** (tag `v1.6.0`) | `af188604`..`a9a4ce44` |
 
 ### Next
 
@@ -31,9 +33,9 @@ As in step 10 ([archive/STEP10.md](archive/STEP10.md), Handoff): the planner wri
 
 1.6.0 adds three features the owner ordered after 1.5, and changes nothing else a learner sees:
 
-- **`--log FILE`:** the `--json` lines, appended to a file, `--watch` included ([proposals/build-log.md](../design/proposals/build-log.md), idea 1).
-- **`--background` for the one-shot server:** the prompt comes back at once, mostly for PowerShell ([proposals/background-serve.md](../design/proposals/background-serve.md)).
-- **Retry missed across a course:** one practice run of the missed questions from every paper of a finished course, picked on the finished course's grid (step 9, G18; [proposals/multi-quiz-bundle.md](../design/proposals/multi-quiz-bundle.md)).
+- **`--log FILE`:** the `--json` lines, appended to a file, `--watch` included ([proposals/build-log.md](../../design/proposals/build-log.md), idea 1).
+- **`--background` for the one-shot server:** the prompt comes back at once, mostly for PowerShell ([proposals/background-serve.md](../../design/proposals/background-serve.md)).
+- **Retry missed across a course:** one practice run of the missed questions from every paper of a finished course, picked on the finished course's grid (step 9, G18; [proposals/multi-quiz-bundle.md](../../design/proposals/multi-quiz-bundle.md)).
 
 **Not in 1.6** (later, in no order yet): the paper record and `quiz verify` (build-log.md, idea 2); printing a bundle; the IELTS-style exam; bundles in the library; `bundle serve` and `bundle replay`; Markdown export; Vietnamese typo rules; self-hosting; the refactors 10a named and did not do (step 10, 10a's review); the bundle texts moved out of the page runtime into a catalog only the bundle runtime loads, to win back the page runtime's headroom (G20).
 
@@ -45,7 +47,7 @@ As in step 10 ([archive/STEP10.md](archive/STEP10.md), Handoff): the planner wri
 
 ## Rules for every slice
 
-Step 10's rules hold ([archive/STEP10.md](archive/STEP10.md), "Rules for every slice", extending step 9's and earlier). In particular:
+Step 10's rules hold ([archive/STEP10.md](STEP10.md), "Rules for every slice", extending step 9's and earlier). In particular:
 
 - **Goldens are the contract.** New behaviour gets new goldens; an existing golden changes only by what the feature changes, each listed and explained, pages compared with `main` with scripts and hashes set aside (step 10, G8 and G9).
 - **A command loads only what it uses.** `--log` adds nothing to a command run without it; `--background` loads the spawning code only when given; `check` never loads `src/serve/` (`test/cli-graph.test.ts`, the startup budget).
@@ -79,7 +81,7 @@ None open.
 ### Read first
 
 - This plan: Goal, Rules; [STEP11-GAPS.md](STEP11-GAPS.md), G1 to G4, G14 and G17. CLAUDE.md.
-- **The design, which wins:** COMMANDS.md, Common options (`--log FILE`, `--json`), `quiz build` (`--json`, `--watch`, `--serve`, several files, the build file's "Not allowed"), `quiz bundle build`, `quiz library publish`; [proposals/build-log.md](../design/proposals/build-log.md), idea 1.
+- **The design, which wins:** COMMANDS.md, Common options (`--log FILE`, `--json`), `quiz build` (`--json`, `--watch`, `--serve`, several files, the build file's "Not allowed"), `quiz bundle build`, `quiz library publish`; [proposals/build-log.md](../../design/proposals/build-log.md), idea 1.
 - Code: `src/cli/commands/build.ts`, `bundle.ts` and `library.ts` (where `build`, `bundle build` and `library publish` register their options), `src/cli/build.ts`, `build-watch.ts`, `build-file.ts`, `bundle-build.ts`, `library-publish.ts`, `src/cli/atomic.ts`, `src/cli/time.ts`; `test/cli-graph.test.ts` and the startup tests; `test/helpers/tmp-scope.ts`, `test/tmp-scope.test.ts`, `test/global-setup.ts`, `e2e/global-setup.ts`; the `test/golden/build/` goldens and the help and completion goldens.
 
 ### Tasks
@@ -125,7 +127,7 @@ What was done per task; the goldens; the counts, times and budgets, here and on 
 ### Read first
 
 - This plan: Goal, Rules (Windows); [STEP11-GAPS.md](STEP11-GAPS.md), G5 to G7, G15 and G16. CLAUDE.md.
-- **The design, which wins:** COMMANDS.md, Common options (`--background`, `--json`, `--open`, `--timeout`), `quiz serve` (its `--json` lines, "In the background", "One submit, and only a valid one"), and each one-shot command: `quiz review`, `quiz brief` (`--web`), `quiz grade` (`--web`), `quiz library take`, `quiz library review`, `quiz library grade` (`--web`); TECHNICAL_DESIGN.md, section 7 (foundation 9, "Seams for later features"); [proposals/background-serve.md](../design/proposals/background-serve.md).
+- **The design, which wins:** COMMANDS.md, Common options (`--background`, `--json`, `--open`, `--timeout`), `quiz serve` (its `--json` lines, "In the background", "One submit, and only a valid one"), and each one-shot command: `quiz review`, `quiz brief` (`--web`), `quiz grade` (`--web`), `quiz library take`, `quiz library review`, `quiz library grade` (`--web`); TECHNICAL_DESIGN.md, section 7 (foundation 9, "Seams for later features"); [proposals/background-serve.md](../../design/proposals/background-serve.md).
 - Code: `src/cli/serve.ts`, `review.ts`, `brief-web.ts`, `grade-web.ts`, `library-take.ts`, `library-review.ts`, `library-grade-web.ts`, their registrations in `src/cli/commands/`, `src/serve/`; `test/serve/`, `test/cli-graph.test.ts` and the startup tests; `.github/workflows/check.yml`.
 
 ### Tasks
@@ -179,7 +181,7 @@ What was done per task; the goldens; the counts, times and budgets, here and on 
 
 - This plan: Goal, Rules; [STEP11-GAPS.md](STEP11-GAPS.md), G8 to G13. CLAUDE.md.
 - **The design, which wins:** TECHNICAL_DESIGN.md, section 8, the rows "Retry missed across a course", "Bundle home" (the finished course, the overall card's actions), "Retry missed", "Results (after Submit)", "The exam sitting", "Unlocking (`level`)", "Replay"; section 4 ("Plan and Attempt", "A bundle's files"); section 7 (foundation 2, page storage; "Bundles, as built in 1.4"); QUIZ_SYNTAX.md, section 11. The boards **BundleHome3** (the finished course's cards and squares) and the results card on the Design canvas (docs/mockup/).
-- Step 9 and 10's reviews on the bundle page ([archive/STEP9.md](archive/STEP9.md), [archive/STEP10.md](archive/STEP10.md)): what a paper's result is (step 10, G12), the overall card (10b).
+- Step 9 and 10's reviews on the bundle page ([archive/STEP9.md](STEP9.md), [archive/STEP10.md](STEP10.md)): what a paper's result is (step 10, G12), the overall card (10b).
 - Code: `src/page/bundle/` (`store.ts`, `Finished.tsx`, `Home.tsx`, `logic.ts`, `register.ts`, `info.ts`), `src/page/seam.ts`, `src/page/store.ts`, `saved.ts`, `results.ts`, `ResultsCard.tsx`, `App.tsx`, `status.ts`, `src/core/plan/` (how Retry missed picks and draws its plan), `src/core/attempt/`, the catalogs `src/page/catalog-en.ts` and `catalog-vi.ts`; `test/build/page.test.ts` (the runtimes' gzipped budgets), `e2e/bundle.spec.ts`, `e2e/budget.spec.ts`, `examples/course/`.
 
 ### Tasks
@@ -228,7 +230,7 @@ What was done per task; the toggle's form and why; the seam and its size; the go
 
 - This plan: Goal, Rules, and the reviews of 11a, 11b and 11c; [STEP11-GAPS.md](STEP11-GAPS.md). CLAUDE.md.
 - **The design, which wins:** COMMANDS.md, Common options (`--log`, `--background`, `--open` / `--no-open`), `quiz serve` ("In the background"), `quiz build`, `quiz bundle build`, `quiz library publish`; TECHNICAL_DESIGN.md, section 8, the row "Retry missed across a course" and "Bundle home" (a name too long for its place).
-- Code and docs: `guide/GUIDE.md` (and its example tests), `AGENTS.md` (what `quiz agent-guide` prints), `skill/SKILL.md`, `README.md`; `src/cli/background.ts`, `src/cli/paths.ts` (`readFailure`), `src/cli/commands/serve.ts`, `review.ts`, `grade.ts`; `src/page/ResultsCard.tsx` and `src/page/bundle/practice.ts` (the practice's by-part rows); step 10's 10e (the version bump, [archive/STEP10.md](archive/STEP10.md)).
+- Code and docs: `guide/GUIDE.md` (and its example tests), `AGENTS.md` (what `quiz agent-guide` prints), `skill/SKILL.md`, `README.md`; `src/cli/background.ts`, `src/cli/paths.ts` (`readFailure`), `src/cli/commands/serve.ts`, `review.ts`, `grade.ts`; `src/page/ResultsCard.tsx` and `src/page/bundle/practice.ts` (the practice's by-part rows); step 10's 10e (the version bump, [archive/STEP10.md](STEP10.md)).
 
 ### Tasks
 
